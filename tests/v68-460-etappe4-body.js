@@ -44,6 +44,7 @@ pruef('§7 Schlaf-Bereich mit Knopf', /data-kz46reset/.test(kz46SchlafHtml()));
 // §8 Formate
 pruef('§8 fmtProzent', fmtProzent(55.6)==='56 %' && fmtProzent(null)==='—');
 pruef('§8 hMin → fmtDauer', hMin(145)==='2 Std. 25 Min.' && tZeitKurz(45)==='45 Min.');
+pruef('§8 fmtUhrX ohne Selbstaufruf', fmtUhrX(8.75)==='08:45 Uhr');
 pruef('§8 k43Uhr mit „Uhr“', /Uhr$/.test(k43Uhr('2026-12-01T07:44:00.000Z')));
 pruef('§8 keine Beschriftung „Schlafschuld 7 Tage“', src.indexOf('Schlafschuld 7 Tage')<0);
 // §9 Archiv

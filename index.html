@@ -6126,7 +6126,7 @@ const F4={ WARM:'#ff7a59', SONNE:'#ffd23f', KUEHL:'#2dd4bf', KUEHL_HELL:'#99f6e4
 const F4_SOLL={ aufstehen:'08:15', fokus1:'09:45', senkeMin:105, schlaf:'22:30' };
 /* ── Formatregel (4.1) ─────────────────────────────────────────────── */
 function fmtUhr(ts){ if(!ts) return '—'; const d=new Date(ts); if(isNaN(d.getTime())) return '—'; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' Uhr'; }
-function fmtUhrX(h){ if(h==null || !isFinite(h)) return '—'; return fmtUhrX(h); }
+function fmtUhrX(h){ if(h==null || !isFinite(h)) return '—'; return anFmtUhr(h)+' Uhr'; }   // 4.6.0 Etappe 4 §8 Nachtrag: Selbstaufruf aus der Format-Ersetzung behoben
 function fmtDauer(min){ min=Math.max(0, Math.round(num(min))); if(min<=90) return min+' Min.'; const h=Math.floor(min/60), m=min%60; return h+' Std.'+(m ? ' '+m+' Min.' : ''); }
 function f4Zahl(v){ return fmtP(Math.round(num(v))); }
 /* ── Daten ─────────────────────────────────────────────────────────── */
