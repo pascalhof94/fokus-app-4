@@ -30184,6 +30184,14 @@ ausmalVerteilen=function(){
   if(geaendert && (vollEreignis || Date.now()-_ausmalSaveTs>15000)){ _ausmalSaveTs=Date.now(); saveMeta(); }
   kulissenWechselPruefen();
 };
+/* §1 Nachtrag · Countdown über farbBedarf (Regel 4): mit Hotfix 32.1 wandert die Ausgabe nach einem vollen Topf zum nächsten Topf derselben Farbe; der
+   Countdown rechnet deshalb nicht mehr mit dem aktiven Topf allein, sondern mit farbBedarf seiner Farbe (günstigstes offenes Feld − vollster Topf).
+   Ohne Farbe am aktiven Topf oder ohne offene Felder dieser Farbe: „—“ wie bisher. Alt: topfCountdown32. */
+const topfCountdown32=topfCountdown;   // abgelöst durch Hotfix 32.1 §1 (Nachtrag)
+topfCountdown=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse), t=A.toepfe[A.aktiverTopf];
+  if(!D || !t || t.farbe==null || !hf321Offen(t.farbe)) return { text:'—', farbe:FARBE.WEISS, fehlt:null };
+  const fehlt=farbBedarf(t.farbe);
+  return fehlt<=0 ? { text:'✓ malbar', farbe:FARBE.GRUEN, fehlt:0 } : { text:'−'+fmtP(Math.ceil(fehlt)), farbe:FARBE.WEISS, fehlt:Math.ceil(fehlt) }; };
 /* ── §3 · Suche: früher erledigte Routinen und Systemkarten durchgestrichen wie erledigte Aufgaben (❓ 3). Nur in der flachen Suche: Zusatzoption
    durch an kartenZeileHtml (Klasse durch, Titel durchgestrichen); die Kartenzeile anderswo bleibt unverändert. ── */
 { const _alt=hf32SucheListe; hf32SucheListe=function(q){ const out=_alt(q), tid=aktuelleTagId();
