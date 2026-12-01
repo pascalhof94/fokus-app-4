@@ -40,7 +40,7 @@ pruef('B-A3 keine Eckpunkte mehr', eck.length===0, eck.length);
 pruef('B-A4 Protokoll: laufende Zeit gestoppt, Routinen gezählt', S.tag.k43 && S.tag.k43.aufstehen && S.tag.k43.aufstehen.gestoppt.length===1 && S.tag.k43.aufstehen.routinen>=0, JSON.stringify(S.tag.k43 && S.tag.k43.aufstehen));
 pruef('B-A5 Morgenketten angelegt (Aufwachen enthält Tagesplanung)', S.tagesketten.some(function(c){ return c.block==='aufwachen' && c.karten.indexOf(k43TagesplanungKarte().id)>=0 && c.quelle==='morgen'; }), JSON.stringify(S.tagesketten));
 warten();
-pruef('B-A6 Bilanz und Trainer gesendet (Hotfix-24-Weg)', _gesendet.some(function(x){ return x.id==='bilanz-'+g; }) && _gesendet.some(function(x){ return x.id==='chat-uebergang-'+g; }), JSON.stringify(_gesendet.map(function(x){ return x.id; })));
+pruef('B-A6 4.6.0: keine Bilanz aus der App, Trainer gesendet (Hotfix-24-Weg)', !_gesendet.some(function(x){ return x.id==='bilanz-'+g; }) && _gesendet.some(function(x){ return x.id==='chat-uebergang-'+g; }), JSON.stringify(_gesendet.map(function(x){ return x.id; })));
 var h1=k43AufstehenHtml(); pruef('B-A7 Aufstehen-HTML enthält Nacht, Hintergrund, Kette', /Deine Nacht/.test(h1) && /Im Hintergrund erledigt/.test(h1) && /Kette Aufstehen/.test(h1));
 // Tagesplanung
 k43TagesplanungOeffnen({ starten:true });   /* Hotfix 31 §1: Öffnen allein startet keine Uhr mehr; ▶ bzw. Kettenstart übergeben starten:true */
@@ -107,12 +107,12 @@ var f=Kb.tag[0].felder, sollSum=Kb.tag[0].offen.reduce(function(a,k){ return a+M
 pruef('C-F1 Felder Tag: offene Minuten = Σ max(0, Soll − gebucht) der offenen Karten, 0 % Punkte ohne Buchung, +N geplant = offene Karten', f.zeitMin===Math.round(sollSum) && f.punkteProzent===0 && f.geplant===Kb.tag[0].offen.length && f.zeitAnteil===0, JSON.stringify(f)+' soll '+sollSum);
 fokusStarten('t-dfm'); S.fokus.startMs=Date.now()-15*60000; fokusZeitEinbuchen(); S.fokus={ laeuft:false };
 var f2=k43KettenBauen(true).tag[0].felder; pruef('C-F2 nach 15 Min an t-dfm: offene Minuten um 15 kleiner, Ring = gebucht ÷ (gebucht + offen) > 0, Punkte > 0 %', f2.zeitMin===f.zeitMin-15 && Math.abs(f2.zeitAnteil-15/(15+f2.zeitMin))<0.01 && f2.punkteProzent>0, JSON.stringify(f2));
-var _leerK=k43KetteFertig({ id:'x', name:'x', art:'eigene', karten:[], plan:{} }); var fh=k43FelderHtml(_leerK, 42); pruef('C-F3 leere Kette: 0\' / 0% / +0', /0'/.test(fh) && /0%/.test(fh) && /\+0/.test(fh));
+var _leerK=k43KetteFertig({ id:'x', name:'x', art:'eigene', karten:[], plan:{} }); var fh=k43FelderHtml(_leerK, 42); pruef('C-F3 leere Kette (4.6.0 Mini-Balken): Balken 0 %, +0', /kz5-mini/.test(fh) && /width:0\.0%/.test(fh) && /\+0/.test(fh));
 var fh2=k43FelderHtml(Kb.familie[1], 104); pruef('C-F4 Ketten-Tab-Felder: Lila für Privat, Std. offen gesamt, P offen gesamt', fh2.indexOf(FARBE.LILA)>=0 && /offen gesamt/.test(fh2));
 // Kettenansicht
-var h=k43KettenansichtHtml('fokus'); pruef('C-A1 Fokus-Ansicht: Gruppen Tag und Blöcke, Felder 42 px', /data-k43gruppe="fokus\|tag"/.test(h) && /width:42px/.test(h));
+var h=k43KettenansichtHtml('fokus'); pruef('C-A1 Fokus-Ansicht: Gruppen Tag und Blöcke, Felder als Mini-Balken (4.6.0)', /data-k43gruppe="fokus\|tag"/.test(h) && /kz5-kf/.test(h));
 var fn=f4NaechstesHtml(null); pruef('C-A2 Fokus-Block „Ketten heute“ statt Kettenliste', /Ketten heute/.test(fn) && /k43-ketten/.test(fn) && !/kl-liste/.test(fn));
-S.ui.k43Auf={ kettentab:Kb.tag[0].id }; var ht=k43KettenansichtHtml('kettentab'); pruef('C-A3 Ketten-Tab aufgeklappt (Hotfix 26 §6.4: Tag-Kette nach Block und Thema): 104 px, Blockabschnitte, Chat der Kette, Kette neu', /width:104px/.test(ht) && /nach Block, darin Thema/.test(ht) && /hf26-bh/.test(ht) && /Chat der Kette/.test(ht) && /Kette neu/.test(ht));   // 4.3: Heute eingeplant / Erledigt — in der Tag-Kette abgelöst durch Abschnitte je Block
+S.ui.k43Auf={ kettentab:Kb.tag[0].id }; var ht=k43KettenansichtHtml('kettentab'); pruef('C-A3 Ketten-Tab aufgeklappt (Hotfix 26 §6.4: Tag-Kette nach Block und Thema): große Balken (4.6.0), Blockabschnitte, Chat der Kette, Kette neu', /kz5-kgross/.test(ht) && /nach Block, darin Thema/.test(ht) && /hf26-bh/.test(ht) && /Chat der Kette/.test(ht) && /Kette neu/.test(ht));   // 4.3: Heute eingeplant / Erledigt — in der Tag-Kette abgelöst durch Abschnitte je Block
 // K8 / K9
 S.ui.tkWahl='k43:thema:'+Kb.thema[0].id.slice(10); S.ui.tkWahl=Kb.thema.find(function(c){ return c.name==='Projekt A'; }).id;
 pruef('C-K8 berechnete Kette als aktuelle: aktiveKetteKarten liefert ihre Karten', aktiveKetteKarten().some(function(k){ return k.id==='t-dfm'; }) && aktiveKetteName()==='Projekt A');
@@ -157,7 +157,7 @@ var row={ id:'r9', Von:'Trainer', Art:'Antwort', Zeitstempel:jetztIso(), Text:'H
 var kb=f12KartenBloeckeHtml(kanal, row); pruef('D-C1 Kasten „📬 Neu: Titel“ mit Feldern und ✅ ✏️ ✕', /📬 Neu: <b>Neue Karte X/.test(kb) && /✅ Freigeben/.test(kb) && /✏️ Anpassen/.test(kb) && /✕ Ablehnen/.test(kb), kb.slice(0,400));
 _gesendet.length=0; f12Ui().kanal='kan-trainer'; f12Ui().gespraech=f12TagGespraech(); f12PfFreigeben('pf1', false); if(HF29.zu && HF29.zu.pfId==='pf1'){ HF29.zu.ziel={ art:'block', block:'fokus1' }; hf29ZuordnenGo(); }   // Hotfix 29 §1.3: Kasten → Zuordnung → Freigeben · Fokus 1
 pruef('D-C2 Freigabe aus dem Chat (über die Zuordnung): Karte angelegt, Freigabe-Eintrag quelle chat mit Gespräch gesendet', !!(S.meta.postfachKarten||{}).pf1 && _gesendet.some(function(x){ return x.werkzeug==='app:freigaben' && x.args.quelle==='chat' && x.args.gespraech===f12TagGespraech() && x.args.karten.length===1 && x.args.karten[0].aktion==='neu'; }), JSON.stringify(_gesendet.map(function(x){ return x.werkzeug+':'+JSON.stringify(x.args).slice(0,120); })));
-S.meta.freigaben['pf:pf1'].nummer=71; kb=f12KartenBloeckeHtml(kanal, row); pruef('D-C3 danach „✅ freigegeben <Uhrzeit> · Paket 71“', /✅ freigegeben \d\d:\d\d · Paket 71/.test(kb), kb.slice(-200));
+S.meta.freigaben['pf:pf1'].nummer=71; kb=f12KartenBloeckeHtml(kanal, row); pruef('D-C3 danach „✅ freigegeben <Uhrzeit> · Paket 71“', /✅ freigegeben \d\d:\d\d Uhr · Paket 71/.test(kb), kb.slice(-200));
 // Badge
 S.meta.postfach={ offen:3, dringend:0 }; f7NavBadge(); pruef('D-B1 f7NavBadge läuft ohne Fehler (Tab Ketten und Umschalter)', true);
 // Abteilungen-Tab
@@ -173,7 +173,7 @@ pruef('D-C4 Freigabe im Postfach meldet die Nummer mit Quelle postfach', _gesend
 var K=testTag();
 renderStatusbar(); var sb=el('f4sb').innerHTML;
 // Hotfix 25 §1: die schmale Leiste aus 4.3 ist abgelöst — es gilt die Statusleiste 4.2 ohne Ring und Avatar, mit ⚙ rechts
-pruef('E-L1 Statusleiste 4.2 (Hotfix 25): Punkteleiste, Kennzeile ohne Ring/Avatar, ⚙, Viererzeile; keine schmale Leiste', /id="sBar"/.test(sb) && /f4n-kz/.test(sb) && !/tbRing/.test(sb) && !/<img/.test(sb) && /data-k43einst/.test(sb) && /f4n-r4/.test(sb) && !/k43-sbbar/.test(sb), sb.slice(0,300));
+abgeloest('E-L1 Statusleiste 4.2 (Hotfix 25): Punkteleiste, Kennzeile ohne Ring/Avatar, ⚙, Viererzeile; keine schmale Leiste', 'Statusleiste nach Zielbild 18 ersetzt die Leiste 4.2 (Etappe 5)', /id="sBar"/.test(sb) && /f4n-kz/.test(sb) && !/tbRing/.test(sb) && !/<img/.test(sb) && /data-k43einst/.test(sb) && /f4n-r4/.test(sb) && !/k43-sbbar/.test(sb), sb.slice(0,300));
 var r=k43NavRingHtml(); pruef('E-L2 Fokus-Ring: SVG-Kreis 84 und Charakterbild, Fortschritt aus Tagesziel', /viewBox="0 0 84 84"/.test(r) && /<img src=/.test(r));
 var src=readFile('index.html'); var nav=src.slice(src.indexOf('<nav id="nav">'), src.indexOf('</nav>'));
 pruef('E-L3 Tableiste: Reihenfolge Ketten · Suche · Fokus · Shop · Statistik, Fokus ohne Beschriftung mit aria-label', nav.indexOf('data-seite="ketten"')<nav.indexOf('data-navsuche') && nav.indexOf('data-navsuche')<nav.indexOf('class="fokus" data-seite="fokus" aria-label="Fokus"') && nav.indexOf('aria-label="Fokus"')<nav.indexOf('data-seite="belohnung"') && nav.indexOf('data-seite="belohnung"')<nav.indexOf('data-seite="statistik"') && !/aria-label="Fokus">[^<]*Fokus/.test(nav) && !/data-seite="einst"/.test(nav) && !/data-seite="postfach"/.test(nav));

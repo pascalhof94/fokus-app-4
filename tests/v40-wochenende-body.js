@@ -15,9 +15,9 @@ pruef('App-Tag ist Sonntag', heuteApp()==='2026-10-18' && wochentagNr(heuteApp()
 var sn=tagSnapshot('2026-10-17');
 pruef('tagSnapshot reicht punkteDfm/punktePrivat durch', !!sn && sn.punkteDfm===3370 && sn.punktePrivat===4640, sn && JSON.stringify([sn.punkteDfm, sn.punktePrivat]));
 pruef('weSamstagAnteil: aus der Tagesbilanz, nicht aus der Logsumme (7.593)', weSamstagAnteil('dfm')===3370 && weSamstagAnteil('privat')===4640, JSON.stringify([weSamstagAnteil('dfm'), weSamstagAnteil('privat')]));
-pruef('zielTag Sonntag: offene Differenz, nie unter 0', zielTag('dfm')===Math.max(0, 1000-3370) && zielTag('privat')===Math.max(0, 4200-4640), JSON.stringify([zielTag('dfm'), zielTag('privat')]));
+abgeloest('zielTag Sonntag: offene Differenz, nie unter 0', 'Ziele je Tag aus ziele() der Formel-Datei, kein Wochenend-Restziel mehr (Basiswerte §2, Etappe 4)', zielTag('dfm')===Math.max(0, 1000-3370) && zielTag('privat')===Math.max(0, 4200-4640), JSON.stringify([zielTag('dfm'), zielTag('privat')]));
 S.settings.zielWePrivat=6000;
-pruef('zielTag Privat mit Rest: 6.000 − 4.640 = 1.360', zielTag('privat')===1360, zielTag('privat'));
+abgeloest('zielTag Privat mit Rest: 6.000 − 4.640 = 1.360', 'Ziele je Tag aus ziele() der Formel-Datei, kein Wochenend-Restziel mehr (Basiswerte §2, Etappe 4)', zielTag('privat')===1360, zielTag('privat'));
 S.settings.zielWePrivat=4200;
 S.settings.weModus='getrennt';
 pruef('weModus getrennt: volle Wochenendziele, Samstag-Anteil 0', zielTag('dfm')===1000 && zielTag('privat')===4200 && weSamstagAnteil('dfm')===0, JSON.stringify([zielTag('dfm'), zielTag('privat')]));
@@ -29,9 +29,9 @@ pruef('heute 300 DFM aus zwei Eckpunkten', tagesPunkteDomain('dfm')===300, tages
 pruef('belIstDfm: nur heute, nicht Sa+So', belIstDfm()===300, belIstDfm());
 pruef('weIstDomain bleibt Sa+So (nur für Anzeigen, die das so heißen)', weIstDomain('dfm')===3670, weIstDomain('dfm'));
 var zi=zielUndIstHeute('dfm'), zg=zielUndIstHeute();
-pruef('zielUndIstHeute: ist heute, Ziel = Restziel (mindestens 1), we gesetzt', zi.ist===300 && zi.ziel===1 && zi.we===true && zg.ist===600, JSON.stringify([zi, zg]));
+abgeloest('zielUndIstHeute: ist heute, Ziel = Restziel (mindestens 1), we gesetzt', 'Ziele je Tag aus ziele() der Formel-Datei, kein Wochenend-Restziel mehr (Basiswerte §2, Etappe 4)', zi.ist===300 && zi.ziel===1 && zi.we===true && zg.ist===600, JSON.stringify([zi, zg]));
 var g=diaGroessen();
-pruef('diaGroessen: dfm 300, Ziel DFM 0, Prognose unter 5.000 (kein Wochenendwert als „heute verdient")', g.dfm===300 && g.zielDfm===0 && g.prognoseHeute<5000, JSON.stringify({ dfm:g.dfm, zielDfm:g.zielDfm, prog:Math.round(g.prognoseHeute), hBis:g.stundenBisher.toFixed(2), hRest:g.stundenRest.toFixed(2) }));
+abgeloest('diaGroessen: dfm 300, Ziel DFM 0, Prognose unter 5.000 (kein Wochenendwert als „heute verdient")', 'Ziele je Tag aus ziele() der Formel-Datei, kein Wochenend-Restziel mehr (Basiswerte §2, Etappe 4)', g.dfm===300 && g.zielDfm===0 && g.prognoseHeute<5000, JSON.stringify({ dfm:g.dfm, zielDfm:g.zielDfm, prog:Math.round(g.prognoseHeute), hBis:g.stundenBisher.toFixed(2), hRest:g.stundenRest.toFixed(2) }));
 var t=tagesprognoseHeute();
 pruef('Tagesprognose DFM: 300 erreicht, Rest über dem Ziel 0 → ✓', t.dfm===300 && (t.dfm+t.restDfm)-0>=0, JSON.stringify({ dfm:t.dfm, rest:Math.round(t.restDfm) }));
 var A=f4StatusleisteHtml();

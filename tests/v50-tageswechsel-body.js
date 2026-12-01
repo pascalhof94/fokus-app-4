@@ -35,7 +35,7 @@ pruef('2.4 Vortag in der Historie mit Ende und endgültig geschlossen', S.histor
 var eck=S.intraday.filter(function(e){ return e.tagId===S.tag.tagId && e.eck; });
 pruef('2.5 Stunden-Log heute: keine Eck-Zeilen mehr (4.3: Eckpunkte entfallen), ein Tick auf k3-aufstehen, Messung (tag.aufstehen)', eck.length===0 && tickAnzahlHeute(_k('k3-aufstehen'))===1 && !!(S.tag.aufstehen && S.tag.aufstehen.ts), eck.length+' Eck · Ticks '+tickAnzahlHeute(_k('k3-aufstehen')));
 warten();
-pruef('2.6 Tagesbilanz und Trainer-Nachricht (Feedback zum Vortag) gesendet', _gesendet.some(function(g){ return g.id==='bilanz-'+K.gestern; }) && _gesendet.some(function(g){ return g.id==='chat-uebergang-'+K.gestern; }), _gesendet.map(function(g){ return g.id; }).join(','));
+pruef('2.6 4.6.0: keine Tagesbilanz aus der App, Trainer-Nachricht (Feedback zum Vortag) gesendet', !_gesendet.some(function(g){ return g.id==='bilanz-'+K.gestern; }) && _gesendet.some(function(g){ return g.id==='chat-uebergang-'+K.gestern; }), _gesendet.map(function(g){ return g.id; }).join(','));
 
 // ══ 3 · Schnellzugriff: Schnellplatz (+1 über kartenListeTick) und ▶ (leistePlay) öffnen den Dialog ebenso ══
 K=vortag();

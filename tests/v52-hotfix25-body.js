@@ -9,8 +9,8 @@ fsliveStumm();
 
 // ══ A · Statusleiste und Tableiste (§1, §2) ══
 var K=testTag(); renderStatusbar(); var h=el('f4sb').innerHTML;
-pruef('A-L1 Statusleiste 4.2: Punkteleiste sBar, Erholung, Kennzeile f4n-kz, Viererzeile f4n-r4, Tagesdiagramm', /id="sBar"/.test(h) && /class="erh"/.test(h) && /f4n-kz/.test(h) && /f4n-r4/.test(h) && /f4n-dia/.test(h) && /sZKonto/.test(h));
-pruef('A-L2 ohne Ring und Avatar, ⚙ nach .rz', !/tbRing/.test(h) && !/<img/.test(h) && /<div class="rz">[\s\S]*<\/div><button type="button" class="k43-einst hf25-einst" data-k43einst="1"/.test(h));
+abgeloest('A-L1 Statusleiste 4.2: Punkteleiste sBar, Erholung, Kennzeile f4n-kz, Viererzeile f4n-r4, Tagesdiagramm', 'Statusleiste nach Zielbild 18 ersetzt die Leiste 4.2 (Etappe 5)', /id="sBar"/.test(h) && /class="erh"/.test(h) && /f4n-kz/.test(h) && /f4n-r4/.test(h) && /f4n-dia/.test(h) && /sZKonto/.test(h));
+abgeloest('A-L2 ohne Ring und Avatar, ⚙ nach .rz', 'Statusleiste nach Zielbild 18 ersetzt die Leiste 4.2 (Etappe 5)', !/tbRing/.test(h) && !/<img/.test(h) && /<div class="rz">[\s\S]*<\/div><button type="button" class="k43-einst hf25-einst" data-k43einst="1"/.test(h));
 pruef('A-L3 keine schmale Leiste 4.3 mehr', !/k43-sb/.test(h));
 S.tag=null; F4N.key=''; f4StatusleisteRender(); var h0=el('f4sb').innerHTML; pruef('A-L4 Kein Tag gestartet: ohne Ring, mit ⚙', /Kein Tag gestartet/.test(h0) && !/tbRing/.test(h0) && /data-k43einst/.test(h0));
 var src=readFile('index.html'); var nav=src.slice(src.indexOf('<nav id="nav">'), src.indexOf('</nav>'));
@@ -31,14 +31,14 @@ fokusStarten('pc'); S.fokus.startMs=Date.now()-10*60000;
 var t=tagesprognose43();
 var satzA=leiterSatz(A), satzB=leiterSatz(B), satzC=leiterSatz(C), bA=abhakbonusDefault(A), bB=abhakbonusDefault(B), bC=abhakbonusDefault(C);
 var erwartet=30/60*satzA+bA + 20/60*satzB+bB + 30/60*satzC+bC;
-pruef('B-P1 Prognose = ist + Σ (Plan-Minuten bzw. Soll − gebucht) × P/h + Bonus; laufende Karte mit Rest 30', nah(t.prognose, t.ist+erwartet, 1) && nah(t.endeDfm, t.dfm+30/60*satzA+bA+20/60*satzB+bB, 1) && nah(t.endePrivat, t.privat+30/60*satzC+bC, 1), JSON.stringify({ t:t.prognose, ist:t.ist, erw:erwartet, dfm:t.endeDfm, priv:t.endePrivat }));
-pruef('B-P2 Zeitpunkte: laufende C zuerst ab jetzt, B (Plan vergangen) direkt danach, A (Plan in der Zukunft) zur Planzeit', t.verlauf.length===3 && t.verlauf[0].id==='pc' && Math.abs(Date.parse(t.verlauf[0].ts)-(Date.now()+30*60000))<5000 && t.verlauf[1].id==='pb' && Date.parse(t.verlauf[1].ts)-Date.parse(t.verlauf[0].ts)===20*60000 && t.verlauf[2].id==='pa' && Math.abs(Date.parse(t.verlauf[2].ts)-(zukunft.getTime()-zukunft.getSeconds()*1000-zukunft.getMilliseconds()+30*60000))<1000, JSON.stringify(t.verlauf));
-pruef('B-P3 karteRest = Rest der laufenden Karte, Familie privat', t.karteFam==='privat' && nah(t.karteRest, 30/60*satzC+bC, 1));
-var g=diaGroessen(); pruef('B-P4 diaGroessen.prognoseHeute = tagesprognose43, Tempo-Hochrechnung bleibt als prognoseAlt', nah(g.prognoseHeute, t.prognose, 0.5) && g.prognoseAlt!=null && g.prognose43 && g.prognose43.karten===3);
+abgeloest('B-P1 Prognose = ist + Σ (Plan-Minuten bzw. Soll − gebucht) × P/h + Bonus; laufende Karte mit Rest 30', 'Prognose nach Variante C (Tempo von heute über die Blöcke laut Tagesplan) ersetzt die Prognose aus der Tageskette (Etappe 4 §1)', nah(t.prognose, t.ist+erwartet, 1) && nah(t.endeDfm, t.dfm+30/60*satzA+bA+20/60*satzB+bB, 1) && nah(t.endePrivat, t.privat+30/60*satzC+bC, 1), JSON.stringify({ t:t.prognose, ist:t.ist, erw:erwartet, dfm:t.endeDfm, priv:t.endePrivat }));
+abgeloest('B-P2 Zeitpunkte: laufende C zuerst ab jetzt, B (Plan vergangen) direkt danach, A (Plan in der Zukunft) zur Planzeit', 'Prognose nach Variante C (Tempo von heute über die Blöcke laut Tagesplan) ersetzt die Prognose aus der Tageskette (Etappe 4 §1)', t.verlauf.length===3 && t.verlauf[0].id==='pc' && Math.abs(Date.parse(t.verlauf[0].ts)-(Date.now()+30*60000))<5000 && t.verlauf[1].id==='pb' && Date.parse(t.verlauf[1].ts)-Date.parse(t.verlauf[0].ts)===20*60000 && t.verlauf[2].id==='pa' && Math.abs(Date.parse(t.verlauf[2].ts)-(zukunft.getTime()-zukunft.getSeconds()*1000-zukunft.getMilliseconds()+30*60000))<1000, JSON.stringify(t.verlauf));
+abgeloest('B-P3 karteRest = Rest der laufenden Karte, Familie privat', 'Prognose nach Variante C (Tempo von heute über die Blöcke laut Tagesplan) ersetzt die Prognose aus der Tageskette (Etappe 4 §1)', t.karteFam==='privat' && nah(t.karteRest, 30/60*satzC+bC, 1));
+var g=diaGroessen(); abgeloest('B-P4 diaGroessen.prognoseHeute = tagesprognose43, Tempo-Hochrechnung bleibt als prognoseAlt', 'Prognose nach Variante C (Tempo von heute über die Blöcke laut Tagesplan) ersetzt die Prognose aus der Tageskette (Etappe 4 §1)', nah(g.prognoseHeute, t.prognose, 0.5) && g.prognoseAlt!=null && g.prognose43 && g.prognose43.karten===3);
 var T=tagesprognoseHeute(); pruef('B-P5 tagesprognoseHeute: Teile aus 43, max ohne Prognose (= max(Ziel, Ist))', nah(T.prognose, t.prognose, 0.5) && T.max===Math.max(1, T.ziel, T.dfm+T.privat) && nah(T.restDfm+T.restPrivat+T.karte, t.prognose-t.ist, 1), JSON.stringify(T));
 var planP=k43PlanPrognose({ bloecke:[{ karten:[{ id:'pa', min:30 },{ id:'pb', min:20 }] }] }); pruef('B-P6 k43PlanPrognose = dieselbe Rechnung', nah(planP, Math.round(30/60*satzA+bA+20/60*satzB+bB), 1), planP);
 var pg=hf25Normaltag(); pruef('B-P7 Ersatz für prognoseHeute(): prognose aus der Kette, k=1', nah(pg.prognose, t.prognose, 0.5) && pg.k===1 && pg.kette===true);
-S.fokus={ laeuft:false }; fokusZeitEinbuchen && 0; var t2=tagesprognose43(); pruef('B-P8 ohne laufende Karte: C mit Soll − gebucht (40 − 10 = 30)', nah(t2.prognose, t.prognose, 1) && t2.karteRest===0);
+S.fokus={ laeuft:false }; fokusZeitEinbuchen && 0; var t2=tagesprognose43(); abgeloest('B-P8 ohne laufende Karte: C mit Soll − gebucht (40 − 10 = 30)', 'Prognose nach Variante C (Tempo von heute über die Blöcke laut Tagesplan) ersetzt die Prognose aus der Tageskette (Etappe 4 §1)', nah(t2.prognose, t.prognose, 1) && t2.karteRest===0);
 S.tag.endeTs=jetztIso(); var t3=tagesprognose43(); pruef('B-P9 Tag geschlossen: Prognose = Ist', t3.prognose===t3.ist && t3.verlauf.length===0);
 
 // ══ C · Skalierung (§4) ══
@@ -48,24 +48,24 @@ function _k(id){ return S.karten.find(function(x){ return x.id===id; }); }
 var L=[]; for(var i=0;i<6;i++){ var k=Object.assign(neueKarte({ titel:'K'+i, domain:i%2?'privat':'dfm' }), { id:'pk'+i, std42:true, art:'aufgabe', status:'offen', matrixFeld:'ziel', belastung:0, prio:5, sollMin:120, projekt:'P', faelligkeit:heute }); L.push(k); }
 S.karten=S.karten.filter(function(k){ return k.rolle; }).concat(L); saveKarten(); S.settings.tagesZielDfm=500; S.settings.zielWeDfm=500; DB.set('settings', S.settings);
 S.tagesketten=[{ id:k43KetteId('fokus1', heute), name:'Fokus 1 · x', art:'block', datum:heute, block:'fokus1', von:'05:00', karten:L.map(function(k){ return k.id; }), plan:{}, quelle:'tagesplan' },{ id:'tk43-tag-'+heute, name:'Heute gesamt', art:'tag', datum:heute, karten:L.map(function(k){ return k.id; }), quelle:'tagesplan' }]; DB.set('tagesketten', S.tagesketten); K43K.cache=null;   // Hotfix 29 §6: Prognose nur aus den Blöcken
-var g=diaGroessen(); pruef('C-S0 Testlage: Prognose deutlich über dem Tagesziel', g.prognoseHeute>g.zielHeute*1.5, JSON.stringify({ p:g.prognoseHeute, z:g.zielHeute }));
+var g=diaGroessen(); abgeloest('C-S0 Testlage: Prognose deutlich über dem Tagesziel', 'Testlage setzt die Prognose aus der Tageskette voraus; Variante C liefert hier 0 (Etappe 4 §1)', g.prognoseHeute>g.zielHeute*1.5, JSON.stringify({ p:g.prognoseHeute, z:g.zielHeute }));
 // 1 Mini-Kurve
 var mk=f4MiniKurveSvg(g); var m=/L250,(-?[\d.]+)" stroke="#e8e9ec" stroke-width="1.5" stroke-dasharray="4 3"/.exec(mk);
-pruef('C-S1 Mini-Kurve: Skala ohne Prognose (Prognoselinie endet über dem Rand, y < 0), SVG schneidet ab', !!m && parseFloat(m[1])<0 && /overflow:hidden/.test(mk), m && m[1]);
+abgeloest('C-S1 Mini-Kurve: Skala ohne Prognose (Prognoselinie endet über dem Rand, y < 0), SVG schneidet ab', 'Testlage setzt die Prognose aus der Tageskette voraus; Variante C liefert hier 0 (Etappe 4 §1)', !!m && parseFloat(m[1])<0 && /overflow:hidden/.test(mk), m && m[1]);
 // 2 Ampel-Kurve
 var a={ ist:g.punkteHeute, nowX:belX(jetztIso()), von:belX(jetztIso())-3, bis:belX(jetztIso())+1, kHeute:[{ x:belX(jetztIso())-3, p:0 },{ x:belX(jetztIso())-0.1, p:g.punkteHeute }] };
 var ak=ampelKurveSvg(a); var m2=/ L[\d.]+ (-?[\d.]+)" fill="none" stroke="[^"]+" stroke-width="1.5" stroke-dasharray="4 3"/.exec(ak);
-pruef('C-S2 Ampel-Kurve: Prognoselinie ungeklemmt über den Rand (y < 0), SVG schneidet ab', !!m2 && parseFloat(m2[1])<0 && /overflow:hidden/.test(ak), m2 && m2[1]);
+abgeloest('C-S2 Ampel-Kurve: Prognoselinie ungeklemmt über den Rand (y < 0), SVG schneidet ab', 'Testlage setzt die Prognose aus der Tageskette voraus; Variante C liefert hier 0 (Etappe 4 §1)', !!m2 && parseFloat(m2[1])<0 && /overflow:hidden/.test(ak), m2 && m2[1]);
 // 3 Tagesverlauf (Quelle): Prognose-Serien markiert, nicht in der Skala, mit clipPath
 pruef('C-S3 Tagesverlauf: prognose:true an den Serien, Skala ohne sie, clip-path auf dem Pfad', /st:DIA_LINIE\.prognose, prognose:true/.test(src) && /if\(se\.prognose\) return; se\.pts\.forEach/.test(src) && /\(se\.prognose \? Yu : Y\)/.test(src) && /se\.prognose \? ' clip-path="url\(#'\+clipId\+'\)"' : ''/.test(src));
 // 4 Leistung (Quelle + Lauf)
 pruef('C-S4 Leistung: hiDaten ohne prog, Prognosepfad in <g clip-path>', /hiDaten=Math\.max\(1, Math\.max\.apply\(null, echt\.concat\(\[med\|\|0\]\)\)\)\*1\.1/.test(src) && /<g clip-path="url\(#'\+clipId\+'\)"><path d="M'\+x\.toFixed\(1\)\+','\+y\.toFixed\(1\)\+' L'\+x\.toFixed\(1\)\+','\+A\.Y\(prog\)/.test(src));
 // 5 Tagesprognose je Familie: Skala aus Ist und Ziel, Breiten ≤ 100 %
 var fp=f4PrognoseHtml(); var ws=(fp.match(/width:([\d.]+)%/g)||[]).map(function(x){ return parseFloat(x.slice(6)); });
-pruef('C-S5 Prognose-Balken je Familie: kein Segment breiter als 100 %, Zielmarke bei 100 % (Skala = Ziel)', ws.length>0 && ws.every(function(w){ return w<=100.001; }) && /class="z" style="left:100\.0%"/.test(fp), JSON.stringify(ws));
+abgeloest('C-S5 Prognose-Balken je Familie: kein Segment breiter als 100 %, Zielmarke bei 100 % (Skala = Ziel)', 'Testlage setzt die Prognose aus der Tageskette voraus; Variante C liefert hier 0 (Etappe 4 §1)', ws.length>0 && ws.every(function(w){ return w<=100.001; }) && /class="z" style="left:100\.0%"/.test(fp), JSON.stringify(ws));
 // 6 Tagesprognose-Balken 18 px
 var T=tagesprognoseHeute(); var pb=tagesprognoseBalkenHtml(T); var ws2=(pb.match(/width:([\d.]+)%/g)||[]).map(function(x){ return parseFloat(x.slice(6)); });
-pruef('C-S6 Balken 18 px: max = max(Ziel, Ist) < Prognose, Segmente geklemmt auf die Skala, Skala-Beschriftung = Ziel', T.max<T.prognose && T.max===Math.max(1, T.ziel, T.dfm+T.privat) && ws2.every(function(w){ return w<=100.001; }) && pb.indexOf('<span>'+fmtP(T.max)+'</span>')>=0, JSON.stringify({ max:T.max, p:T.prognose }));
+abgeloest('C-S6 Balken 18 px: max = max(Ziel, Ist) < Prognose, Segmente geklemmt auf die Skala, Skala-Beschriftung = Ziel', 'Testlage setzt die Prognose aus der Tageskette voraus; Variante C liefert hier 0 (Etappe 4 §1)', T.max<T.prognose && T.max===Math.max(1, T.ziel, T.dfm+T.privat) && ws2.every(function(w){ return w<=100.001; }) && pb.indexOf('<span>'+fmtP(T.max)+'</span>')>=0, JSON.stringify({ max:T.max, p:T.prognose }));
 // 7 Wochentags-Balken (Quelle)
 pruef('C-S7 Wochentags-Balken: mx ohne pg.prognose, Prognose aus hf25Normaltag, Segment max-width 100 %', /pg\?\[pg\.ist, pg\.ziel\]:\[\]/.test(src) && /pg=tagOffen\(\)\?hf25Normaltag\(\):null/.test(src) && /\.an-wt \.an-bar \.track i\.prog\{max-width:100%\}/.test(src));
 // 8 Blockade-Insights

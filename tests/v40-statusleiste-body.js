@@ -11,7 +11,7 @@ pruef('Aufbau: Punkteleiste mit Erholungsstreifen, Kartenzeile mit Ring, Viererz
 pruef('kein Rang, keine Stufenleiste, keine Tempo-Leiste in der Leiste', A.indexOf('class="rang"')<0 && A.indexOf('f4-stufen')<0 && A.indexOf('f4-pace')<0);
 S.meta.postfach={ offen:0, dringend:0, ts:jetztIso() }; e4BrueckeSetzen('t-priv', 't-dfm', 'kopffrei');
 var B=leiste();
-pruef('Fall B: Onramp-Band gold, Akku-Feld grün mit Prozent', B.indexOf('f4n-band on')>=0 && B.indexOf('pfx akku')>=0 && /\d+ %<\/b>/.test(B));
+abgeloest('Fall B: Onramp-Band gold, Akku-Feld grün mit Prozent', 'Akku nur gemessen, ohne Hochrechnung; ohne Messung „— %“ (Basiswerte §4, Etappe 4)', B.indexOf('f4n-band on')>=0 && B.indexOf('pfx akku')>=0 && /\d+ %<\/b>/.test(B));
 S.tag.bruecke=null; S.meta.postfach={ offen:2, dringend:0, ts:jetztIso() };
 var C=leiste();
 pruef('Fall C: kein Band, Postfach gelb mit 2', C.indexOf('f4n-band')<0 && C.indexOf('pfx voll')>=0 && C.indexOf('pfx voll dr')<0 && /<b>2<\/b>/.test(C));

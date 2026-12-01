@@ -32,7 +32,7 @@ korrekturAnwenden({ datum:TAG, grund:'T2', sitzungen:[{ aktion:'aendern', id:e1.
 pruef('§1.2 zweites Einspielen derselben Änderung: „schon so“, nichts abgewiesen, nichts verändert', abg.length===0 && (S.intraday||[]).length===nVor && num(h.punkteBilanz)===2000, JSON.stringify([abg, (S.intraday||[]).length-nVor]));
 // ══ §1.4 · Überlappung ══
 abg=[]; korrekturAnwenden({ datum:TAG, grund:'T3', sitzungen:[{ aktion:'hinzu', karteId:'k-h22-b', von:'11:00', bis:'11:30', punkteJeStd:1000, vermerk:'x' }] }, abg);
-pruef('§1.4 hinzu überlappt eine Uhr-Sitzung desselben Tages → abgewiesen „überlappt Karte A … 10:00–12:00“, nichts gebucht', abg.length===1 && /^überlappt Karte A Hotfix 22 10:00–12:00$/.test(abg[0].grund) && !(S.intraday||[]).some(function(x){ return x.kartenId==='k-h22-b'; }), JSON.stringify(abg));
+pruef('§1.4 hinzu überlappt eine Uhr-Sitzung desselben Tages → abgewiesen „überlappt Karte A … 10:00–12:00“, nichts gebucht', abg.length===1 && /^überlappt Karte A Hotfix 22 10:00–12:00 Uhr$/.test(abg[0].grund) && !(S.intraday||[]).some(function(x){ return x.kartenId==='k-h22-b'; }), JSON.stringify(abg));
 abg=[]; korrekturAnwenden({ datum:TAG, grund:'T3', sitzungen:[{ aktion:'hinzu', karteId:'k-h22-b', von:'12:00', bis:'12:30', punkteJeStd:1000, vermerk:'x' }] }, abg);
 var eB=(S.intraday||[]).find(function(x){ return x.kartenId==='k-h22-b' && x.typ==='korrektur'; });
 pruef('§1.4 Berührung an der Grenze (12:00) ist keine Überlappung: gebucht, 500 P', abg.length===0 && !!eB && eB.punkte===500, JSON.stringify(abg));

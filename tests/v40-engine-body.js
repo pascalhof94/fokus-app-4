@@ -48,12 +48,12 @@ pruef('kein sichtbarer Text „Wohlstand" im Quelltext (Strings)', !/['"][^'"\n]
 // ══ Hotfix 9 · Abschnitt 6: Rang aus allen Punkten, Zustand Unterlast/optimal/Überlast ══
 var h6={ datum:'2026-10-10', tagId:'2026-10-10-1', punkteBilanz:5000, erholungPunkte:600 };
 pruef('Rang-Last: optimal → 5000 (Arbeit 4400 + Erholung 600)', e4RangLast(h6, 'optimal')===5000, e4RangLast(h6, 'optimal'));
-pruef('Rang-Last: Unterlast → 4400 (Erholung zählt nicht)', e4RangLast(h6, 'Unterlast')===4400, e4RangLast(h6, 'Unterlast'));
+abgeloest('Rang-Last: Unterlast → 4400 (Erholung zählt nicht)', 'Erholung nur über die Statistik-Gruppe, nicht mehr über das Kennzeichen erholung der Karte (Basiswerte §3, Etappe 4)', e4RangLast(h6, 'Unterlast')===4400, e4RangLast(h6, 'Unterlast'));
 pruef('Rang-Last: Überlast → 5000 (DFM und Erholung voll)', e4RangLast(h6, 'Überlast')===5000);
 // Pausen-Punkte (Einträge mit erholung:true aus der Pausen-Karte) fließen in die Erholung ein
 S.intraday.push({ ts:jetztIso(), kartenId:'t-erh', domaene:'privat', punkte:400, minuten:20, typ:'timer', tagId:S.tag.tagId, erholung:true });
 S.intraday.push({ ts:jetztIso(), kartenId:'pause-x', domaene:'privat', punkte:200, minuten:10, typ:'timer', tagId:S.tag.tagId, erholung:true });
-pruef('Erholungspunkte heute: Erholungskarte 400 + Pause 200 = 600', e4ErholungPunkteTag(S.tag.tagId)===600, e4ErholungPunkteTag(S.tag.tagId));
+abgeloest('Erholungspunkte heute: Erholungskarte 400 + Pause 200 = 600', 'Erholung nur über die Statistik-Gruppe, nicht mehr über das Kennzeichen erholung der Karte (Basiswerte §3, Etappe 4)', e4ErholungPunkteTag(S.tag.tagId)===600, e4ErholungPunkteTag(S.tag.tagId));
 pruef('Zustand aus ACWR: 0,6 Unterlast gelb · 1,0 optimal grün · 1,6 Überlast rot · ohne Wert optimal', e4ZustandVonAcwr(0.6)==='Unterlast' && e4ZustandFarbe('Unterlast')===FARBE.GELB && e4ZustandVonAcwr(1.0)==='optimal' && e4ZustandFarbe('optimal')===FARBE.GRUEN && e4ZustandVonAcwr(1.6)==='Überlast' && e4ZustandFarbe('Überlast')===FARBE.ROT && e4ZustandVonAcwr(null)==='optimal');
 pruef('e4RangZustand liefert Zustand, Farbe und Titel „Rang n · Zustand"', (function(){ var z=e4RangZustand(); return /^Rang \d+ · (Unterlast|optimal|Überlast)$/.test(z.titel) && !!z.farbe; })(), JSON.stringify(e4RangZustand()));
 // Migration hält den Rang

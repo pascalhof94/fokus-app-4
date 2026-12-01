@@ -134,7 +134,7 @@ f15KarteOeffnen('pf1', { ausKette:true }); drain();
 pruef('§5.1 Vollbild-Ebene agentenkarte offen', e1Art()==='agentenkarte' && E1_ARTEN.indexOf('agentenkarte')>=0 && F15.karte && F15.karte.id==='pf1');
 var hb=el('akBody').innerHTML;
 pruef('§5.2 Kopf: Art als Titel, „Agent · Sicherheit %“, Schließen', hb.indexOf('<b>Klärung</b>')>=0 && hb.indexOf('Erfassungs-Agent · 30 %')>=0 && hb.indexOf('>Schließen</button>')>=0 && hb.indexOf('data-e1zu="1"')>=0, hb.slice(0, 300));
-pruef('§5.3 ohne frühere Runde: „Runde 1 · <Uhrzeit> · keine frühere Runde“', /Runde 1 · \d\d:\d\d · keine frühere Runde/.test(hb), hb.slice(hb.indexOf('f15-verlauf'), hb.indexOf('f15-verlauf')+120));
+pruef('§5.3 ohne frühere Runde: „Runde 1 · <Uhrzeit> · keine frühere Runde“', /Runde 1 · \d\d:\d\d Uhr · keine frühere Runde/.test(hb), hb.slice(hb.indexOf('f15-verlauf'), hb.indexOf('f15-verlauf')+120));
 pruef('§5.4 Block Karte: Titel, Output, Begründung grau', hb.indexOf('Termin mit Christian verschoben – welcher Christian?')>=0 && hb.indexOf('Begründung: Datei fehlt, Person mehrdeutig.')>=0);
 pruef('§5.5 drei Options-Knöpfe über volle Breite, keiner gewählt', (hb.match(/class="f15-opt"/g)||[]).length===3 && hb.indexOf('f15-opt an')<0);
 pruef('§5.6 Antwortfeld 16 px (Klasse f15-text) und Datei-Hinweis', hb.indexOf('<textarea class="f15-text" id="f15Text" data-f15text="1"')>=0 && hb.indexOf('Datei per Ziehen oder Einfügen')>=0);
@@ -147,7 +147,7 @@ pruef('§5.5 Tipp schaltet aus', F15.karte.optionen.length===1 && F15.karte.opti
 // Verlauf über Vorgänger
 F15.pf.pf0={ ts:Date.now(), r:{ id:'pf0', Titel:'Zielsteuerung (alt)', Agent:'Trainer', Art:'Ziel', 'Output/Entwurf':'Erster Vorschlag.', 'Pascals Anpassung':'bitte 10 % mehr', Runde:1, 'Vorgänger':[], Status:'erledigt', Entscheidung:'angepasst', erstellt_am:'2026-10-21T10:00:00.000Z' } };
 f15KarteOeffnen('pf3', {}); drain(); hb=el('akBody').innerHTML;
-pruef('§5.3 Verlauf eingeklappt: „Runde 2 · HH:MM · 1 frühere Runde ▾“', /Runde 2 · \d\d:\d\d · 1 frühere Runde ▾/.test(hb) && f15VorgaengerKette(PF3).length===1 && f15VorgaengerKette(PF3)[0].id==='pf0', hb.slice(hb.indexOf('f15-verlauf'), hb.indexOf('f15-verlauf')+160));
+pruef('§5.3 Verlauf eingeklappt: „Runde 2 · HH:MM · 1 frühere Runde ▾“', /Runde 2 · \d\d:\d\d Uhr · 1 frühere Runde ▾/.test(hb) && f15VorgaengerKette(PF3).length===1 && f15VorgaengerKette(PF3)[0].id==='pf0', hb.slice(hb.indexOf('f15-verlauf'), hb.indexOf('f15-verlauf')+160));
 F15.verlaufAuf.pf3=true; f15KarteRendern(); hb=el('akBody').innerHTML;
 pruef('§5.3 aufgeklappt: Runde 1 mit Zeitpunkt, Output gekürzt und Pascals Anpassung', hb.indexOf('Runde 1 · 21.10 ')>=0 && hb.indexOf('Erster Vorschlag.')>=0 && hb.indexOf('✏️ bitte 10 % mehr')>=0, hb.slice(hb.indexOf('f15-verlauf'), hb.indexOf('f15-verlauf')+400));
 

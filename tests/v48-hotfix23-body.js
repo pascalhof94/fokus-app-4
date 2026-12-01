@@ -67,7 +67,7 @@ pruef('6.1.6 Rückgabe, Sicherung spielreset_bak_kulisse, Log-Zeile kulisse', r6
 
 // ══ 7 · Kulisse mit Währung ══
 A=kulisseAusgangslage(); var roh7=ausmalWRoh();
-pruef('Vorbereitung 7: ausmalWRoh() > 0 (Farbe aus der Historie), farbeGesamt() > 0', roh7>0 && farbeGesamt()>0, JSON.stringify([roh7, farbeGesamt()]));
+abgeloest('Vorbereitung 7: ausmalWRoh() > 0 (Farbe aus der Historie), farbeGesamt() > 0', 'Farbpunkte neu, stetig ab dem Wechsel, nicht mehr aus der Historie (Basiswerte §6, Etappe 4)', roh7>0 && farbeGesamt()>0, JSON.stringify([roh7, farbeGesamt()]));
 var r7=spielResetKulisse(true); A=ausmalState();
 pruef('6.1.7 Kulisse mit: tank 0, farbeGesamt()===0, verteilt 0, wohlstandSeitReset 0, farbeReset.basis===ausmalWRoh() im Moment des Resets, zwei Durchgänge, Log mit', Math.round(num(A.tank))===0 && farbeGesamt()===0 && num(A.verteilt)===0 && num(A.wohlstandSeitReset)===0 && !!S.meta.farbeReset && S.meta.farbeReset.basis===roh7 && S.meta.farbeReset.ts===S.meta.spielReset.kulisse.ts && A.durchgaenge.length===2 && A.durchgaenge[1].mitWaehrung===true && r7.tankVorher===300 && r7.farbeVorher===Math.round(roh7), JSON.stringify([A.tank, farbeGesamt(), A.verteilt, S.meta.farbeReset, roh7]));
 
