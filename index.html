@@ -3502,7 +3502,8 @@ body.hf27-tastatur #nav{visibility:hidden}
    Import annimmt (Gate) — er bleibt 2.0, additiv erweitert. */
 const APP_VERSION = '4.5.10';   // Hotfix 32 Farbtöpfe, Freigabe von Infokarten, Suche als flache Liste (01.12.2026) · Hotfix 31.4 Statistik mit Abschlüssen ohne Dauer, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt aus der Tagesplanung zählt überall als erledigt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026) · Hotfix 29.1 Overload ohne Zeit und Punkte, Nachzug (10.11.2026) · Hotfix 29 Freigabe über Postfach, Blöcke statt Aktueller Kette (10.11.2026) · Fokus App 4.4 Zwei-Wege-Abgleich (04.11.2026) · Hotfix 28 · Hotfix 27 · Hotfix 26 · Hotfix 25 · Karten-Standard 4.3
 const VERSION = APP_VERSION;                  // Alias: appVersion im Export
-const UI_VERSION = 'v'+APP_VERSION;           // Alias: Anzeige
+const APP_MARKE = '4.6.0-dev';                // 4.6.0 Etappe 2 §1: Marke des Arbeitszweigs v4.6.0 (Parallelbetrieb, nur Testumgebung); entfällt beim Wechsel (Etappe 8)
+const UI_VERSION = 'v'+APP_VERSION+(APP_MARKE ? ' · '+APP_MARKE : '');   // Alias: Anzeige (Info und Fuß der Einstellungen, Seitentitel) · 4.6.0 Etappe 2 §1: mit Marke
 const DATENVERTRAG = '2.1.0';                 // Import-Gate: Pakete ab dieser appVersion (§9 v3.5.0: Datenvertrag 2.1)
 const APP_BUILD = '2026-12-01-70';           // Deploy-Kennung — bei JEDEM Deploy hochzählen (Auto-Update-Check) · Hotfix 32 Farbtöpfe, Infokarten, Suche (01.12.2026) · Hotfix 31.4 Statistik, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt zählt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026)
 try{ document.title='Fokus '+UI_VERSION; }catch(e){}
@@ -15649,7 +15650,7 @@ function tagBannerHtml(){
     const akku = S.tag.akku!=null ? Math.round(S.tag.akku)+'%' : '—';
     const vortag = S.tag.datum<heuteIso();
     return '<div class="tagbanner offen"'+(vortag?' style="border-color:var(--bad)"':'')+'>'+
-      '<div class="tb-info"><div class="tb-h">'+(vortag?'⚠️ Tag vom '+S.tag.datum.slice(8)+'.'+S.tag.datum.slice(5,7)+'. noch offen':'Tag läuft · '+esc(S.tag.tagId))+'</div>'+
+      '<div class="tb-info"><div class="tb-h">'+(vortag?'⚠️ Tag vom '+S.tag.datum.slice(8)+'.'+S.tag.datum.slice(5,7)+'. noch offen':'Tag läuft · '+esc(S.tag.tagId)+(APP_MARKE ? ' · <span class="dev-marke" style="color:#ff4fd8">'+esc(APP_MARKE)+'</span>' : ''))+'</div>'+
         '<div class="tb-sub">🔋 Akku '+akku+' · Bilanz <b>'+Math.round(tagesPunkteLive())+'</b> P · Farbe '+fmtP(farbeGesamt())+'</div></div>'+
       '<button class="tb-btn" data-tagclose="1">Abschließen</button></div>';
   }
