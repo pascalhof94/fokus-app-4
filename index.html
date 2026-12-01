@@ -30523,14 +30523,14 @@ function kz46DienstLaden(){
   s.onerror=()=>{ globalThis.Kennzahlen=KZ46_EINGEBETTET; KZ46.quelle='eingebettet'; KZ46.version=KZ46_EINGEBETTET.VERSION; };
   document.head.appendChild(s); return true;
 }
-/* §1 · Statistik-Historie aus FocusSystem: 60 Tage bis gestern, höchstens alle 10 Minuten; ohne Kopplung bleibt der letzte Stand */
+/* §1 · Statistik-Historie aus FocusSystem: 90 Tage bis gestern (Etappe 7, vorher 60), höchstens alle 10 Minuten; ohne Kopplung bleibt der letzte Stand */
 function kz46HistorieHolen(erzwingen){
   const h=S.meta.kz46Historie, jetzt=Date.now();
   if(!erzwingen && h && h.geholt && jetzt-Date.parse(h.geholt)<600000 && h.bis===anVorTage(heuteApp(),1)) return Promise.resolve(h);
   if(KZ46.holen) return KZ46.holen;
   let gek=false; try{ gek=FSLive.gekoppelt(); }catch(e){}
   if(!gek) return Promise.resolve(h||null);
-  const bis=anVorTage(heuteApp(),1), von=anVorTage(heuteApp(),60);
+  const bis=anVorTage(heuteApp(),1), von=anVorTage(heuteApp(),90);   // 4.6.0 Etappe 7: 90 Tage, damit ACWR (28 Tage Fenster) für 60 Tage aus FocusSystem rechnet
   KZ46.holen=FSLive.appLesen('basiswerte?von='+von+'&bis='+bis).then(d=>{ if(d && Array.isArray(d.tage)){ S.meta.kz46Historie={ geholt:jetztIso(), von, bis, version:d.version||null, tage:d.tage, resets:d.resets||[] }; KZ46.cache.key=null; saveMeta(); } return S.meta.kz46Historie||null; })
     .catch(()=>S.meta.kz46Historie||null).finally(()=>{ KZ46.holen=null; });
   return KZ46.holen;
