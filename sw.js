@@ -6,7 +6,7 @@
    fasst dieser Worker nie an. */
 'use strict';
 
-const CACHE = 'fokus4-v4.5.9-1';   // Hotfix 31.4 Statistik, Nachzug-Toast (26.11.2026) · App 4.5.9 · Build 69: Cache-Name hochgezählt
+const CACHE = 'fokus4-v4.5.10-1';   // Hotfix 32 Farbtöpfe, Infokarten, Suche (01.12.2026) · App 4.5.10 · Build 70: Cache-Name hochgezählt · Hotfix 31.4 Statistik, Nachzug-Toast (26.11.2026) · App 4.5.9 · Build 69: Cache-Name hochgezählt
 const ASSETS = [
   './',
   './index.html',

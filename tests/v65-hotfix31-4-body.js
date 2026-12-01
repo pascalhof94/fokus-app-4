@@ -30,5 +30,5 @@ pruef('d) Nachzug mit 1 Karte: Toast „Nachzug: 1 erledigte Karten gezählt“,
 pruef('§2 Quelle: Toast nur bei ids.length>0', /if\(ids\.length>0\)\{ try\{ toast\('Nachzug: '\+ids\.length\+' erledigte Karten gezählt'\); \}catch\(e\)\{\} \}/.test(src));
 
 // ══ §4 · Version ══
-pruef('4 App 4.5.9 · Build 2026-11-26-69 · sw.js Cache fokus4-v4.5.9-1', APP_VERSION==='4.5.9' && APP_BUILD==='2026-11-26-69' && /const CACHE = 'fokus4-v4\.5\.9-1'/.test(readFile('sw.js')));
+pruef('4 App 4.5.10 · Build 2026-12-01-70 · sw.js Cache fokus4-v4.5.10-1', APP_VERSION==='4.5.10' && APP_BUILD==='2026-12-01-70' && /const CACHE = 'fokus4-v4\.5\.10-1'/.test(readFile('sw.js')));
 suiteEnde('Hotfix 31.4 · Statistik mit Abschlüssen ohne Dauer, Nachzug-Toast (4.5.9)');
