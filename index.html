@@ -3323,6 +3323,55 @@ body.hf27-tastatur #nav{visibility:hidden}
 .hf29-tag.ok{background:#0d2b1f;color:#3ecf8e}
 .hf29-tag.no{background:#2b0d0d;color:#f87171}
 
+/* ══ 4.6.0 Etappe 5 · Statusleiste, Tableiste, Tagesansicht, Ketten (Zielbild 17/18) ══ */
+.kz5-sb{padding:2px 0 0}
+.kz5-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kz5-zb .l{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;font-weight:750;line-height:14px;white-space:nowrap}
+.kz5-zb .l b small{font-weight:600;opacity:.8;font-size:10.5px}.kz5-zb .l span{color:#9a9ca2;font-weight:600;font-size:10.5px}
+.kz5-fb{height:9px;border-radius:5px;background:#1c1f25;position:relative;overflow:hidden;margin-top:2px}
+.kz5-fb.t{height:3px;border-radius:2px}.kz5-fb.t2{height:5px;border-radius:3px}
+.kz5-fb i,.kz5-mb i,.kz5-tbd i{position:absolute;top:0;bottom:0;display:block}
+.kz5-fb i.kz5-prog,.kz5-mb i.kz5-prog{background:repeating-linear-gradient(90deg,#ff4fd8 0 3px,transparent 3px 6px);opacity:.75;top:2px;bottom:2px}
+.kz5-fb i.kz5-ziel{width:2px;background:#fff;z-index:2}.kz5-fb i.kz5-schnitt{width:2px;z-index:2}
+.kz5-z2{margin-top:6px}
+.kz5-tbd{position:relative;height:12px;border-radius:6px;background:#15181d;overflow:hidden}.kz5-tbd.gross{height:18px}
+.kz5-tbd i.kz5-plan{box-shadow:inset 0 -2px 0 #ff4fd8}.kz5-tbd i.kz5-bm{width:1px;background:rgba(255,255,255,.3)}.kz5-tbd i.kz5-jetzt{width:2px;background:#fff;z-index:2}
+.kz5-achse{display:flex;justify-content:space-between;font-size:10px;color:#9a9ca2;margin-top:2px}
+.kz5-tbl{display:flex;justify-content:space-between;font-size:10px;color:#9a9ca2;margin-top:2px;line-height:12px}.kz5-tbl b{color:#e8e9ec;font-weight:700}
+.kz5-kz{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:34px}
+.kz5-kz .ti{flex:1;min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kz5-kz .ti.idle{color:#5d6d88}
+.kz5-rz{text-align:right;line-height:1.05}.kz5-rz .zt{font-size:18px;font-weight:700}.kz5-rz .pp{font-size:11px;font-weight:700}
+.kz5-mz{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.kz5-mz .mz{font-size:11.5px;font-weight:700;white-space:nowrap}
+.kz5-mz small{font-size:9.5px;color:#9a9ca2;display:flex;align-items:center;gap:3px;white-space:nowrap}.kz5-mz small i{width:8px;height:8px;border-radius:2px;display:inline-block}
+#e1Kopf .kz5-two{padding:4px 2px}
+#nav button.kz5-gelb{background:rgba(242,184,75,.28);border:1px solid rgba(242,184,75,.8);border-radius:10px}
+#nav button.kz5-rot{background:rgba(246,109,109,.3);border:1px solid rgba(246,109,109,.85);border-radius:10px}
+#nav button{position:relative}#nav button .kz5-bd{position:absolute;top:-4px;right:6px;font-size:10px;background:#f66d6d;color:#fff;border-radius:8px;padding:0 5px;line-height:15px}
+#nav button.kz5-gelb .kz5-bd{background:#3b82f6}
+.kz5-tag{padding:2px 0}.kz5-tagk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.kz5-tagk b{font-size:16px}.kz5-tagk button{background:none;border:0;color:#e8e9ec;font-size:20px;padding:0 8px}.kz5-tagk .live{color:#3ecf8e;font-size:11px;font-weight:700}
+.kz5-hks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kz5-hk{display:flex;flex-direction:column;align-items:center}.kz5-hk svg{width:100%;max-width:170px;height:auto}.kz5-hk b{font-size:14px;margin-top:-6px}.kz5-hk small{font-size:10.5px;color:#9a9ca2}
+.kz5-leg{font-size:10px;color:#9a9ca2;margin:6px 0}
+.kz5-bk{font-size:11px;font-weight:800;color:#c7c9ce;letter-spacing:.02em;margin:8px 0 4px}
+.kz5-mehr{text-align:center;font-size:11.5px;color:#9a9ca2;padding:6px 0 2px}
+.kz5-woche{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.kz5-wt{background:none;border:0;border-radius:8px;padding:4px 0;color:#9a9ca2;font-size:9.5px;display:flex;flex-direction:column;align-items:center;gap:2px}.kz5-wt.an{background:#1c1f25;color:#e8e9ec}
+.kz5-wt span{display:flex;gap:3px;height:30px;align-items:flex-end}.kz5-wt span i{width:7px;border-radius:3px;min-height:2px;display:block}
+.kz5-gruppen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kz5-gk{background:#14161a;border-radius:10px;padding:8px}.kz5-gk .k{font-size:12px;display:flex;align-items:center;gap:4px}.kz5-gk .k small{font-size:9.5px;font-weight:700}.kz5-gk .k span{margin-left:auto}
+.kz5-gk .w{display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px}.kz5-gk .w span{color:#9a9ca2}.kz5-gk .s{display:block;font-size:9.5px;color:#9a9ca2;margin-top:4px}
+.kz5-bereich{background:#14161a;border-radius:10px;padding:8px;margin-top:8px}.kz5-bereich .kz5-bk{margin-top:0}
+.kz5-bw{display:flex;gap:8px;align-items:flex-end}.kz5-bw>div:first-child{flex:1;min-width:0}.kz5-bw b{font-size:17px}.kz5-bw small{font-size:10.5px;color:#9a9ca2;line-height:1.4}
+.kz5-saeulen{display:flex;gap:3px;height:46px;align-items:flex-end}.kz5-saeulen span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;width:13px}
+.kz5-saeulen span i{width:9px;border-radius:2px;background:#7c83db;display:block;min-height:2px}.kz5-saeulen span small{font-size:7.5px;color:#9a9ca2}.kz5-saeulen span.leer i{background:none;border:1px dashed #3a3e47;height:60%}
+.kz5-det div{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px solid #1f2227}.kz5-det .pr{padding-left:14px;font-size:11.5px;color:#c7c9ce}
+.kz5-prognose .kz5-pz{display:grid;grid-template-columns:70px 1fr 1fr;gap:6px;font-size:11.5px;padding:4px 0;align-items:start}.kz5-pz small{display:block;color:#9a9ca2;font-size:9.5px}
+.kz5-mini{display:flex;flex-direction:column;gap:2px;width:64px}.kz5-mini.gross{width:100%}
+.kz5-mb{position:relative;height:5px;border-radius:3px;background:#1c1f25;overflow:hidden}.kz5-mini.gross .kz5-mb{height:9px;border-radius:5px}
+.kz5-kf{display:flex;align-items:center;gap:6px}.kz5-plus{font-size:12px;color:#c7c9ce}
+.kz5-kgross{padding:4px 0}.kz5-kg{margin-bottom:6px}.kz5-kg .w{display:flex;justify-content:space-between;font-size:11.5px}.kz5-kg .w span{color:#9a9ca2}.kz5-kn{font-size:11px;color:#9a9ca2;margin:4px 0}
+.kz5-leer{font-size:12px;color:#9a9ca2;padding:6px 0}
 </style>
 </head>
 <body>
@@ -3378,7 +3427,8 @@ body.hf27-tastatur #nav{visibility:hidden}
   <!-- Karten-Standard 4.3 §7 (Zielbild 08): Ketten · Suche · Fokus (groß, Ring = Tagesfortschritt, Charakter innen, ohne Beschriftung) · Shop · Statistik.
        Vorher: Fokus · Postfach · Statistik · Shop · Einstellungen. Einstellungen über ⚙ in der Statusleiste, Postfach im Ketten-Tab. -->
   <!-- Hotfix 25 §2: Symbole als Emoji wie bis 4.2 (die Zeichen aus 4.3 entfallen) -->
-  <button data-seite="ketten"><span class="ic">🔗</span>Ketten</button>
+  <!-- 4.6.0 Etappe 5 §3: „📥 Postfach“ statt „🔗 Ketten“ (dieselbe Seite, startet auf Postfach; bisher: <button data-seite="ketten"><span class="ic">🔗</span>Ketten</button>) -->
+  <button data-seite="ketten" data-kz5postfach="1"><span class="ic">📥</span>Postfach</button>
   <button data-navsuche="1"><span class="ic">🔍</span>Suche</button>
   <button class="fokus" data-seite="fokus" aria-label="Fokus"><span class="k43-ring" id="navRing"></span></button>
   <button data-seite="belohnung"><span class="ic">🛍</span>Shop</button>
@@ -30767,6 +30817,232 @@ korrUhr=function(iso){ return iso ? fmtUhr(iso) : '—'; };
 
 /* §1 · beim Start: Fassung des Dienstes laden und die Historie holen (beides still, ohne Kopplung nichts) */
 setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(false); }catch(e){} }, 1500);
+/* ══════════════════════════════════════════════════════════════════════
+   4.6.0 · Etappe 5 · Oberfläche: Statusleiste, Tableiste, Tagesansicht, Ketten (Zielbild 17/18, Mockup Ketten, Basiswerte §6.1–§6.8)
+   §1 Gemeinsame Bausteine, je eine Funktion: kz5ZielbalkenHtml (Punkte kräftig + Zeit dünn, Ziel weiß, Ø gestrichelt, Prognose magenta gepunktet),
+      kz5HalbkreisHtml (★ außen, ⏱ innen), kz5TagesbandHtml (Ist, Geplantes schraffiert mit Magenta-Kante, Blockmarken, jetzt-Strich),
+      kz5MiniBalkenHtml (Ketten, Gruppen-Kacheln). Alle Werte aus Basiswerten und Kennzahlen (Etappe 4, kennzahlen.js).
+   §2 Statusleiste nach Zielbild 18 (122 px): Zeile 1 zwei Zielbalken, Zeile 2 Tagesband mit P/h · nötig und Erholung, Zeile 3 Kartenzeile mit
+      Restzeit, Punkte der Karte heute, 🪙 Münzen, Farbkästchen mit Zahl, ⚙. Tipp öffnet die Tagesansicht. Ebene-1-Kopf zeigt Zeile 1.
+   §3 Tableiste: „📥 Postfach“ statt „🔗 Ketten“ (dieselbe Seite, Umschalter auf Postfach), gelb/rot mit Badge; Ring = Weg zur nächsten Outfit-Stufe.
+   §4 Tagesansicht (eine Ansicht für Fokus „Der Tag“ und Statistik „Heute“, jeder Tag): zugeklappt zwei Halbkreise + Tagesband, ein Tipp klappt aus
+      (Wochenleiste, Gruppen-Kacheln, Schlaf, Erholung, Details bis Abteilung/Projekt bzw. Untergruppe); neue Tagesprognose; Tagesband in
+      „Tempo und Blöcke“ statt Plan-/Ist-Streifen; Outfit-Treppe in die Gruppe Spiel.
+   §5 Ketten: zugeklappt Mini-Balken + „+n“, aufgeklappt große Balken (auch auf der Fokus-Seite), DFM und Privat nebeneinander, Overload zählt nicht.
+   Alte Fassungen im Archiv ARCHIV_460_E5 („abgelöst durch 4.6.0, Etappe 5“).
+   ══════════════════════════════════════════════════════════════════════ */
+const ARCHIV_460_E5={};
+const KZ5={ C:{ dfm:'#3b82f6', dfmH:'#93c5fd', privat:'#a855f7', privatH:'#d8b4fe', erh:'#8fbf8f', prog:'#ff4fd8', sand:'#d9c08a', rot:'#f66d6d', spiel:'#2dd4bf', gold:'#d4af37' },
+  WT:['So','Mo','Di','Mi','Do','Fr','Sa'], felderGross:false };
+const kz5Pc=(x, s)=>Math.max(0, Math.min(100, num(x)/Math.max(1e-9, num(s))*100));
+const kz5Urlaub=()=>(S.historie||[]).filter(h=>h && h.urlaub).map(h=>h.datum);
+/* Werte einer Familie an einem Tag: Punkte, Zeit, Ziele, Prognose (nur heute), Ø der 2 gleichen Wochentage (Tagesendwerte) */
+function kz5Fam(fam, datum){
+  const heute=heuteApp(), d=datum||heute, z=kz46Ziele(d), zf=z[fam]||{ punkte:0, minuten:null };
+  let p=0, min=0, prog=null, progMin=null;
+  if(d===heute && S.tag){ p=fam==='dfm' ? Math.max(0, belIstDfm()) : Math.max(0, tagesPunkteDomain('privat')); min=kz46Heute().tw[fam].minuten;
+    try{ const pr=kz46Prognose(); prog=pr[fam].punkte; progMin=pr[fam].minuten; }catch(e){} }
+  else { const t=kz46Tag(d); p=t ? t.tw[fam].punkte : 0; min=t ? t.tw[fam].minuten : 0; }
+  const wp={}, wz={}; for(let k=1;k<=8;k++){ const dd=anVorTage(d, 7*k), t=kz46Tag(dd); if(t){ wp[dd]=t.tw[fam].punkte; wz[dd]=t.tw[fam].minuten; } }
+  const sp=KZ().schnittWochentage(wp, d, { urlaub:kz5Urlaub() }), sz=KZ().schnittWochentage(wz, d, { urlaub:kz5Urlaub() });
+  return { fam, datum:d, p, zielP:num(zf.punkte), min, zielMin:zf.minuten==null ? null : num(zf.minuten), prog, progMin, schnittP:sp.wert, schnittMin:sz.wert, wt:KZ5.WT[KZ().wochentag(d)] };
+}
+/* ── §1 · Zielbalken: Punkte kräftig (Familienfarbe), Rest bis Prognose magenta gepunktet, Ziel weiß, Ø gestrichelt; darunter dünn die Zeit ── */
+function kz5ZielbalkenHtml(f, opt){ opt=opt||{}; const C=KZ5.C, h=C[f.fam+'H'], k=C[f.fam];
+  const sk=Math.max(1, num(f.zielP)/0.93, num(f.p), num(f.schnittP)/0.98), skZ=Math.max(1, num(f.zielMin)/0.93, num(f.min), num(f.schnittMin)/0.98);
+  const ok=f.zielP>0 && f.p>=f.zielP;
+  let b='<i style="left:0;width:'+kz5Pc(f.p, sk).toFixed(1)+'%;background:linear-gradient(90deg,'+h+','+k+')"></i>';
+  if(f.prog!=null && f.prog>f.p) b+='<i class="kz5-prog" style="left:'+kz5Pc(f.p, sk).toFixed(1)+'%;width:'+(kz5Pc(f.prog, sk)-kz5Pc(f.p, sk)).toFixed(1)+'%"></i>';   // am Rand abgeschnitten
+  if(f.zielP>0) b+='<i class="kz5-ziel" style="left:'+kz5Pc(f.zielP, sk).toFixed(1)+'%"></i>';
+  if(f.schnittP!=null) b+='<i class="kz5-schnitt" style="left:'+kz5Pc(f.schnittP, sk).toFixed(1)+'%;background:repeating-linear-gradient(180deg,'+h+' 0 2px,transparent 2px 4px)"></i>';
+  let t='<i style="left:0;width:'+kz5Pc(f.min, skZ).toFixed(1)+'%;background:'+h+';opacity:.75"></i>';
+  if(f.zielMin) t+='<i class="kz5-ziel" style="left:'+kz5Pc(f.zielMin, skZ).toFixed(1)+'%"></i>';
+  const pz=f.zielP>0 ? fmtProzent(f.p/f.zielP*100) : '', zz=f.zielMin ? fmtProzent(f.min/f.zielMin*100) : fmtDauer(f.min);
+  return '<div class="kz5-zb"><div class="l"><b style="color:'+h+'">'+(f.fam==='dfm' ? '💼' : '🏠')+' '+(ok ? '✓ ' : '')+fmtP(f.p)+' <small>'+pz+'</small></b><span>⏱ '+zz+'</span></div>'+
+    '<div class="kz5-fb">'+b+'</div><div class="kz5-fb t">'+t+'</div></div>'; }
+/* ── §1 · Halbkreis: ★ Punkte außen (kräftig), ⏱ Zeit innen (hell), Ziel weiß, Ø gestrichelt, Endstand der Prognose magenta ── */
+function kz5Bogen(cx, cy, r, a0, a1){ const p=a=>[cx+r*Math.cos(a*Math.PI/180), cy+r*Math.sin(a*Math.PI/180)], s=p(a0), e=p(a1), gross=(a1-a0)>180 ? 1 : 0;
+  return 'M'+s[0].toFixed(1)+' '+s[1].toFixed(1)+' A'+r+' '+r+' 0 '+gross+' 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1); }
+function kz5HalbkreisHtml(f){ const C=KZ5.C, h=C[f.fam+'H'], k=C[f.fam], A0=150, SP=240, cx=70, cy=66, rA=56, rI=42;
+  const sk=Math.max(1, num(f.zielP)/0.85, num(f.p)), skZ=Math.max(1, num(f.zielMin)/0.85, num(f.min)), w=(v, s)=>A0+SP*Math.max(0, Math.min(1, num(v)/s));
+  const strich=(a, r1, r2, farbe, gestr)=>{ const c=Math.cos(a*Math.PI/180), s=Math.sin(a*Math.PI/180); return '<line x1="'+(cx+r1*c).toFixed(1)+'" y1="'+(cy+r1*s).toFixed(1)+'" x2="'+(cx+r2*c).toFixed(1)+'" y2="'+(cy+r2*s).toFixed(1)+'" stroke="'+farbe+'" stroke-width="2.5"'+(gestr ? ' stroke-dasharray="2 2"' : '')+'/>'; };
+  let s='<path d="'+kz5Bogen(cx, cy, rA, A0, A0+SP)+'" stroke="#2a2d34" stroke-width="11" fill="none" stroke-linecap="round"/><path d="'+kz5Bogen(cx, cy, rI, A0, A0+SP)+'" stroke="#2a2d34" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  if(f.p>0) s+='<path d="'+kz5Bogen(cx, cy, rA, A0, Math.max(A0+0.5, w(f.p, sk)))+'" stroke="'+k+'" stroke-width="11" fill="none" stroke-linecap="round"/>';
+  if(f.min>0) s+='<path d="'+kz5Bogen(cx, cy, rI, A0, Math.max(A0+0.5, w(f.min, skZ)))+'" stroke="'+h+'" stroke-width="8" fill="none" stroke-linecap="round"/>';
+  if(f.zielP>0) s+=strich(w(f.zielP, sk), rI-6, rA+7, '#fff');
+  if(f.schnittP!=null) s+=strich(w(f.schnittP, sk), rA-6, rA+7, h, true);
+  if(f.prog!=null && f.prog>f.p){ const a=w(f.prog, sk)*Math.PI/180; s+='<circle cx="'+(cx+rA*Math.cos(a)).toFixed(1)+'" cy="'+(cy+rA*Math.sin(a)).toFixed(1)+'" r="4" fill="'+C.prog+'"/>'; }
+  const pz=f.zielP>0 ? fmtProzent(f.p/f.zielP*100) : '—', zz=f.zielMin ? fmtProzent(f.min/f.zielMin*100) : '—';
+  s+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="16" font-weight="800" fill="'+h+'">★ '+fmtP(f.p)+'</text>'+
+     '<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8e9ec">⏱ '+esc(fmtDauer(f.min))+'</text>'+
+     '<text x="'+cx+'" y="'+(cy+27)+'" text-anchor="middle" font-size="9.5" fill="#9a9ca2">'+pz+' · '+zz+'</text>';
+  return '<div class="kz5-hk"><svg viewBox="0 0 140 112" aria-hidden="true">'+s+'</svg><b style="color:'+h+'">'+(f.fam==='dfm' ? '💼 DFM' : '🏠 Privat')+'</b>'+
+    '<small>Ziel '+fmtP(f.zielP)+' P'+(f.zielMin ? ' · '+fmtDauer(f.zielMin) : '')+'</small></div>'; }
+/* ── §1 · Tagesband 05–24 Uhr: was lief (Familienfarbe, Erholung Salbeigrün), Geplantes schraffiert mit Magenta-Kante, Blockmarken, jetzt ── */
+function kz5TagesbandHtml(datum, opt){ opt=opt||{}; const C=KZ5.C, heute=heuteApp(), d=datum||heute, VON=5, BIS=24, X=h=>Math.max(0, Math.min(100, (h-VON)/(BIS-VON)*100));
+  const tag=d===heute ? S.tag : (S.historie||[]).find(h=>h && h.datum===d && !h.luecke); const kVon=new Map((S.karten||[]).map(k=>[k.id,k]));
+  const farbe=k=>!k ? C.privatH : kz46IstErholung(k) ? C.erh : (k.domain==='dfm' ? C.dfm : C.privatH);
+  let g='';
+  if(tag){ (S.intraday||[]).forEach(e=>{ if(!e || !e.ts || SITZUNG_TYPEN.indexOf(e.typ)<0 || num(e.minuten)<0.5 || kz46TagIdVon(e)!==tag.tagId) return;
+      const bis=belX(e.ts), von=bis-num(e.minuten)/60, k=kVon.get(e.kartenId); if(k && k.rolle==='schlafen') return;
+      g+='<i style="left:'+X(von).toFixed(2)+'%;width:'+Math.max(0.4, X(bis)-X(von)).toFixed(2)+'%;background:'+farbe(k)+'"></i>'; });
+    if(d===heute && S.fokus && S.fokus.laeuft && num(S.fokus.startMs)){ const k=kVon.get(S.fokus.karteId), von=belX(new Date(num(S.fokus.startMs)).toISOString()), bis=belX(jetztIso());
+      g+='<i style="left:'+X(von).toFixed(2)+'%;width:'+Math.max(0.4, X(bis)-X(von)).toFixed(2)+'%;background:'+farbe(k)+'"></i>'; } }
+  let marken='';
+  try{ const bl=hf29Bloecke(d).filter(c=>c.block!=='overload' && c.von), jetzt=d===heute ? belX(jetztIso()) : null;
+    bl.forEach(c=>{ const v=hf26Std(c.von), b=hf26Std(hf29BlockBis(c, bl)); if(v==null) return; marken+='<i class="kz5-bm" style="left:'+X(v).toFixed(2)+'%"></i>';
+      if(jetzt!=null && b!=null && b>jetzt){ const a=Math.max(v, jetzt), typ=(c.block==='fokus1' || c.block==='fokus2') ? C.dfm : c.block==='erholung' ? C.erh : C.privatH;
+        g+='<i class="kz5-plan" style="left:'+X(a).toFixed(2)+'%;width:'+Math.max(0.3, X(b)-X(a)).toFixed(2)+'%;background:repeating-linear-gradient(135deg,'+typ+' 0 2px,transparent 2px 5px)"></i>'; } }); }catch(e){}
+  const jx=d===heute ? '<i class="kz5-jetzt" style="left:'+X(belX(jetztIso())).toFixed(2)+'%"></i>' : '';
+  const achse=opt.achse ? '<div class="kz5-achse"><span>05</span><span>09</span><span>13</span><span>17</span><span>21</span><span>24 Uhr</span></div>' : '';
+  return '<div class="kz5-tbd'+(opt.gross ? ' gross' : '')+'">'+g+marken+jx+'</div>'+achse; }
+/* ── §1 · Mini-Balken (Ketten, Gruppen-Kacheln): ★ Punkte kräftig, ⏱ Zeit hell, Rest bis zum Plan magenta gepunktet ── */
+function kz5MiniBalkenHtml(m){ const C=KZ5.C, fam=m.fam||'dfm', h=C[fam+'H']||C.dfmH, k=C[fam]||C.dfm;
+  const bar=(ist, plan, farbe)=>{ const s=Math.max(1, num(ist)+num(plan)); return '<div class="kz5-mb"><i style="left:0;width:'+kz5Pc(ist, s).toFixed(1)+'%;background:'+farbe+'"></i>'+(num(plan)>0 ? '<i class="kz5-prog" style="left:'+kz5Pc(ist, s).toFixed(1)+'%;width:'+kz5Pc(plan, s).toFixed(1)+'%"></i>' : '')+'</div>'; };
+  return '<div class="kz5-mini">'+bar(m.p, m.pPlan, k)+bar(m.min, m.minPlan, h)+'</div>'; }
+
+/* ── §2 · Statusleiste (Zielbild 18) ── */
+Object.assign(ARCHIV_460_E5, { hf25StatusleisteHtml, f4StatusleisteHtml, f4StatusleisteRender, k43NavRingHtml, f4DerTagHtml, f6HeuteTag, f4RingeHtml, f4PrognoseHtml, f6Spiel, k43FelderHtml, f4TempoBloeckeInnen, outfitHeute });
+function kz5Erholung(d){ const t=kz46Tag(d||heuteApp()), z=kz46Ziele(d||heuteApp()), zg=z.gruppen && z.gruppen.erholung; return { min:t ? Math.max(0, t.tw.erholung.minuten) : 0, p:t ? Math.max(0, t.tw.erholung.punkte) : 0, ziel:zg ? num(zg.minuten) : null }; }
+function kz5Farbe(){ try{ const A=ausmalState(), D=ausmalDaten(A.kulisse), tc=topfCountdown(); const hex=(D && D.hex && A.stationFarbe!=null && D.hex[A.stationFarbe]) || '#ff7f6b';
+  return { hex, zahl:tc.fehlt==null ? '—' : tc.fehlt<=0 ? '✓' : fmtP(tc.fehlt) }; }catch(e){ return { hex:'#ff7f6b', zahl:'—' }; } }
+function kz5Zeile1Html(){ return '<div class="kz5-two" data-kz5tagoeffnen="1">'+kz5ZielbalkenHtml(kz5Fam('dfm'))+kz5ZielbalkenHtml(kz5Fam('privat'))+'</div>'; }
+function kz5StatusleisteHtml(){
+  const k=fokusKarte(), pst=f4PostfachStand(), br=e4Bruecke(), W=e4BrueckeWerte(), g=diaGroessen(), e=kz5Erholung(heuteApp()), fa=kz5Farbe(), kt=S.belohnung ? konto() : 0;
+  let rz=''; if(k){ const r=restzeitAnzeige(k.sollMin, istSekLive(k)); rz='<div class="kz5-rz"><div class="zt" id="sbZeit" style="color:'+r.farbe+'">'+esc(r.text)+'</div><div class="pp" id="sbPkt" style="color:'+famHell(k)+'">+'+fmtP(Math.round(kartePunkteHeute(k)))+' heute</div></div>'; }
+  return f4nBandHtml(br, W, pst)+'<div class="kz5-sb">'+kz5Zeile1Html()+
+    '<div class="kz5-z2" data-kz5tagoeffnen="1">'+kz5TagesbandHtml(heuteApp())+'<div class="kz5-tbl"><span><b>'+fmtP(g.tempoSchnitt)+' P/h</b> · nötig '+fmtP(g.tempoZiel)+'</span>'+
+      '<span style="color:'+KZ5.C.erh+'">🌿 '+esc(fmtDauer(e.min))+(e.ziel ? ' · '+fmtProzent(e.min/e.ziel*100) : '')+'</span></div></div>'+
+    '<div class="kz5-kz"><div class="ti'+(k ? '' : ' idle')+'" data-f4titel="1">'+(k ? esc(k.titel||'(ohne Titel)') : 'Kein Fokus aktiv')+'</div>'+rz+
+      '<div class="kz5-mz"><span class="mz" id="sZKonto" data-w="'+Math.round(kt)+'"><span style="color:'+KZ5.C.gold+'">🪙</span> '+fmtP(kt)+'</span><small><i style="background:'+fa.hex+'"></i>'+esc(fa.zahl)+'</small></div>'+hf25EinstKnopfHtml()+'</div></div>'; }
+f4StatusleisteHtml=kz5StatusleisteHtml;
+f4StatusleisteRender=function(){ const host=el('f4sb'); if(!host) return;
+  if(!S.tag){ if(F4N.key!=='leer46'){ F4N.key='leer46'; host.innerHTML='<div class="f4n-kz"><div class="ti idle">Kein Tag gestartet</div><div class="rz"></div>'+hf25EinstKnopfHtml()+'</div>'; } return; }
+  try{ const k=fokusKarte(), pst=f4PostfachStand(), br=e4Bruecke(), live=!!(S.fokus && S.fokus.laeuft), kt=S.belohnung ? konto() : 0;
+    const key=[S.tag.tagId, k ? k.id : '', k ? k.titel : '', Math.round(belIstDfm()), Math.round(tagesPunkteDomain('privat')), Math.floor(Date.now()/60000), pst.offen, pst.dringend, pst.dringendText||'',
+      br ? [br.onrampId, br.zielId, !!br.onrampErledigtTs, !!br.zielGestartetTs].join('/') : '', Math.round(kt/(live ? 100 : 1)), (S.intraday||[]).length, live ? 1 : 0].join('|');
+    if(key!==F4N.key){ F4N.key=key; host.innerHTML=kz5StatusleisteHtml(); }
+    else if(k){ const r=restzeitAnzeige(k.sollMin, istSekLive(k)), z=el('sbZeit'); if(z){ z.textContent=r.text; z.style.color=r.farbe; } const p=el('sbPkt'); if(p) p.textContent='+'+fmtP(Math.round(kartePunkteHeute(k)))+' heute'; }
+    if(typeof _e1!=='undefined' && _e1){ const kopf=el('e1Kopf'); if(kopf && kopf.dataset.k46!==key){ kopf.dataset.k46=key; kopf.innerHTML=kz5Zeile1Html(); } }   // Ebene-1-Kopf: Zeile 1, gleiche Funktion
+  }catch(e){ console.warn('Statusleiste', e); } };
+hf25StatusleisteHtml=kz5StatusleisteHtml;
+
+/* ── §3 · Tableiste: Postfach statt Ketten (dieselbe Seite, Umschalter auf Postfach), gelb/rot mit Badge; Ring = Weg zur nächsten Outfit-Stufe ── */
+function kz5NavPostfach(){ const b=document.querySelector ? document.querySelector('#nav [data-kz5postfach]') : null; if(!b || !b.classList) return;
+  const pst=f4PostfachStand(); let ung=0; try{ ung=num(f12BadgeSumme()); }catch(e){} const n=num(pst.offen)+ung, rot=num(pst.dringend)>0;
+  b.classList.toggle('kz5-rot', rot); b.classList.toggle('kz5-gelb', !rot && n>0);
+  let s=b.querySelector('.kz5-bd'); const zahl=rot ? num(pst.dringend) : n;
+  if(zahl>0){ if(!s){ s=document.createElement('b'); s.className='kz5-bd'; b.appendChild(s); } if(s.textContent!==String(zahl)) s.textContent=String(zahl); } else if(s && s.remove) s.remove(); }
+k43NavRingHtml=function(){ const t=Math.max(0, Math.min(1, num(f4nOutfitFortschritt()))), r=38, u=2*Math.PI*r, laeuft=!!(S.fokus && S.fokus.laeuft);
+  return '<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="#262a32" stroke-width="5"/><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="'+KZ5.C.spiel+'" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+(u*t).toFixed(1)+' '+u.toFixed(1)+'" transform="rotate(-90 42 42)"/></svg><img src="'+k43AvatarBild()+'" alt="" draggable="false"'+(laeuft ? ' class="laeuft"' : '')+'>'; };
+/* ohne gestarteten Tag: Outfit-Stufe (e4Outfit des letzten Tags, sonst Rang) statt der alten Formel F (outfitVon(outfitF())) */
+outfitHeute=function(){ if(S.tag && S.tag.outfit) return ARCHIV_460_E5.outfitHeute();
+  const h=(S.historie||[]).slice().reverse().find(x=>x && x.outfit && x.outfit.stufe!=null); let st=1; try{ st=h ? num(h.outfit.stufe) : num(e4Rang().rang); }catch(e){ st=1; }
+  try{ return e4OutfitBild(st); }catch(e){ return 1; } };
+{ const _alt=renderStatusbar; renderStatusbar=function(){ _alt(); try{ kz5NavPostfach(); }catch(e){} }; }
+
+/* ── §4 · Tagesansicht (Zielbild 17): eine Ansicht für Fokus „Der Tag“, Statistik „Heute“ und den Tipp auf die Statusleiste ── */
+function kz5TagDatum(){ return (S.ui && S.ui.kz5Tag && S.ui.kz5Tag<=heuteApp()) ? S.ui.kz5Tag : heuteApp(); }
+function kz5DatumText(d){ const t=new Date(d+'T12:00:00'); return KZ5.WT[t.getDay()]+' '+d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4); }
+function kz5GruppenHtml(d){ const K=KZ(), t=kz46Tag(d), z=kz46Ziele(d), C=KZ5.C; if(!t) return '<div class="kz5-leer">keine Buchungen</div>';
+  const liste=['dfmAufgaben','dfmRoutinen','privatAufgaben','grundbedarf','koerperpflege','haushalt','tagesrahmen','blockiert','privatOhne'];
+  const ICON={ dfmAufgaben:'💼', dfmRoutinen:'💼', privatAufgaben:'🏠', grundbedarf:'⏱', koerperpflege:'🪥', haushalt:'🧹', tagesrahmen:'🗓', blockiert:'⛔', privatOhne:'·' };
+  let h='';
+  liste.forEach(id=>{ const g=K.GRUPPEN.find(x=>x.id===id), w=t.tw.gruppen[id]||{ punkte:0, minuten:0 }, zg=z.gruppen ? z.gruppen[id] : null; if(id==='privatOhne' && !w.punkte && !w.minuten) return;
+    const fam=g.familie==='dfm' ? 'dfm' : 'privat', art=zg ? zg.art : 'ziel', wp={}, wz={};
+    for(let k=1;k<=8;k++){ const dd=anVorTage(d, 7*k), tt=kz46Tag(dd); if(tt){ wp[dd]=(tt.tw.gruppen[id]||{}).punkte||0; wz[dd]=(tt.tw.gruppen[id]||{}).minuten||0; } }
+    const sp=K.schnittWochentage(wp, d, { urlaub:kz5Urlaub() }), sz=K.schnittWochentage(wz, d, { urlaub:kz5Urlaub() });
+    const skP=Math.max(1, num(zg && zg.punkte)/0.9, w.punkte), skZ=Math.max(1, num(zg && zg.minuten)/0.9, w.minuten), qp=zg && zg.punkte ? K.zielquote(w.punkte, zg.punkte) : null, qz=zg && zg.minuten ? K.zielquote(w.minuten, zg.minuten, art) : null;
+    const zeitRechts=!qz ? '' : art==='deckel' ? (qz.ueber ? '<span style="color:'+C.rot+'">+'+esc(fmtDauer(-qz.rest))+'</span>' : 'Rest '+esc(fmtDauer(qz.rest))) : fmtProzent(qz.prozent);
+    const zeitFarbe=art==='deckel' ? (qz && qz.ueber ? C.rot : C.sand) : C[fam+'H'];
+    h+='<div class="kz5-gk" data-kz5detail="'+fam+'"><div class="k">'+ICON[id]+' '+esc(g.name.replace(/^(DFM|Privat)-/,''))+' <small style="color:'+C[fam+'H']+'">'+(fam==='dfm' ? 'DFM' : 'Privat')+'</small><span>'+(art==='deckel' ? '🧢' : '🎯')+'</span></div>'+
+      '<div class="w"><b style="color:'+C[fam+'H']+'">★ '+fmtP(w.punkte)+' P</b><span>'+(qp ? fmtProzent(qp.prozent) : '')+'</span></div>'+
+      '<div class="kz5-fb"><i style="left:0;width:'+kz5Pc(w.punkte, skP).toFixed(1)+'%;background:'+C[fam]+'"></i>'+(zg && zg.punkte ? '<i class="kz5-ziel" style="left:'+kz5Pc(zg.punkte, skP).toFixed(1)+'%"></i>' : '')+(sp.wert!=null ? '<i class="kz5-schnitt" style="left:'+kz5Pc(sp.wert, skP).toFixed(1)+'%;background:repeating-linear-gradient(180deg,'+C[fam+'H']+' 0 2px,transparent 2px 4px)"></i>' : '')+'</div>'+
+      '<div class="w"><b>⏱ '+esc(fmtDauer(w.minuten))+'</b><span>'+zeitRechts+'</span></div>'+
+      '<div class="kz5-fb t2"><i style="left:0;width:'+kz5Pc(w.minuten, skZ).toFixed(1)+'%;background:'+zeitFarbe+'"></i>'+(zg && zg.minuten ? '<i class="kz5-ziel" style="left:'+kz5Pc(zg.minuten, skZ).toFixed(1)+'%"></i>' : '')+'</div>'+
+      '<small class="s">'+(sp.n ? 'Ø '+KZ5.WT[K.wochentag(d)]+' '+fmtP(sp.wert)+' P · '+esc(fmtDauer(sz.wert)) : 'Ø sammelt noch Daten')+'</small></div>'; });
+  return '<div class="kz5-gruppen">'+h+'</div>'; }
+function kz5SchlafBereichHtml(d){ const K=KZ(), n=kz46Naechte(), s=kz46Schlafschuld(d), l=n.get(anVorTage(d,1)), bed=num(S.settings.schlafBedarfStd,7)*60;
+  const wl={}; for(let k=1;k<=8;k++){ const dd=anVorTage(anVorTage(d,1), 7*k), x=n.get(dd); if(x) wl[dd]=x.minuten; } const sw=K.schnittWochentage(wl, anVorTage(d,1), {});
+  let bars=''; for(let i=8;i>=1;i--){ const dd=anVorTage(d,i), x=n.get(dd), hh=x ? Math.min(100, x.minuten/(bed*1.3)*100) : 0; bars+='<span class="'+(x ? '' : 'leer')+'"><i style="height:'+hh.toFixed(0)+'%"></i><small>'+dd.slice(8,10)+'.</small></span>'; }
+  return '<div class="kz5-bereich"><div class="kz5-bk">😴 Schlaf</div><div class="kz5-bw"><div><b>'+(l ? esc(fmtDauer(l.minuten)) : '—')+'</b><small>letzte Nacht'+(l ? ' · '+fmtProzent(l.minuten/bed*100) : '')+'<br>'+
+    (sw.n ? 'Ø '+KZ5.WT[K.wochentag(anVorTage(d,1))]+' '+esc(fmtDauer(sw.wert))+' · ' : '')+'Bedarf '+esc(fmtDauer(bed))+'<br>Schlafschuld '+((s.gezaehlt || s.reset) ? esc(fmtDauer(num(s.stunden)*60)) : '–')+(s.fehlend ? ' · '+s.fehlend+(s.fehlend===1 ? ' Nacht fehlt' : ' Nächte fehlen') : '')+'</small></div>'+
+    '<div class="kz5-saeulen schlaf">'+bars+'</div></div>'+(d===heuteApp() ? '<button class="btn ghost sm" data-kz46reset="1">Schlafschuld zurücksetzen</button>' : '')+'</div>'; }
+function kz5ErholungBereichHtml(d){ const K=KZ(), e=kz5Erholung(d), we={}; for(let k=1;k<=8;k++){ const dd=anVorTage(d, 7*k), t=kz46Tag(dd); if(t) we[dd]=t.tw.erholung.minuten; } const sw=K.schnittWochentage(we, d, { urlaub:kz5Urlaub() });
+  let bars='', warn=0; for(let i=7;i>=0;i--){ const dd=anVorTage(d,i), t=kz46Tag(dd), m=t ? t.tw.erholung.minuten : 0; if(m>KZ().KONSTANTEN.erholungWarnStd*60) warn++; bars+='<span><i style="height:'+Math.min(100, m/Math.max(60, num(e.ziel)*2)*100).toFixed(0)+'%;background:'+(m>KZ().KONSTANTEN.erholungWarnStd*60 ? KZ5.C.rot : KZ5.C.erh)+'"></i><small>'+dd.slice(8,10)+'.</small></span>'; }
+  return '<div class="kz5-bereich"><div class="kz5-bk">🌿 Erholung</div><div class="kz5-bw"><div><b>'+esc(fmtDauer(e.min))+'</b><small>'+(d===heuteApp() ? 'heute' : kz5DatumText(d))+(e.ziel ? ' · '+fmtProzent(e.min/e.ziel*100)+' von '+esc(fmtDauer(e.ziel)) : '')+' · '+fmtP(e.p)+' P<br>'+
+    (sw.n ? 'Ø '+KZ5.WT[K.wochentag(d)]+' '+esc(fmtDauer(sw.wert)) : 'Ø sammelt noch Daten')+(warn ? '<br><span style="color:'+KZ5.C.rot+'">⚠ '+warn+(warn===1 ? ' Tag' : ' Tage')+' über '+KZ().KONSTANTEN.erholungWarnStd+' Std.</span>' : '')+'</small></div><div class="kz5-saeulen">'+bars+'</div></div></div>'; }
+function kz5WochenleisteHtml(d){ let h=''; for(let i=6;i>=0;i--){ const dd=anVorTage(d,i), a=kz5Fam('dfm', dd), b=kz5Fam('privat', dd), hp=f=>Math.min(100, f.zielP>0 ? f.p/f.zielP*100 : 0);
+    h+='<button type="button" class="kz5-wt'+(dd===d ? ' an' : '')+'" data-kz5tagwahl="'+dd+'"><span><i style="height:'+hp(a).toFixed(0)+'%;background:'+KZ5.C.dfm+'"></i><i style="height:'+hp(b).toFixed(0)+'%;background:'+KZ5.C.privat+'"></i></span><small>'+KZ5.WT[KZ().wochentag(dd)]+'<br>'+dd.slice(8,10)+'.</small></button>'; }
+  return '<div class="kz5-woche">'+h+'</div>'; }
+function kz5TagInnerHtml(){ const d=kz5TagDatum(), heute=heuteApp(), auf=!!(S.ui && S.ui.kz5TagAuf), live=d===heute && tagOffen();
+  let h='<div class="kz5-tagk"><button type="button" data-kz5tagnav="-1">‹</button><b>'+kz5DatumText(d)+'</b>'+(live ? '<span class="live">● live '+esc(fmtUhr(jetztIso()))+'</span>' : '')+(d<heute ? '<button type="button" data-kz5tagnav="1">›</button>' : '<span></span>')+'</div>';
+  if(auf) h+=kz5WochenleisteHtml(d);
+  h+='<div class="kz5-hks" data-kz5tagauf="1">'+kz5HalbkreisHtml(kz5Fam('dfm', d))+kz5HalbkreisHtml(kz5Fam('privat', d))+'</div>'+
+    '<div class="kz5-leg"><b style="color:'+KZ5.C.dfmH+'">★ Punkte kräftig</b> · ⏱ Zeit hell · ━ Ziel · ┅ Ø der letzten 2 '+KZ5.WT[KZ().wochentag(d)]+' · <span style="color:'+KZ5.C.prog+'">● Prognose</span></div>'+
+    '<div class="kz5-bk">Tagesband · wann was lief</div>'+kz5TagesbandHtml(d, { achse:true, gross:true });
+  if(!auf) return h+'<div class="kz5-mehr" data-kz5tagauf="1">▾ Gruppen, Schlaf und Erholung</div>';
+  h+='<div class="kz5-bk">Gruppen · Tipp öffnet Details</div>'+kz5GruppenHtml(d)+kz5SchlafBereichHtml(d)+kz5ErholungBereichHtml(d)+'<div class="kz5-mehr" data-kz5tagauf="1">▴ zuklappen</div>';
+  return h; }
+function kz5TagHtml(){ return '<div class="kz5-tag" data-kz5taghost="1">'+kz5TagInnerHtml()+'</div>'; }
+function kz5TagNeu(){ try{ document.querySelectorAll('[data-kz5taghost]').forEach(x=>{ x.innerHTML=kz5TagInnerHtml(); }); }catch(e){} }
+function kz5DetailHtml(fam){ const d=kz5TagDatum(), tag=d===heuteApp() ? S.tag : (S.historie||[]).find(h=>h && h.datum===d && !h.luecke), kVon=new Map((S.karten||[]).map(k=>[k.id,k]));
+  if(fam==='privat'){ const t=kz46Tag(d); if(!t) return '<p class="d">keine Buchungen</p>'; return '<div class="kz5-det">'+KZ().GRUPPEN.filter(g=>g.familie==='privat').map(g=>{ const w=t.tw.gruppen[g.id]; return w && (w.punkte || w.minuten) ? '<div><span>'+esc(g.name)+'</span><b>'+fmtP(w.punkte)+' P · '+esc(fmtDauer(w.minuten))+'</b></div>' : ''; }).join('')+'</div>'; }
+  const je={};
+  if(tag) (S.intraday||[]).forEach(e=>{ if(!e || kz46TagIdVon(e)!==tag.tagId || !e.kartenId) return; const k=kVon.get(e.kartenId); if(!k || k.domain!=='dfm') return;
+    const ab=(k.abteilung || (typeof k43Thema==='function' ? (k43Thema(k)||{}).abteilung : '') || 'ohne Abteilung'), pr=k.projekt || 'ohne Projekt', sitz=SITZUNG_TYPEN.indexOf(e.typ)>=0;
+    const a=je[ab]||(je[ab]={ p:0, m:0, pr:{} }), q=a.pr[pr]||(a.pr[pr]={ p:0, m:0 }); a.p+=num(e.punkte); q.p+=num(e.punkte); const m=sitz ? num(e.minuten) : (e.typ==='tick' ? num(e.tickMin) : 0); a.m+=m; q.m+=m; });
+  const ks=Object.keys(je).sort((x,y)=>je[y].p-je[x].p); if(!ks.length) return '<p class="d">keine DFM-Buchungen</p>';
+  return '<div class="kz5-det">'+ks.map(a=>'<div class="abt"><span>'+esc(a)+'</span><b>'+fmtP(je[a].p)+' P · '+esc(fmtDauer(je[a].m))+'</b></div>'+Object.keys(je[a].pr).sort((x,y)=>je[a].pr[y].p-je[a].pr[x].p).map(p=>'<div class="pr"><span>'+esc(p)+'</span><b>'+fmtP(je[a].pr[p].p)+' P · '+esc(fmtDauer(je[a].pr[p].m))+'</b></div>').join('')).join('')+'</div>'; }
+function kz5TagSheet(){ if(!S.ui) S.ui={}; S.ui.kz5TagAuf=true; openSheet('Der Tag', kz5TagHtml(), '<button class="btn ghost sm" data-kz5sheetzu="1">Schließen</button>'); }
+document.addEventListener('click', e=>{ const t=e.target && e.target.closest ? e.target : null; if(!t) return; let x;
+  if((x=t.closest('[data-kz5tagnav]'))){ e.stopPropagation(); S.ui.kz5Tag=anVorTage(kz5TagDatum(), -num(x.dataset.kz5tagnav)); if(S.ui.kz5Tag>heuteApp()) S.ui.kz5Tag=heuteApp(); saveUi(); kz5TagNeu(); return; }
+  if((x=t.closest('[data-kz5tagwahl]'))){ e.stopPropagation(); S.ui.kz5Tag=x.dataset.kz5tagwahl; saveUi(); kz5TagNeu(); return; }
+  if((x=t.closest('[data-kz5detail]'))){ e.stopPropagation(); const f=x.dataset.kz5detail; openSheet(f==='dfm' ? '💼 DFM · Abteilungen und Projekte' : '🏠 Privat · Untergruppen', kz5DetailHtml(f), '<button class="btn ghost sm" data-kz5sheetzu="1">Schließen</button>'); return; }
+  if(t.closest('[data-kz5tagauf]')){ e.stopPropagation(); S.ui.kz5TagAuf=!S.ui.kz5TagAuf; saveUi(); kz5TagNeu(); return; }
+  if(t.closest('[data-kz5sheetzu]')){ try{ closeSheet(); }catch(x2){} return; }
+  if(t.closest('[data-kz5tagoeffnen]') && t.closest('#f4sb, #e1Kopf')){ e.stopPropagation(); S.ui.kz5Tag=heuteApp(); kz5TagSheet(); return; }
+}, true);
+/* §4 · neue Tagesprognose („Noch nötig“ / „So weiter“, Variante C), je eine Zeile DFM und Privat, in der Prognose-Farbe */
+function kz5PrognoseHtml(){ if(!tagOffen()) return ''; const K=KZ(); let p; try{ p=kz46Prognose(); }catch(e){ return ''; }
+  const zeile=fam=>{ const f=kz5Fam(fam), q=p[fam], restP=Math.max(0, f.zielP-f.p), restZ=f.zielMin ? Math.max(0, f.zielMin-f.min) : null, noetig=K.noetigesTempo({ punkte:f.p, minuten:f.min, zielPunkte:f.zielP, zielMinuten:f.zielMin });
+    return '<div class="kz5-pz"><b style="color:'+KZ5.C[fam+'H']+'">'+(fam==='dfm' ? '💼 DFM' : '🏠 Privat')+'</b>'+
+      '<div><small>Noch nötig</small><span>'+(restP>0 ? fmtP(restP)+' P'+(restZ!=null ? ' · '+esc(fmtDauer(restZ)) : '')+(noetig ? ' · '+fmtP(noetig)+' P/h' : '') : '✓ Ziel erreicht')+'</span></div>'+
+      '<div><small>So weiter</small><span style="color:'+KZ5.C.prog+'">'+fmtP(q.punkte)+' P · '+esc(fmtDauer(q.minuten))+(q.prozentPunkte!=null ? ' · '+fmtProzent(q.prozentPunkte) : '')+'</span>'+(q.vergleichPunkte!=null ? '<small>Ø '+f.wt+' '+fmtP(q.vergleichPunkte)+' P</small>' : '')+'</div></div>'; };
+  return '<div class="blk kz5-prognose"><div class="blk-h">Tagesprognose<span class="r">Tempo heute × Anteil getrackt × restliche Blockzeit</span></div>'+zeile('dfm')+zeile('privat')+'</div>'; }
+function kz5DerTagHtml(id){ let h=''; const t=fn=>{ try{ h+=fn(); }catch(e){ console.warn('Der Tag', e); } };
+  t(()=>'<div class="blk f4-dt"><div class="blk-h">Der Tag</div>'+kz5TagHtml()+'</div>'); t(()=>f4TempoBloeckeHtml(id)); t(f4TagesverlaufHtml); t(kz5PrognoseHtml); return h; }
+f4RingeHtml=function(){ return kz5TagHtml(); };   // eine Ansicht: wer die alten Kreise aufruft, bekommt die Tagesansicht
+f4DerTagHtml=function(){ return kz5DerTagHtml(); };
+f6HeuteTag=function(){ return kz5DerTagHtml('f6tt') || f6Leer('kein Tag offen'); };
+f4PrognoseHtml=kz5PrognoseHtml;
+/* Outfit-Treppe (Spielwert) zieht in die Gruppe Spiel */
+f6Spiel=function(F, dom){ let o=''; try{ o=f4OutfitTreppeHtml(); }catch(e){ o=''; } return ARCHIV_460_E5.f6Spiel(F, dom)+o; };
+/* Tempo und Blöcke: das Tagesband ersetzt den Plan-/Ist-Streifen; die Tempo-Kurve bleibt */
+f4TempoBloeckeInnen=function(id){ const _r=diaRegistrieren; diaRegistrieren=function(i, D){ if(D) D.bl=null; return _r(i, D); };
+  let h; try{ h=ARCHIV_460_E5.f4TempoBloeckeInnen(id); } finally{ diaRegistrieren=_r; }
+  return String(h).replace(/<span>▭ Plan · ▬ Ist:[\s\S]*?<\/span>(?=<\/div><\/div>$)/, '')+'<div class="kz5-bk">Tagesband</div>'+kz5TagesbandHtml(heuteApp(), { achse:true }); };
+
+/* ── §5 · Ketten: Mini-Balken zugeklappt, große Balken aufgeklappt (Ketten-Tab und Fokus-Seite gleich) ── */
+function kz5KetteWerte(c){ const fam={ dfm:{ p:0, pPlan:0, min:0, minPlan:0, n:0 }, privat:{ p:0, pPlan:0, min:0, minPlan:0, n:0 } }; let gesMin=0, gesP=0, geplant=0;
+  const liste=(c && c.art==='tag' && typeof hf29OhneOverload==='function') ? hf29OhneOverload(c.karten||[]) : (c.karten||[]);   // Overload zählt nicht
+  liste.forEach(k=>{ const f=fam[k.domain==='privat' ? 'privat' : 'dfm'], heuteK=k43HeuteKarte(k, c), offen=k.status==='offen' && kartenStatusHeute(k)!=='erledigt'; let gm=0, gp=0;
+    try{ gm=heuteInvestiertMin(k)+tickMinHeuteAlt(k); gp=Math.max(0, kartePunkteHeute(k)); }catch(e){}
+    if(heuteK){ f.p+=gp; f.min+=gm; f.n++; }
+    if(offen){ const rest=num(k.sollMin)>0 ? Math.max(0, num(k.sollMin)-gm) : 0; let pr=0; try{ pr=Math.max(0, kartePunktePrognose(k)-gp); }catch(e){} gesMin+=rest; gesP+=pr; if(heuteK){ f.pPlan+=pr; f.minPlan+=rest; geplant++; } } });
+  return { fam, geplant, offenGesamtMin:Math.round(gesMin), offenGesamtP:Math.round(gesP) }; }
+k43FelderHtml=function(c, px){ const w=kz5KetteWerte(c), gross=px>60 || KZ5.felderGross, fams=['dfm','privat'].filter(f=>w.fam[f].n || w.fam[f].pPlan || w.fam[f].minPlan);
+  if(!fams.length) fams.push(c.karten && c.karten.some(k=>k.domain==='privat') && !c.karten.some(k=>k.domain==='dfm') ? 'privat' : 'dfm');
+  if(!gross) return '<div class="kz5-kf">'+fams.map(f=>kz5MiniBalkenHtml(Object.assign({ fam:f }, w.fam[f]))).join('')+'<b class="kz5-plus">+'+w.geplant+'</b></div>';
+  const zeile=f=>{ const x=w.fam[f], ps=x.p+x.pPlan, ms=x.min+x.minPlan;
+    return '<div class="kz5-kg"><div class="w"><b style="color:'+KZ5.C[f+'H']+'">★ '+fmtP(x.p)+' P</b><span>'+(ps>0 ? fmtProzent(x.p/ps*100) : '—')+' · noch '+fmtP(x.pPlan)+' P geplant</span></div>'+kz5MiniBalkenHtml(Object.assign({ fam:f }, x)).replace('kz5-mini','kz5-mini gross')+
+      '<div class="w"><b>⏱ '+esc(fmtDauer(x.min))+'</b><span>'+(ms>0 ? fmtProzent(x.min/ms*100) : '—')+' · noch '+esc(fmtDauer(x.minPlan))+' geplant</span></div></div>'; };
+  return '<div class="kz5-kgross">'+fams.map(zeile).join('')+'<p class="kz5-kn">+'+w.geplant+' Karte'+(w.geplant===1 ? '' : 'n')+' heute geplant · offen gesamt <b>'+esc(fmtDauer(w.offenGesamtMin))+'</b> · <b>'+fmtP(w.offenGesamtP)+' P</b></p></div>'; };
+{ const _alt=k43KetteHtml; k43KetteHtml=function(c, ort, auf, aktiv){ if(!auf) return _alt(c, ort, auf, aktiv); KZ5.felderGross=true; try{ return _alt(c, ort, auf, aktiv); } finally{ KZ5.felderGross=false; } }; }
+{ const _alt=hf26TagKetteHtml; hf26TagKetteHtml=function(c, ort, aktiv){ KZ5.felderGross=true; try{ return _alt(c, ort, aktiv); } finally{ KZ5.felderGross=false; } }; }
+document.addEventListener('click', e=>{ const t=e.target; if(t && t.closest && t.closest('#nav [data-kz5postfach]')){ S.ui.kettenTab='postfach'; try{ saveUi(); }catch(x){} } }, true);   // §3: der Tab startet auf Postfach
+/* Statusleiste und Tableiste sofort neu */
+try{ F4N.key=''; }catch(e){}
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
