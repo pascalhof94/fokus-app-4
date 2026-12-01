@@ -193,5 +193,5 @@ z=kartenZeileHtml(N, { live:true }); pruef('F-R5 live-Zeile (Statusleiste): kein
 z=kartenZeileHtml(_k('k3-aufstehen')); pruef('F-R6 Rollenkarte (4.1-Zeile): ▶, +1, ✓ und 💬', /data-klplay="k3-aufstehen"/.test(z) && /data-k43kchat="k3-aufstehen"/.test(z) && !/kz42/.test(z));
 
 // ══ G · Version ══
-pruef('G1 App 4.5.10 · Build 2026-12-01-70 · sw.js Cache fokus4-v4.5.10-1 (seit Hotfix 26)', APP_VERSION==='4.5.10' && APP_BUILD==='2026-12-01-70' && readFile('sw.js').indexOf("const CACHE = 'fokus4-v4.5.10-1'")>=0, APP_VERSION+' / '+APP_BUILD);
+pruef('G1 App 4.5.11 · Build 2026-12-01-71 · sw.js Cache fokus4-v4.5.11-1 (seit Hotfix 26)', APP_VERSION==='4.5.11' && APP_BUILD==='2026-12-01-71' && readFile('sw.js').indexOf("const CACHE = 'fokus4-v4.5.11-1'")>=0, APP_VERSION+' / '+APP_BUILD);
 suiteEnde('Karten-Standard 4.3 · Ketten (4.3.0)');

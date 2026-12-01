@@ -632,6 +632,7 @@ body[data-seite="fokus"] #v-fokus,body[data-seite="belohnung"] #v-belohnung,body
 .kl-z{display:grid;grid-template-columns:34px 1fr 40px 34px;gap:8px;align-items:center;border-left:3px solid #3b82f6;border-radius:12px;background:#121418;padding:8px 8px 8px 10px;min-height:52px}
 .kl-z.laeuft{background:#16203a}
 .kl-z.fertig .kl-titel{color:#9a9ca2;text-decoration:line-through}
+.kl-z.durch .kl-titel{color:#9a9ca2;text-decoration:line-through}   /* Hotfix 32.1 §3: Zusatzoption durch (nur die Suche: früher erledigte Routinen und Systemkarten) */
 .kl-play{width:34px;height:34px;border-radius:9px;border:1px solid #2a2d33;background:#1a1d22;color:#e8e9ec;font-size:14px;display:flex;align-items:center;justify-content:center}
 .kl-t{min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
 .kl-titel{font-size:14px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
@@ -3500,12 +3501,12 @@ body.hf27-tastatur #nav{visibility:hidden}
    sie — ueber die beiden Alias-Namen, die der Code seit v1.x benutzt.
    Der DATENVERTRAG ist etwas anderes: die aelteste Paket-Version, die der
    Import annimmt (Gate) — er bleibt 2.0, additiv erweitert. */
-const APP_VERSION = '4.5.10';   // Hotfix 32 Farbtöpfe, Freigabe von Infokarten, Suche als flache Liste (01.12.2026) · Hotfix 31.4 Statistik mit Abschlüssen ohne Dauer, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt aus der Tagesplanung zählt überall als erledigt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026) · Hotfix 29.1 Overload ohne Zeit und Punkte, Nachzug (10.11.2026) · Hotfix 29 Freigabe über Postfach, Blöcke statt Aktueller Kette (10.11.2026) · Fokus App 4.4 Zwei-Wege-Abgleich (04.11.2026) · Hotfix 28 · Hotfix 27 · Hotfix 26 · Hotfix 25 · Karten-Standard 4.3
+const APP_VERSION = '4.5.11';   // Hotfix 32.1 Farbe bis zur Fassung, Suche linke Spalte, früher erledigte Routinen durchgestrichen (01.12.2026) · Hotfix 32 Farbtöpfe, Freigabe von Infokarten, Suche als flache Liste (01.12.2026) · Hotfix 31.4 Statistik mit Abschlüssen ohne Dauer, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt aus der Tagesplanung zählt überall als erledigt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026) · Hotfix 29.1 Overload ohne Zeit und Punkte, Nachzug (10.11.2026) · Hotfix 29 Freigabe über Postfach, Blöcke statt Aktueller Kette (10.11.2026) · Fokus App 4.4 Zwei-Wege-Abgleich (04.11.2026) · Hotfix 28 · Hotfix 27 · Hotfix 26 · Hotfix 25 · Karten-Standard 4.3
 const VERSION = APP_VERSION;                  // Alias: appVersion im Export
 const APP_MARKE = '4.6.0-dev';                // 4.6.0 Etappe 2 §1: Marke des Arbeitszweigs v4.6.0 (Parallelbetrieb, nur Testumgebung); entfällt beim Wechsel (Etappe 8)
 const UI_VERSION = 'v'+APP_VERSION+(APP_MARKE ? ' · '+APP_MARKE : '');   // Alias: Anzeige (Info und Fuß der Einstellungen, Seitentitel) · 4.6.0 Etappe 2 §1: mit Marke
 const DATENVERTRAG = '2.1.0';                 // Import-Gate: Pakete ab dieser appVersion (§9 v3.5.0: Datenvertrag 2.1)
-const APP_BUILD = '2026-12-01-70';           // Deploy-Kennung — bei JEDEM Deploy hochzählen (Auto-Update-Check) · Hotfix 32 Farbtöpfe, Infokarten, Suche (01.12.2026) · Hotfix 31.4 Statistik, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt zählt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026)
+const APP_BUILD = '2026-12-01-71';           // Deploy-Kennung — bei JEDEM Deploy hochzählen (Auto-Update-Check) · Hotfix 32.1 Farbe, Spalte, Suche (01.12.2026) · Hotfix 32 Farbtöpfe, Infokarten, Suche (01.12.2026) · Hotfix 31.4 Statistik, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt zählt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026)
 try{ document.title='Fokus '+UI_VERSION; }catch(e){}
 const PREFIX  = 'fokus4_';                 // 4.0 · Paket 0: eigener Speicher. fokus2_ (App 3.8.1) wird nie gelesen, geschrieben oder gelöscht
 const IDB_NAME = 'fokus4';                 // 4.0 · Paket 0: eigener Name für IndexedDB (App 3.8.1 nutzt keine)
@@ -7594,7 +7595,7 @@ function f7Klick(e){
   if(d('data-f7neukarte')){ const q=String(suFrage()||'').trim(); haptik(8); e1Schliessen(); oeffneDetail(null, { vorbelegung: q ? { titel:q } : {}, mehrAuf:true }); return true; }   // Hotfix 9 · Abschnitt 1
   if((z=d('data-f7akt'))){ const a=z.dataset.f7akt; haptik(6); if(a==='erfassen') e1Oeffnen('erfassen'); else if(a==='routinen') e1Oeffnen('routinen'); else if(a==='pause') oeffnePause(); else if(a==='chat') f12Oeffnen({ raum:'Trainerstab', kanal:null, gespraech:null }); else if(a==='neu'){ e1Schliessen(); oeffneDetail(null); } else if(a==='durchsuchen'){ const ds=f7Ds(); ds.pfad=[]; saveUi(); e1Oeffnen('durchsuchen'); } return true; }
   if((z=d('data-f7platz'))){ const id=z.dataset.f7platz; haptik(10); if(id==='pause'){ oeffnePause(); return true; } const k=id==='adhs' ? f7PauseKarte('adhs', true) : S.karten.find(x=>x.id===id); if(!k) return true; if(istTickbar(k)) kartenListeTick(k.id); else kartenListeCheck(k.id); e1Rendern(); return true; }
-  if((z=d('data-f7gruppe'))){ S.ui.suGruppe=z.dataset.f7gruppe; saveUi(); haptik(6); if(e1Art()!=='suche') e1Oeffnen('suche'); else e1Rendern(); return true; }   // Paket 9: aus der linken Spalte öffnet die Gruppe in der Mitte
+  if((z=d('data-f7gruppe'))){ haptik(6); if(e1Art()!=='suche') e1Oeffnen('suche'); else e1Rendern(); return true; }   // Hotfix 32.1 §2: öffnet die Suche mit der flachen Liste, S.ui.suGruppe wird nicht mehr gesetzt (abgelöst Paket 9: S.ui.suGruppe=z.dataset.f7gruppe; saveUi(); …)
   if(d('data-f7gruppezu')){ S.ui.suGruppe=null; saveUi(); e1Rendern(); return true; }
   if((z=d('data-f7plan'))){ e.preventDefault(); f7Plan().sicht=z.dataset.f7plan||'heute'; saveUi(); e1Oeffnen('plan'); return true; }
   if((z=d('data-f7plansicht'))){ f7Plan().sicht=z.dataset.f7plansicht; saveUi(); e1Rendern(); return true; }
@@ -7793,7 +7794,7 @@ function f9Rendern(){
   if(!f9Breit()) return;
   const L=el('slBody'), C=el('srChat'), E=el('srErf'); if(!L || !C || !E) return;
   { const inp=el('slSuche'); if(inp && document.activeElement!==inp) inp.value=S.ui.suFrage||''; }
-  try{ L.innerHTML=f7SucheStartHtml(); }catch(e){ L.innerHTML='<div class="leer">—</div>'; }
+  try{ L.innerHTML=f7AktionenHtml(); }catch(e){ L.innerHTML='<div class="leer">—</div>'; }   // Hotfix 32.1 §2: nur die Aktionsleiste, keine Schnellauswahl und keine Gruppen (abgelöst: L.innerHTML=f7SucheStartHtml())
   const a=e1Art();
   // Hotfix 16 §4.7: ist eine Karte im Fokus, zeigt die rechte Spalte ihr Gespräch karte-<id> im führenden Kanal; wechselt die Karte, wechselt das Gespräch.
   // Der Entwurf bleibt je Gespräch (f12Entwurf). Ohne Karte im Fokus wie bisher (zuletzt offenes Gespräch bzw. Trainer). Ist der Chat in der Mitte offen, bleibt der Zustand unberührt.
@@ -14571,7 +14572,7 @@ function kartenZeileHtml(k, opt){
   const haken = fertig
     ? '<button class="kl-check ok'+(hakAktiv('kl-'+k.id)?' hak-neu" style="'+hakStil():'')+'" data-klreopen="'+k.id+'" aria-label="Wieder öffnen">✓</button>'+hakFlugHtml('kl-'+k.id)
     : '<button class="kl-check" data-klcheck="'+k.id+'" aria-label="Erledigt">✓</button>';
-  return '<div class="kl-z'+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+prioFarbe(k)+';--rand:'+(art==='Aufgabe' ? FARBE.ORANGE : KL_RAND_ROUTINE)+'" data-klkarte="'+k.id+'">'+
+  return '<div class="kl-z'+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+(opt.durch?' durch':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+prioFarbe(k)+';--rand:'+(art==='Aufgabe' ? FARBE.ORANGE : KL_RAND_ROUTINE)+'" data-klkarte="'+k.id+'">'+
     '<button class="kl-play" data-klplay="'+k.id+'" aria-label="'+(laeuft?'Pause':'Start')+'"'+(laeuft?' style="background:'+verlauf(fam, 180)+';color:#08111f"':'')+'>'+(laeuft?'⏸':'▶')+'</button>'+
     '<div class="kl-t" data-klfokus="'+k.id+'"><b class="kl-titel">'+(k.erholung ? '<span class="kl-erh" title="Erholung">🌿</span>' : '')+esc(String(k.titel||'?'))+'</b><span class="kl-meta">'+unter+(opt.zusatz ? ' · '+opt.zusatz : '')+'</span></div>'+
     rechts+haken+(opt.live ? '' : '<button class="kl-chat" data-k43kchat="'+k.id+'" aria-label="'+hf26ChatLabel(k)+'">💬</button>')+'</div>';   // 4.3 §8: 💬 Karten-Chat · Hotfix 26 §3.3: Beschriftung je Karte
@@ -14625,7 +14626,7 @@ function kartenZeile42Html(k, opt){
   //   Seit 4.2 fehlten ▶/⏸ in dieser Zeile (nur ✓ bzw. ➕) — für alle std42-Karten ohne Rolle, an allen Orten (Fokus-Liste, Suche, „+“, In Kette, Chat-Kasten).
   const play=(opt.live || info) ? '' : '<button class="kl-play kz42-play" data-klplay="'+k.id+'" aria-label="'+(laeuft?'Pause':'Start')+'"'+(laeuft?' style="background:'+verlauf(fam, 180)+';color:#08111f"':'')+'>'+(laeuft?'⏸':'▶')+'</button>';
   const chat=opt.live ? '' : '<button class="kl-chat" data-k43kchat="'+k.id+'" aria-label="'+hf26ChatLabel(k)+'">💬</button>';   // Hotfix 26 §3.3: Beschriftung je Karte
-  return '<div class="kl-z kz42'+(info?' kz42-info':'')+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+fam+';--rand:'+farbeAlpha(fam, .55)+'"'+(opt.live ? '' : ' data-klkarte="'+k.id+'"')+'>'+
+  return '<div class="kl-z kz42'+(info?' kz42-info':'')+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+(opt.durch?' durch':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+fam+';--rand:'+farbeAlpha(fam, .55)+'"'+(opt.live ? '' : ' data-klkarte="'+k.id+'"')+'>'+
     play+links+(opt.live ? '<div class="kl-t">'+titel+'</div>' : '<div class="kl-t" data-klfokus="'+k.id+'">'+titel+'</div>')+kz42RechtsHtml(k)+chat+'</div>';
 }
 /* heute gebuchte Zeit der laufenden Karte in allen Zeilen sekündlich nachziehen (Ticker) */
@@ -30137,6 +30138,66 @@ renderSuche=function(){
   const zeilen=hf32SucheListe(q).map(o=>kartenZeileHtml(o.k, o.opt)).join('');
   body.innerHTML=(q ? '' : f7AktionenHtml())+'<div class="blk kl-blk su-liste hf32-suche"><div class="kl">'+(zeilen || '<div class="leer">'+(q ? 'nichts gefunden' : 'keine Karte')+'</div>')+'</div></div>'+F7_NEUKARTE_HTML;
   const cl=el('suClear'); if(cl) cl.hidden=!q; };
+/* ══════════════════════════════════════════════════════════════════════
+   Hotfix 32.1 (01.12.2026) · App 4.5.11 · Farbe füllt den Topf bis zur Fassung, Suche linke Spalte, früher erledigte Routinen durchgestrichen
+   (Auftrag 261201 Hotfix 32.1; Bericht Hotfix 32 ❓ 2–4). Abgelöster Code bleibt stehen (ausmalVerteilen32, stationSichern32); nichts gelöscht.
+   ══════════════════════════════════════════════════════════════════════ */
+/* ── §1 · Überschüssige Farbe füllt den Topf weiter (Entscheidung Pascal 01.12.2026 18:01, Variante A).
+   1. Die Stationsfarbe füllt ihren Topf bis zu seiner Fassung (topfFassungVon), auch wenn ein Topf das günstigste offene Feld schon füllen kann.
+   2. Topf voll → nächster Topf derselben Farbe (schon mit dieser Farbe, nicht voll); einen leeren Topf übernimmt eine Farbe nur, solange sie nicht
+      gedeckt ist. Sonst die nächste Farbe: zuerst nicht gedeckte Farben (kein Topf reicht für das günstigste Feld), danach gedeckte Farben mit offenen
+      Feldern, deren Töpfe noch nicht voll sind; innerhalb jeder Gruppe nach dem offenen Rest wie in Hotfix 32 (farbBedarf31).
+   3. Tank nur, wenn alle Töpfe aller Farben mit offenen Feldern voll sind oder keine Farbe mehr offene Felder hat.
+   4. farbBedarf (Hotfix 32: günstigstes Feld − vollster Topf) bleibt die Bedingung für „gedeckt“ und für den Countdown; ohne offene Felder ausgegraut. ── */
+const ausmalVerteilen32=ausmalVerteilen;   // abgelöst durch Hotfix 32.1 §1 (Zufluss endete, sobald ein Topf das günstigste Feld füllen konnte)
+const stationSichern32=stationSichern;     // abgelöst durch Hotfix 32.1 §1 (Station wechselte, sobald die Farbe gedeckt war)
+function hf321Offen(c){ return c!=null && hf32GuenstigstesFeld(c)!=null; }
+function hf321Leer(t){ return !!t && t.farbe==null && num(t.punkte)<=0; }
+/* Zieltopf der Farbe c: ein Topf dieser Farbe, der nicht voll ist; sonst ein leerer Topf, solange c nicht gedeckt ist; -1 = keiner */
+function hf321ZielTopf(c){ const A=ausmalState(); let i=A.toepfe.findIndex(t=>t && t.farbe===c && !topfVoll(t)); if(i<0 && !farbeGedeckt(c)) i=A.toepfe.findIndex(hf321Leer); return i; }
+function hf321Aufnahme(c){ return hf321Offen(c) && hf321ZielTopf(c)>=0; }
+function hf321NaechsteFarbe(){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D) return null; let n=null, nw=-Infinity, g=null, gw=-Infinity;
+  D.hex.forEach((h,i)=>{ if(!hf321Aufnahme(i)) return; const b=farbBedarf31(i); if(!farbeGedeckt(i)){ if(b>nw){ nw=b; n=i; } } else if(b>gw){ gw=b; g=i; } });
+  return n!=null ? n : g; }
+stationSichern=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D) return A.stationFarbe;
+  if(A.stationFarbe==null || !hf321Aufnahme(A.stationFarbe)){ const n=hf321NaechsteFarbe(); if(n!=null) A.stationFarbe=n; else if(A.stationFarbe==null) A.stationFarbe=0; }
+  return A.stationFarbe; };
+ausmalVerteilen=function(){
+  try{ if(typeof FSLive!=='undefined' && FSLive && typeof FSLive.nichtFuehrend==='function' && FSLive.nichtFuehrend()) return; }catch(e){}   // Hotfix 31 §6: nur auf dem führenden Gerät
+  const A=ausmalState(), T=topfFassung(); if(!T) return;
+  const W=Math.floor(ausmalW()); let delta=W-num(A.verteilt); if(delta<=0) return;
+  let geaendert=false, vollEreignis=false;
+  stationSichern();
+  for(let guard=0; delta>0 && guard<32; guard++){
+    let c=A.stationFarbe;
+    if(!hf321Aufnahme(c)){ const n=hf321NaechsteFarbe(); if(n==null){ A.tank=num(A.tank)+delta; delta=0; geaendert=true; break; } A.stationFarbe=c=n; }   // alle Töpfe der offenen Farben voll → Tank
+    const passt=i=>{ const x=A.toepfe[i]; return !!x && ((x.farbe===c && !topfVoll(x)) || (hf321Leer(x) && !farbeGedeckt(c))); };
+    if(!passt(A.aktiverTopf)) A.aktiverTopf=hf321ZielTopf(c);
+    const t=A.toepfe[A.aktiverTopf]; if(!t) continue;
+    if(t.farbe==null) t.farbe=c;   // leerer Topf übernimmt die Stationsfarbe (nur solange sie nicht gedeckt ist, siehe passt)
+    const Tt=topfFassungVon(t)||T, add=Math.min(Tt-num(t.punkte), delta);
+    if(add<=0) continue;   // voll: die nächste Runde wählt Topf bzw. Farbe neu
+    t.punkte=num(t.punkte)+add; delta-=add; geaendert=true; _ausmalZuflussTs=Date.now();
+    if(t.punkte>=Tt-1e-9){ t.punkte=Tt; vollEreignis=true; if(!t.bannerGezeigt){ t.bannerGezeigt=true; try{ ausmalBanner(A.aktiverTopf); }catch(e){} } }
+  }
+  if(delta>0){ A.tank=num(A.tank)+delta; geaendert=true; }   // Sicherung: nach 32 Runden geht kein Rest verloren
+  A.verteilt=W; A.wohlstandSeitReset=W;
+  if(geaendert && (vollEreignis || Date.now()-_ausmalSaveTs>15000)){ _ausmalSaveTs=Date.now(); saveMeta(); }
+  kulissenWechselPruefen();
+};
+/* §1 Nachtrag · Countdown über farbBedarf (Regel 4): mit Hotfix 32.1 wandert die Ausgabe nach einem vollen Topf zum nächsten Topf derselben Farbe; der
+   Countdown rechnet deshalb nicht mehr mit dem aktiven Topf allein, sondern mit farbBedarf seiner Farbe (günstigstes offenes Feld − vollster Topf).
+   Ohne Farbe am aktiven Topf oder ohne offene Felder dieser Farbe: „—“ wie bisher. Alt: topfCountdown32. */
+const topfCountdown32=topfCountdown;   // abgelöst durch Hotfix 32.1 §1 (Nachtrag)
+topfCountdown=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse), t=A.toepfe[A.aktiverTopf];
+  if(!D || !t || t.farbe==null || !hf321Offen(t.farbe)) return { text:'—', farbe:FARBE.WEISS, fehlt:null };
+  const fehlt=farbBedarf(t.farbe);
+  return fehlt<=0 ? { text:'✓ malbar', farbe:FARBE.GRUEN, fehlt:0 } : { text:'−'+fmtP(Math.ceil(fehlt)), farbe:FARBE.WEISS, fehlt:Math.ceil(fehlt) }; };
+/* ── §3 · Suche: früher erledigte Routinen und Systemkarten durchgestrichen wie erledigte Aufgaben (❓ 3). Nur in der flachen Suche: Zusatzoption
+   durch an kartenZeileHtml (Klasse durch, Titel durchgestrichen); die Kartenzeile anderswo bleibt unverändert. ── */
+{ const _alt=hf32SucheListe; hf32SucheListe=function(q){ const out=_alt(q), tid=aktuelleTagId();
+    out.forEach(o=>{ const k=o.k; if(o.opt && o.opt.erl && k && k.status==='erledigt' && k.tagId!==tid && hf32SucheArt(k)==='routine') o.opt=Object.assign({}, o.opt, { durch:true }); });
+    return out; }; }
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 

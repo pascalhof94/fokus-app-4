@@ -104,5 +104,5 @@ document.querySelector=_qs; closeSheet(); HF31.erl=null;
 pruef('h) Punkte ändern → [data-hf312zeit] zeigt den neuen Wert („Punkte bleiben 999“)', z0.indexOf('Punkte bleiben 999')<0 && z1.indexOf('ganzer Block Senke · 105 Min. statt 145 Min., Punkte bleiben 999')>=0, JSON.stringify([z0, z1]));
 
 // ══ §6 · Version ══
-pruef('6 App 4.5.10 · Build 2026-12-01-70 · sw.js Cache fokus4-v4.5.10-1', APP_VERSION==='4.5.10' && APP_BUILD==='2026-12-01-70' && /const CACHE = 'fokus4-v4\.5\.10-1'/.test(readFile('sw.js')));
+pruef('6 App 4.5.11 · Build 2026-12-01-71 · sw.js Cache fokus4-v4.5.11-1', APP_VERSION==='4.5.11' && APP_BUILD==='2026-12-01-71' && /const CACHE = 'fokus4-v4\.5\.11-1'/.test(readFile('sw.js')));
 suiteEnde('Hotfix 31.3 · Erledigt aus der Tagesplanung zählt überall als erledigt (4.5.8)');
