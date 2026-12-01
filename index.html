@@ -3340,8 +3340,9 @@ body.hf27-tastatur #nav{visibility:hidden}
 .kz5-tbl{display:flex;justify-content:space-between;font-size:10px;color:#9a9ca2;margin-top:2px;line-height:12px}.kz5-tbl b{color:#e8e9ec;font-weight:700}
 .kz5-kz{display:flex;align-items:center;gap:8px;margin-top:6px;min-height:34px}
 .kz5-kz .ti{flex:1;min-width:0;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kz5-kz .ti.idle{color:#5d6d88}
-.kz5-rz{text-align:right;line-height:1.05}.kz5-rz .zt{font-size:18px;font-weight:700}.kz5-rz .pp{font-size:11px;font-weight:700}
-.kz5-mz{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.kz5-mz .mz{font-size:11.5px;font-weight:700;white-space:nowrap}
+.kz5-rz{flex:none;text-align:right;line-height:1.05;white-space:nowrap}.kz5-rz .kz5-zt{font-size:18px;font-weight:700;line-height:1}.kz5-rz .kz5-pp{font-size:11px;font-weight:700;margin-top:1px}
+.kz5-mz{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.kz5-mz .kz5-mzz{font-size:11.5px;font-weight:700;white-space:nowrap}
+.kz5-kz .k43-einst{flex:none;position:static;width:28px;height:28px;font-size:13px;margin:0}
 .kz5-mz small{font-size:9.5px;color:#9a9ca2;display:flex;align-items:center;gap:3px;white-space:nowrap}.kz5-mz small i{width:8px;height:8px;border-radius:2px;display:inline-block}
 #e1Kopf .kz5-two{padding:4px 2px}
 #nav button.kz5-gelb{background:rgba(242,184,75,.28);border:1px solid rgba(242,184,75,.8);border-radius:10px}
@@ -30854,7 +30855,7 @@ function kz5ZielbalkenHtml(f, opt){ opt=opt||{}; const C=KZ5.C, h=C[f.fam+'H'], 
   let b='<i style="left:0;width:'+kz5Pc(f.p, sk).toFixed(1)+'%;background:linear-gradient(90deg,'+h+','+k+')"></i>';
   if(f.prog!=null && f.prog>f.p) b+='<i class="kz5-prog" style="left:'+kz5Pc(f.p, sk).toFixed(1)+'%;width:'+(kz5Pc(f.prog, sk)-kz5Pc(f.p, sk)).toFixed(1)+'%"></i>';   // am Rand abgeschnitten
   if(f.zielP>0) b+='<i class="kz5-ziel" style="left:'+kz5Pc(f.zielP, sk).toFixed(1)+'%"></i>';
-  if(f.schnittP!=null) b+='<i class="kz5-schnitt" style="left:'+kz5Pc(f.schnittP, sk).toFixed(1)+'%;background:repeating-linear-gradient(180deg,'+h+' 0 2px,transparent 2px 4px)"></i>';
+  if(num(f.schnittP)>0) b+='<i class="kz5-schnitt" style="left:'+kz5Pc(f.schnittP, sk).toFixed(1)+'%;background:repeating-linear-gradient(180deg,'+h+' 0 2px,transparent 2px 4px)"></i>';
   let t='<i style="left:0;width:'+kz5Pc(f.min, skZ).toFixed(1)+'%;background:'+h+';opacity:.75"></i>';
   if(f.zielMin) t+='<i class="kz5-ziel" style="left:'+kz5Pc(f.zielMin, skZ).toFixed(1)+'%"></i>';
   const pz=f.zielP>0 ? fmtProzent(f.p/f.zielP*100) : '', zz=f.zielMin ? fmtProzent(f.min/f.zielMin*100) : fmtDauer(f.min);
@@ -30869,8 +30870,9 @@ function kz5HalbkreisHtml(f){ const C=KZ5.C, h=C[f.fam+'H'], k=C[f.fam], A0=150,
   let s='<path d="'+kz5Bogen(cx, cy, rA, A0, A0+SP)+'" stroke="#2a2d34" stroke-width="11" fill="none" stroke-linecap="round"/><path d="'+kz5Bogen(cx, cy, rI, A0, A0+SP)+'" stroke="#2a2d34" stroke-width="8" fill="none" stroke-linecap="round"/>';
   if(f.p>0) s+='<path d="'+kz5Bogen(cx, cy, rA, A0, Math.max(A0+0.5, w(f.p, sk)))+'" stroke="'+k+'" stroke-width="11" fill="none" stroke-linecap="round"/>';
   if(f.min>0) s+='<path d="'+kz5Bogen(cx, cy, rI, A0, Math.max(A0+0.5, w(f.min, skZ)))+'" stroke="'+h+'" stroke-width="8" fill="none" stroke-linecap="round"/>';
-  if(f.zielP>0) s+=strich(w(f.zielP, sk), rI-6, rA+7, '#fff');
-  if(f.schnittP!=null) s+=strich(w(f.schnittP, sk), rA-6, rA+7, h, true);
+  if(f.zielP>0) s+=strich(w(f.zielP, sk), rA-7, rA+7, '#fff');
+  if(f.zielMin) s+=strich(w(f.zielMin, skZ), rI-5, rI+5, '#fff');
+  if(num(f.schnittP)>0) s+=strich(w(f.schnittP, sk), rA-7, rA+7, h, true);
   if(f.prog!=null && f.prog>f.p){ const a=w(f.prog, sk)*Math.PI/180; s+='<circle cx="'+(cx+rA*Math.cos(a)).toFixed(1)+'" cy="'+(cy+rA*Math.sin(a)).toFixed(1)+'" r="4" fill="'+C.prog+'"/>'; }
   const pz=f.zielP>0 ? fmtProzent(f.p/f.zielP*100) : '—', zz=f.zielMin ? fmtProzent(f.min/f.zielMin*100) : '—';
   s+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="16" font-weight="800" fill="'+h+'">★ '+fmtP(f.p)+'</text>'+
@@ -30909,12 +30911,12 @@ function kz5Farbe(){ try{ const A=ausmalState(), D=ausmalDaten(A.kulisse), tc=to
 function kz5Zeile1Html(){ return '<div class="kz5-two" data-kz5tagoeffnen="1">'+kz5ZielbalkenHtml(kz5Fam('dfm'))+kz5ZielbalkenHtml(kz5Fam('privat'))+'</div>'; }
 function kz5StatusleisteHtml(){
   const k=fokusKarte(), pst=f4PostfachStand(), br=e4Bruecke(), W=e4BrueckeWerte(), g=diaGroessen(), e=kz5Erholung(heuteApp()), fa=kz5Farbe(), kt=S.belohnung ? konto() : 0;
-  let rz=''; if(k){ const r=restzeitAnzeige(k.sollMin, istSekLive(k)); rz='<div class="kz5-rz"><div class="zt" id="sbZeit" style="color:'+r.farbe+'">'+esc(r.text)+'</div><div class="pp" id="sbPkt" style="color:'+famHell(k)+'">+'+fmtP(Math.round(kartePunkteHeute(k)))+' heute</div></div>'; }
+  let rz=''; if(k){ const r=restzeitAnzeige(k.sollMin, istSekLive(k)); rz='<div class="kz5-rz"><div class="kz5-zt" id="sbZeit" style="color:'+r.farbe+'">'+esc(r.text)+'</div><div class="kz5-pp" id="sbPkt" style="color:'+famHell(k)+'">+'+fmtP(Math.round(kartePunkteHeute(k)))+' heute</div></div>'; }
   return f4nBandHtml(br, W, pst)+'<div class="kz5-sb">'+kz5Zeile1Html()+
     '<div class="kz5-z2" data-kz5tagoeffnen="1">'+kz5TagesbandHtml(heuteApp())+'<div class="kz5-tbl"><span><b>'+fmtP(g.tempoSchnitt)+' P/h</b> · nötig '+fmtP(g.tempoZiel)+'</span>'+
       '<span style="color:'+KZ5.C.erh+'">🌿 '+esc(fmtDauer(e.min))+(e.ziel ? ' · '+fmtProzent(e.min/e.ziel*100) : '')+'</span></div></div>'+
     '<div class="kz5-kz"><div class="ti'+(k ? '' : ' idle')+'" data-f4titel="1">'+(k ? esc(k.titel||'(ohne Titel)') : 'Kein Fokus aktiv')+'</div>'+rz+
-      '<div class="kz5-mz"><span class="mz" id="sZKonto" data-w="'+Math.round(kt)+'"><span style="color:'+KZ5.C.gold+'">🪙</span> '+fmtP(kt)+'</span><small><i style="background:'+fa.hex+'"></i>'+esc(fa.zahl)+'</small></div>'+hf25EinstKnopfHtml()+'</div></div>'; }
+      '<div class="kz5-mz"><span class="kz5-mzz" id="sZKonto" data-w="'+Math.round(kt)+'"><span style="color:'+KZ5.C.gold+'">🪙</span> '+fmtP(kt)+'</span><small><i style="background:'+fa.hex+'"></i>'+esc(fa.zahl)+'</small></div>'+hf25EinstKnopfHtml()+'</div></div>'; }
 f4StatusleisteHtml=kz5StatusleisteHtml;
 f4StatusleisteRender=function(){ const host=el('f4sb'); if(!host) return;
   if(!S.tag){ if(F4N.key!=='leer46'){ F4N.key='leer46'; host.innerHTML='<div class="f4n-kz"><div class="ti idle">Kein Tag gestartet</div><div class="rz"></div>'+hf25EinstKnopfHtml()+'</div>'; } return; }
@@ -30957,7 +30959,7 @@ function kz5GruppenHtml(d){ const K=KZ(), t=kz46Tag(d), z=kz46Ziele(d), C=KZ5.C;
     const zeitFarbe=art==='deckel' ? (qz && qz.ueber ? C.rot : C.sand) : C[fam+'H'];
     h+='<div class="kz5-gk" data-kz5detail="'+fam+'"><div class="k">'+ICON[id]+' '+esc(g.name.replace(/^(DFM|Privat)-/,''))+' <small style="color:'+C[fam+'H']+'">'+(fam==='dfm' ? 'DFM' : 'Privat')+'</small><span>'+(art==='deckel' ? '🧢' : '🎯')+'</span></div>'+
       '<div class="w"><b style="color:'+C[fam+'H']+'">★ '+fmtP(w.punkte)+' P</b><span>'+(qp ? fmtProzent(qp.prozent) : '')+'</span></div>'+
-      '<div class="kz5-fb"><i style="left:0;width:'+kz5Pc(w.punkte, skP).toFixed(1)+'%;background:'+C[fam]+'"></i>'+(zg && zg.punkte ? '<i class="kz5-ziel" style="left:'+kz5Pc(zg.punkte, skP).toFixed(1)+'%"></i>' : '')+(sp.wert!=null ? '<i class="kz5-schnitt" style="left:'+kz5Pc(sp.wert, skP).toFixed(1)+'%;background:repeating-linear-gradient(180deg,'+C[fam+'H']+' 0 2px,transparent 2px 4px)"></i>' : '')+'</div>'+
+      '<div class="kz5-fb"><i style="left:0;width:'+kz5Pc(w.punkte, skP).toFixed(1)+'%;background:'+C[fam]+'"></i>'+(zg && zg.punkte ? '<i class="kz5-ziel" style="left:'+kz5Pc(zg.punkte, skP).toFixed(1)+'%"></i>' : '')+(num(sp.wert)>0 ? '<i class="kz5-schnitt" style="left:'+kz5Pc(sp.wert, skP).toFixed(1)+'%;background:repeating-linear-gradient(180deg,'+C[fam+'H']+' 0 2px,transparent 2px 4px)"></i>' : '')+'</div>'+
       '<div class="w"><b>⏱ '+esc(fmtDauer(w.minuten))+'</b><span>'+zeitRechts+'</span></div>'+
       '<div class="kz5-fb t2"><i style="left:0;width:'+kz5Pc(w.minuten, skZ).toFixed(1)+'%;background:'+zeitFarbe+'"></i>'+(zg && zg.minuten ? '<i class="kz5-ziel" style="left:'+kz5Pc(zg.minuten, skZ).toFixed(1)+'%"></i>' : '')+'</div>'+
       '<small class="s">'+(sp.n ? 'Ø '+KZ5.WT[K.wochentag(d)]+' '+fmtP(sp.wert)+' P · '+esc(fmtDauer(sz.wert)) : 'Ø sammelt noch Daten')+'</small></div>'; });
