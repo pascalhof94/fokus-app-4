@@ -13896,8 +13896,8 @@ function renderStatusSheet(){
   const weHeute=istWochenendTag(heuteApp());
   const restStd=restFensterStd();
   const fensterPct=Math.round(fensterAnteil()*100);
-  const tempo=rm.median;   // §8.3: Median-Tempo, nicht Bestwert
-  const nochDrin=tempo!=null?restStd*tempo:null;
+  const tempo=diaGroessen().tempoSchnitt;   // 4.6.0 Etappe 4 §1: P/h heute aus der Formel-Datei (bisher rm.median, Median-Tempo)
+  const nochDrin=kz46NochDrin();   // 4.6.0 Etappe 4 §1: Prognose C (bisher restStd*tempo)
   const fNaechst=outfit<20?Math.round(outfitFehltBis(outfit+1)):null;
   const fFrack=outfit<20?Math.round(outfitFehltBis(20)):0;
   const frackGeht = outfit>=20 || (nochDrin!=null && fFrack<=nochDrin);
@@ -23351,7 +23351,7 @@ function belTagesDiagramm(opt){
   const istSel = dom==='dfm' ? belIstDfm() : dom==='privat' ? Math.max(0,tagesPunkteDomain('privat')) : belIstGesamt();
   const selGes=kSel.wert(istHeute?nowX:bisX), std=Math.max(0.02, (istHeute?nowX:endX)-vonX), pace=selGes/std;
   const restZiel=Math.max(0, ziel-istSel);
-  const zielX = (istHeute && pace>0) ? nowX+restZiel/pace : null;   // Prognose nur für heute sinnvoll
+  const zielX = istHeute ? kz46ZielUhr(dom, restZiel, nowX, bisX) : null;   // 4.6.0 Etappe 4 §1: Prognose C (bisher nowX+restZiel/pace, Tempo seit Tagesstart)
   // Abtastung alle 5 Minuten; heute endet die Linie bei „jetzt"
   const xs=[]; for(let x=vonX; x<=bisX+1e-9; x+=1/12) xs.push(x);
   const heuteXs=istHeute ? xs.filter(x=>x<nowX).concat([nowX]) : xs;
@@ -30789,6 +30789,18 @@ function kz46SchnittZuwachs(){
   return (a.n || b.n) ? { dfm:num(a.wert), privat:num(b.wert), tage:a.tage } : null;
 }
 ARCHIV_460_E4.tagesprognose43=tagesprognose43; ARCHIV_460_E4.planKurveInfo=planKurveInfo;
+/* „Noch drin“ (Status-Sheet, Was heute noch geht): Rest bis Tagesende nach der Prognose C, beide Familien */
+function kz46NochDrin(){ try{ const t=tagesprognose43(); return Math.max(0, num(t.prognose)-num(t.ist)); }catch(e){ return null; } }
+/* „🎯 ~HH:MM“: Uhrzeit (Tagesfenster-Stunde), zu der der Rest bis zum Ziel bei Tempo × Anteil über die Blockzeit erreicht ist; sonst null */
+function kz46ZielUhr(dom, restZiel, nowX, bisX){
+  if(!(num(restZiel)>0)) return null; let p; try{ p=kz46Prognose(); }catch(e){ return null; }
+  const f=x=>num(x.tempo)*num(x.anteil)/60, rate=dom==='dfm' ? f(p.dfm) : dom==='privat' ? f(p.privat) : f(p.dfm)+f(p.privat);
+  if(!(rate>0)) return null; const heute=new Date(heuteApp()+'T00:00:00').getTime();
+  for(let x=nowX; x<=bisX+1e-9; x+=1/12){ if(rate*kz46RestBlockMin(heute+x*3600000)>=restZiel) return x; }
+  return null; }
+ARCHIV_460_E4.heuteGehtDaten=heuteGehtDaten;
+heuteGehtDaten=function(){ const d=ARCHIV_460_E4.heuteGehtDaten(); try{ const n=kz46NochDrin(); d.nochDrin=n; d.tempo=diaGroessen().tempoSchnitt;
+  d.frackGeht=d.outfit>=20 || (n!=null && d.fFrack<=n); d.drinPct=n!=null ? Math.round(d.mess/Math.max(1, d.mess+n)*100) : 0; }catch(e){} return d; };   // Prognose C statt Rest × Median-Tempo
 tagesprognose43=function(){
   const dfm=Math.max(0, belIstDfm()), privat=Math.max(0, tagesPunkteDomain('privat')), ist=dfm+privat;
   const leer={ prognose:ist, endeDfm:dfm, endePrivat:privat, ist, dfm, privat, verlauf:[], restMin:0, karten:0, karteRest:0, karteFam:null, endeMs:Date.now(), variante:'C' };
