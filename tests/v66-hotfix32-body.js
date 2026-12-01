@@ -16,9 +16,9 @@ function farbStand(gefaerbt, zufluss){ var A=ausmalState(); A.kulisse=1; A.gefae
 var A1=farbStand([2], 400);
 pruef('§1 a) Töpfe 300 + 250, günstigstes Feld 472: Bedarf 172, nicht gedeckt (vorher: Summe 550 → gedeckt)', farbBedarf(0)===172 && farbeGedeckt(0)===false && farbBedarf31(0)===-78, JSON.stringify([farbBedarf(0), farbeGedeckt(0), farbBedarf31(0)]));
 ausmalVerteilen();
-pruef('§1 b) Zufluss 400: Topf 0 bis 472, Rest 228 in den Tank (nur Farbe 0 offen), Countdown „✓ malbar“', Math.round(A1.toepfe[0].punkte)===472 && Math.round(A1.toepfe[1].punkte)===250 && Math.round(A1.tank)===228 && topfCountdown().text==='✓ malbar' && farbeGedeckt(0)===true, JSON.stringify([A1.toepfe, A1.tank, topfCountdown().text]));
+pruef('§1 b) Zufluss 400: Topf 0 bis zur Fassung 566, Rest 134 in Topf 1 derselben Farbe (Hotfix 32.1 §1), kein Tank, Countdown „✓ malbar“', Math.round(A1.toepfe[0].punkte)===566 && Math.round(A1.toepfe[1].punkte)===384 && Math.round(A1.tank)===0 && topfCountdown().text==='✓ malbar' && farbeGedeckt(0)===true, JSON.stringify([A1.toepfe, A1.tank, topfCountdown().text]));   // seit Hotfix 32.1 (vorher: Topf 0 bis 472, Rest 228 in den Tank)
 var A2=farbStand([], 400); ausmalVerteilen();
-pruef('§1 c) Farbe 1 noch offen: nach Topf 0 = 472 fließt der Rest in Farbe 1 bis zu ihrem günstigsten Feld (100)', Math.round(A2.toepfe[0].punkte)===472 && A2.toepfe.some(function(t){ return t.farbe===1 && Math.round(t.punkte)===100; }) && A2.stationFarbe===1, JSON.stringify([A2.toepfe, A2.stationFarbe, A2.tank]));
+pruef('§1 c) Farbe 1 noch offen: Zufluss 400 reicht nur für Farbe 0 (Topf 0 bis 566, Topf 1 bis 384, Hotfix 32.1 §1); Farbe 1 bekommt nichts', Math.round(A2.toepfe[0].punkte)===566 && Math.round(A2.toepfe[1].punkte)===384 && !A2.toepfe.some(function(t){ return t.farbe===1; }) && Math.round(A2.tank)===0, JSON.stringify([A2.toepfe, A2.stationFarbe, A2.tank]));   // seit Hotfix 32.1 (vorher: Farbe 1 bis 100)
 farbStand([1], 0);
 pruef('§1 d) keine offenen Felder in Farbe 0: gedeckt, Bedarf 0, nicht unter den offenen Farben (ausgegraut wie bisher)', farbeGedeckt(0)===true && farbBedarf(0)===0 && !offeneFarben().some(function(f){ return f.i===0; }));
 pruef('§1 Quelle: farbBedarf31 und farbeGroessterBedarf31 bleiben als abgelöste Fassungen stehen', src.indexOf('const farbBedarf31=farbBedarf;')>=0 && src.indexOf('const farbeGroessterBedarf31=farbeGroessterBedarf;')>=0 && /function farbBedarf\(c\)\{\n  const A=ausmalState\(\), D=ausmalDaten\(A\.kulisse\); if\(!D \|\| c==null\) return 0;\n  let b=0;/.test(src));
@@ -64,5 +64,5 @@ pruef('§3 d) mit Eingabe: flache Liste ohne Gruppenköpfe, „＋ Karte erstell
 pruef('§3 Quelle: renderSuche31 bleibt als abgelöste Fassung, f7SucheStartHtml ruft f7AktionenHtml', src.indexOf('const renderSuche31=renderSuche;')>=0 && /function f7SucheStartHtml\(\)\{\n  const q=f7Schnellplaetze\(\), gr=f7Gruppen\(\);\n  let h=f7AktionenHtml\(\);/.test(src));
 
 // ══ §4 · Version ══
-pruef('§4 App 4.5.10 · Build 2026-12-01-70 · sw.js Cache fokus4-v4.5.10-1', APP_VERSION==='4.5.10' && APP_BUILD==='2026-12-01-70' && /const CACHE = 'fokus4-v4\.5\.10-1'/.test(readFile('sw.js')));
+pruef('§4 App 4.5.11 · Build 2026-12-01-71 · sw.js Cache fokus4-v4.5.11-1', APP_VERSION==='4.5.11' && APP_BUILD==='2026-12-01-71' && /const CACHE = 'fokus4-v4\.5\.11-1'/.test(readFile('sw.js')));
 suiteEnde('Hotfix 32 · Farbtöpfe, Freigabe von Infokarten, Suche (4.5.10)');
