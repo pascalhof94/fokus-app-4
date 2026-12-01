@@ -30043,6 +30043,27 @@ function zeigeMigration1110(){
   openSheet('Update v1.11.0 — Der Tag kleidet dich', h, '<button class="btn prim" data-close="1">Los</button>');
   S.meta.rang1110Gezeigt=true; saveMeta();
 }
+/* ══════════════════════════════════════════════════════════════════════
+   Hotfix 32 (01.12.2026) · App 4.5.10 · Farbtöpfe, Freigabe von Infokarten, Suche (Auftrag 261201 Etappen 4.6.0, Etappe 1; Basiswerte 4.6.0 §6.9–§6.11)
+   Abgelöster Code bleibt stehen (farbBedarf31, farbeGroessterBedarf31, renderSuche31); nichts gelöscht.
+   ══════════════════════════════════════════════════════════════════════ */
+const HF32={ frei:null };
+/* ── §1 · Farbtöpfe (Basiswerte §6.11). Ursache, nachgestellt in der Testumgebung Stufe 1 (Protokoll 261201_174224_hotfix32_farbtoepfe_hoch.json):
+   farbBedarf (23548) = Summe der offenen Felder einer Farbe − Summe ALLER Töpfe dieser Farbe. Kulisse 1, Farbe 0, offenes Feld 1 = 472 P, Töpfe 300 + 250
+   → Bedarf −78 → farbeGedeckt (23554) true → ausmalVerteilen (23644/23646) schickt den Zufluss zur nächsten Farbe bzw. in den Tank (400 von 400), obwohl
+   kein Topf das Feld füllen kann (topfCountdown „−172“). Neu: eine Farbe ist gedeckt, wenn EIN Topf dieser Farbe das günstigste offene Feld füllen kann,
+   oder wenn es keine offenen Felder dieser Farbe mehr gibt (dann leer und ausgegraut wie bisher über offenJeFarbe, Anzeige unverändert).
+   farbBedarf(c) = günstigstes offenes Feld − vollster Topf der Farbe; ausmalVerteilen begrenzt den Zufluss damit bis genau dorthin. ── */
+const farbBedarf31=farbBedarf;   // abgelöst durch Hotfix 32 §1 (Summe aller Töpfe); liefert weiter die Reihenfolge in farbeGroessterBedarf
+const farbeGroessterBedarf31=farbeGroessterBedarf;   // abgelöst durch Hotfix 32 §1 (wählte nur Farben mit Summen-Bedarf > 0)
+function hf32GuenstigstesFeld(c){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D || c==null) return null; let min=null;
+  (D.json.felder||[]).forEach(f=>{ if(f.farbe===c && A.gefaerbt.indexOf(f.feld)<0){ const p=num(D.punkte[f.feld])||1; if(min==null || p<min) min=p; } }); return min; }
+function hf32VollsterTopf(c){ const A=ausmalState(); let m=0; A.toepfe.forEach(t=>{ if(t && t.farbe===c) m=Math.max(m, num(t.punkte)); }); return m; }
+farbBedarf=function(c){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D || c==null) return 0; const g=hf32GuenstigstesFeld(c); return g==null ? 0 : g-hf32VollsterTopf(c); };
+/* Stationsfarbe bei gedeckter Farbe: unter den nicht gedeckten Farben die mit dem größten offenen Rest (Summe der Felder − Summe der Töpfe, wie bisher), bei Gleichstand die erste */
+farbeGroessterBedarf=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D) return null; let best=null, bw=-Infinity;
+  D.hex.forEach((h,i)=>{ if(farbeGedeckt(i)) return; const b=farbBedarf31(i); if(b>bw){ bw=b; best=i; } }); return best; };
+
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
