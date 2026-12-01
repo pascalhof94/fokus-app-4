@@ -3373,6 +3373,10 @@ body.hf27-tastatur #nav{visibility:hidden}
 .kz5-kf{display:flex;align-items:center;gap:6px}.kz5-plus{font-size:12px;color:#c7c9ce}
 .kz5-kgross{padding:4px 0}.kz5-kg{margin-bottom:6px}.kz5-kg .w{display:flex;justify-content:space-between;font-size:11.5px}.kz5-kg .w span{color:#9a9ca2}.kz5-kn{font-size:11px;color:#9a9ca2;margin:4px 0}
 .kz5-leer{font-size:12px;color:#9a9ca2;padding:6px 0}
+.kz6.zu{padding:10px 12px}.kz6-k{display:flex;justify-content:space-between;align-items:center;font-weight:700}.kz6-tog{color:#9a9ca2;font-size:11.5px;font-weight:600}
+.kz6-kurz{font-size:12px;color:#c7c9ce;margin-top:4px;line-height:1.35}.kz6-offen{margin-bottom:6px}
+.kz6-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 12px 2px}.kz6-kopf .kz6-kurz{margin-top:0}
+.kz6-sub{font-size:12px;color:#9a9ca2;padding:8px 0 4px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -3543,7 +3547,7 @@ body.hf27-tastatur #nav{visibility:hidden}
 <script>
 'use strict';
 /* ══ kennzahlen.js · eingebettete Kopie (4.6.0 Etappe 4 §1, tools/kennzahlen_einbetten.py) · Anfang ══ */
-// kennzahlen.js · Version 1.1.0 · Fokus App 4.6.0 · gemeinsame Formel-Datei für App und Dienst (Basiswerte Fassung 7, §5–§7.4)
+// kennzahlen.js · Version 1.2.0 · Fokus App 4.6.0 · gemeinsame Formel-Datei für App und Dienst (Basiswerte Fassung 7, §5–§7.4)
 // Reine Funktionen: kein Zugriff auf Datenbank, Browser, Gerätespeicher, Uhr oder Netz. Jede Kennzahl steht hier genau einmal;
 // der Name der Funktion steht in der Tabelle Kennzahlen, Spalte „Funktion“. Ein Tag ist Text „JJJJ-MM-TT“ (lokaler Kalendertag).
 // Laden: Dienst (Node) über kennzahlen/index.js, das genau diese Datei ausführt; App als Skript, das der Dienst unter /app/kennzahlen.js
@@ -3553,7 +3557,7 @@ body.hf27-tastatur #nav{visibility:hidden}
 (function (wurzel) {
   'use strict';
 
-  const VERSION = '1.1.0';   // 1.1.0 (Etappe 4 §2): ziele() — eine Ziel-Funktion je Gruppe und Tag für App und Dienst
+  const VERSION = '1.2.0';   // 1.2.0 (Etappe 6): Kurzfassung auch für Matrix, Stundenleiter, Readiness und Spiel · 1.1.0 (Etappe 4 §2): ziele() — eine Ziel-Funktion je Gruppe und Tag für App und Dienst
 
   // ── Feste Werte aus den Basiswerten (Fassung 7) ────────────────────────────────────────────────
   const KONSTANTEN = Object.freeze({
@@ -3938,6 +3942,18 @@ body.hf27-tastatur #nav{visibility:hidden}
       : `Median ${format.punkte(k.konsistenz.median)} P · ± ${format.prozent(k.konsistenz.streuung)}`),
     // „4 neu · 6 erledigt · netto −2“
     flow: (k) => (!k.flow ? null : `${k.flow.neu} neu · ${k.flow.erledigt} erledigt · netto ${k.flow.netto > 0 ? '+' : k.flow.netto < 0 ? '−' : '±'}${Math.abs(k.flow.netto)}`),
+    // „3 Positionen heute · meist Werkzeug“
+    matrix: (k) => (k.positionen === null || k.positionen === undefined ? null : `${num(k.positionen)} ${num(k.positionen) === 1 ? 'Position' : 'Positionen'} heute${k.ueberwiegend ? ` · meist ${k.ueberwiegend}` : ''}`),
+    // „63 % der DFM-Zeit geldnah · 12 Std. 30 Min. DFM“
+    stundenleiter: (k) => (k.anteilGeldnah === null || k.anteilGeldnah === undefined ? null : teile([`${format.prozent(k.anteilGeldnah)} der DFM-Zeit geldnah`,
+      k.minuten ? `${format.dauer(k.minuten)} DFM` : null])),
+    // „Akku vor dem Start 62 % · Schlaf 7 Std. 10 Min. · Erholung Vortag 2 Std.“
+    readiness: (k) => (!k.readiness || k.readiness.x === null ? null : teile([`Akku vor dem Start ${format.prozent(k.readiness.x)}`,
+      k.readiness.schlafStd !== null && k.readiness.schlafStd !== undefined ? `Schlaf ${format.dauer(k.readiness.schlafStd * 60)}` : null,
+      k.readiness.erholungVortagMinuten !== null && k.readiness.erholungVortagMinuten !== undefined ? `Erholung Vortag ${format.dauer(k.readiness.erholungVortagMinuten)}` : null])),
+    // „Rang 5 · Tempo-Stufe R8 · Outfit-Stufe 2“ (Spielwerte, getrennt benannt)
+    spiel: (k) => (k.rang === null || k.rang === undefined ? null : teile([`Rang ${num(k.rang)}`, k.tempoStufe ? `Tempo-Stufe R${num(k.tempoStufe)}` : null,
+      k.outfit !== null && k.outfit !== undefined ? `Outfit-Stufe ${num(k.outfit)}` : null])),
     // „Routinen-Quote 86 % · 12 erfüllt · 2 verpasst“
     routinen: (k) => (k.quote === null || k.quote === undefined ? null : `Routinen-Quote ${format.prozent(k.quote)} · ${num(k.erfuellt)} erfüllt · ${num(k.verpasst)} verpasst`),
   };
@@ -13974,7 +13990,8 @@ function renderStatusSheet(){
       const geschenk=Math.round(mess*(faktor-1));
       const ohne=outfitVon((mess+bonus)/zielHeute);
       return '<div class="d" style="margin-top:8px">Deine Serie schenkt dir heute <b>'+geschenk+' Punkte</b>. Ohne sie stündest du bei Outfit <b>'+ohne+'</b>.</div>'; })()+
-    (function(){ // Akku-Satz
+    (function(){ // Akku-Satz · 4.6.0 Etappe 6: entfällt (Akku nur messen, Basiswerte §2.1/§6.7); der bisherige Satz bleibt als Code dahinter
+      if(typeof ARCHIV_460_E6!=='undefined') return '';
       const rw=akkuReichweite(eb);
       if(rw==='reicht') return '<div class="d" style="margin-top:4px">🔋 Der Akku reicht für den Rest des Tages.</div>';
       const lade=S.karten.filter(k=>k.status==='offen' && akkuRate(k)>0).sort((a,b)=>akkuRate(b)-akkuRate(a))[0];
@@ -23833,7 +23850,7 @@ function heuteGehtMehrHtml(){
     : d.frackGeht ? heuteGehtKachel('Outfit 20', fmtP(d.fFrack), '', 'bis Outfit 20', d.frackPct, FARBE.LILA)
     : heuteGehtKachel('Outfit 20', 'morgen', 'color:'+FARBE.GRAU, 'heute rechnerisch nicht drin', d.frackPct, FARBE.LILA, {blass:true});
   // Akku-Satz
-  let akku=''; try{ const rw=akkuReichweite(energieBatterie());
+  let akku=''; if(typeof ARCHIV_460_E6==='undefined') try{ const rw=akkuReichweite(energieBatterie());   // 4.6.0 Etappe 6: der Akku-Satz entfällt (Akku nur messen)
     if(rw==='reicht' || rw==='–') akku='🔋 Der Akku reicht für den Rest des Tages.';
     else { const lade=S.karten.filter(k=>k.status==='offen' && akkuRate(k)>0).sort((a,b)=>akkuRate(b)-akkuRate(a))[0];
       akku='🔋 Der Akku reicht '+esc(String(rw).replace(/^bis /,'bis etwa '))+'.'+(lade ? ' Danach lädt dich „'+esc(lade.titel||'?')+'" am stärksten.' : ''); } }catch(e){ akku=''; }
@@ -31045,6 +31062,136 @@ k43FelderHtml=function(c, px){ const w=kz5KetteWerte(c), gross=px>60 || KZ5.feld
 document.addEventListener('click', e=>{ const t=e.target; if(t && t.closest && t.closest('#nav [data-kz5postfach]')){ S.ui.kettenTab='postfach'; try{ saveUi(); }catch(x){} } }, true);   // §3: der Tab startet auf Postfach
 /* Statusleiste und Tableiste sofort neu */
 try{ F4N.key=''; }catch(e){}
+/* ══════════════════════════════════════════════════════════════════════
+   4.6.0 · Etappe 6 · Oberfläche: Statistik-Seite (Basiswerte §6.7)
+   Gruppen: 1 Heute · 2 Leistung und Geld · 3 Belastung und Erholung · 4 Aufgaben und Routinen · 5 Spiel · 6 System (unverändert).
+   Jedes Modul zugeklappt mit Kurzfassungs-Satz (kennzahlen.js kurzfassung, feste Satzregeln), ein Tipp klappt auf; standardmäßig zu: Stundenleiter,
+   Matrix heute, Readiness, Routinen-Raster, „Was heute noch geht“ und Meilensteine. Neu: Gesamtpunkte (gestapelte Säule DFM/Privat, Ziel, Ø des
+   Zeitraums ohne heute, Raster „Ziel erreicht“) und Auslastung (Plan/Ist). P/h mit Ziel-Tempo; Erholung mit dem Ziel der Gruppe; Flow mit „Neue Karten“;
+   Spiel mit Rang, Tempo-Stufe und Outfit (getrennt benannt); Status-Sheet ohne „Akku reicht bis …“. Alte Fassungen im Archiv ARCHIV_460_E6.
+   ══════════════════════════════════════════════════════════════════════ */
+const ARCHIV_460_E6={ renderStatistikBody, f6Leistung, f6Flow, f6ErholungZielMin, f6Belastung, f6Spiel, F6_GRUPPEN:F6_GRUPPEN.map(g=>Object.assign({}, g, { ids:g.ids.slice() })) };
+F6_GRUPPEN.splice(0, F6_GRUPPEN.length,
+  { nr:1, name:'Heute', ids:['tag','matrixHeute'], offen:true },
+  { nr:2, name:'Leistung und Geld', ids:['leistung','gesamtpunkte','stundenleiter','konsistenz'] },
+  { nr:3, name:'Belastung und Erholung', ids:['belastung','erholung','auslastung','readiness'] },
+  { nr:4, name:'Aufgaben und Routinen', ids:['flow','routinen'] },
+  { nr:5, name:'Spiel', ids:['spiel'] },
+  { nr:6, name:'System', ids:['claude'] });
+Object.assign(F6_TITEL, { gesamtpunkte:'Gesamtpunkte', auslastung:'Auslastung', spiel:'Spiel · Rang, Tempo-Stufe, Outfit', routinen:'Routinen-Raster', erholung:'Erholung und Schlaf' });
+const KZ6_ZU=['stundenleiter','matrixHeute','readiness','routinen','spielMehr'];
+function kz6Auf(id){ const m=(S.ui && S.ui.kz6Auf)||{}; return m[id]!=null ? !!m[id] : KZ6_ZU.indexOf(id)<0; }
+function kz6Tage(F){ const t=[]; for(let d=F.von; d<=F.bis; d=anVorTage(d,-1)) t.push(d); return t; }
+/* Kurzfassung je Modul aus den Kennzahlen (Satzregeln in kennzahlen.js) */
+function kz6Kurz(id, F, dom){ const K=KZ(), heute=heuteApp(), wt=(fn, n)=>{ const w={}; for(let k=1;k<=8;k++){ const d=anVorTage(heute, 7*k), t=kz46Tag(d); if(t) w[d]=fn(t); } return K.schnittWochentage(w, heute, { urlaub:kz5Urlaub() }).wert; };
+  try{
+    if(id==='tag'){ const a=kz5Fam('dfm'), b=kz5Fam('privat'); return K.kurzfassung('tag', { dfm:{ punkte:a.p, prozent:a.zielP ? a.p/a.zielP*100 : null }, privat:{ punkte:b.p, prozent:b.zielP ? b.p/b.zielP*100 : null } }); }
+    if(id==='matrixHeute'){ const sp=((S.tag && S.tag.matrixSpur)||[]).filter(e=>e && e.ts && !e.uebersprungen); let feld=null; try{ const z=matrixZeitFelder().felder; feld=Object.keys(z).sort((x,y)=>z[y]-z[x])[0]; }catch(e){}
+      return K.kurzfassung('matrix', { positionen:S.tag ? sp.length : null, ueberwiegend:feld && typeof MX_FELD_NAME!=='undefined' ? MX_FELD_NAME[feld] : feld }); }
+    if(id==='leistung'){ const g=diaGroessen(); return K.kurzfassung('leistung', { ph:S.tag && g.minutenHeute>0 ? g.tempoSchnitt : null, schnitt:wt(t=>K.ph(t.tw.gesamt.punkte, t.tw.gesamt.minuten)), tag:heute, noetig:g.tempoZiel }); }
+    if(id==='gesamtpunkte'){ const a=kz5Fam('dfm'), b=kz5Fam('privat'); return K.kurzfassung('gesamtpunkte', { punkte:a.p+b.p, ziel:a.zielP+b.zielP, schnitt:wt(t=>t.tw.gesamt.punkte), tag:heute }); }
+    if(id==='stundenleiter'){ const r=kz6Geldnah(F); return K.kurzfassung('stundenleiter', { anteilGeldnah:r.anteil, minuten:r.dfm }); }
+    if(id==='konsistenz'){ const w=kz6Tage(F).filter(d=>d!==heute).map(d=>{ const t=kz46Tag(d); return t ? t.tw.gesamt.punkte : null; }).filter(x=>x!==null); return K.kurzfassung('konsistenz', { konsistenz:K.konsistenz(w) }); }
+    if(id==='belastung'){ return K.kurzfassung('belastung', { acwr:kz46Acwr(heute) })+' · '+K.kurzfassung('monotonie', { monotonie:kz46Monotonie(heute) }); }
+    if(id==='erholung'){ const e=kz5Erholung(heute); let ue=0; kz6Tage(F).forEach(d=>{ const t=kz46Tag(d); if(t && t.tw.erholung.minuten>K.KONSTANTEN.erholungWarnStd*60) ue++; });
+      return K.kurzfassung('erholung', { minuten:e.min, ziel:e.ziel, schnitt:wt(t=>t.tw.erholung.minuten), tag:heute, tageUeber:ue })+' · '+K.kurzfassung('schlaf', { schuld:kz46Schlafschuld(heute), letzteMinuten:(kz46Naechte().get(anVorTage(heute,1))||{}).minuten }); }
+    if(id==='auslastung'){ const a=kz6Auslastung(); return K.kurzfassung('auslastung', { plan:a.plan, ist:a.ist }); }
+    if(id==='readiness'){ return K.kurzfassung('readiness', { readiness:kz6Readiness() }); }
+    if(id==='flow'){ return K.kurzfassung('flow', { flow:K.aufgabenFlow(kz6NeueKarten(heute), S.tag ? num(S.tag.erledigtHeute) : 0) }); }
+    if(id==='routinen'){ let e=0, v=0; try{ analyseRohTage().forEach(t=>{ if(t.datum>=F.von && t.datum<=F.bis){ e+=num(t.routErledigt); v+=num(t.routVerpasst); } }); }catch(x){} return K.kurzfassung('routinen', { quote:K.routinenQuote(e, v), erfuellt:e, verpasst:v }); }
+    if(id==='spiel'){ let st=null; try{ st=S.tag ? kz46TempoStufe(aktuelleTagId()) : null; }catch(x){} return K.kurzfassung('spiel', { rang:num(e4Rang().rang)||null, tempoStufe:st, outfit:S.tag && S.tag.outfit ? S.tag.outfit.stufe : null }); }
+  }catch(e){ return 'sammelt noch Daten'; }
+  return ''; }
+function kz6Huelle(id, titel, kurz, inhalt){ const auf=kz6Auf(id);
+  if(!auf) return '<div class="stm kz6 zu" data-stmodul="'+id+'"><div class="kz6-k" data-kz6auf="'+id+'"><span class="t">'+titel+'</span><span class="kz6-tog">▾</span></div>'+(kurz ? '<div class="kz6-kurz" data-kz6auf="'+id+'">'+esc(kurz)+'</div>' : '')+'</div>';
+  return '<div class="kz6-offen" data-kz6id="'+id+'"><div class="kz6-kopf" data-kz6auf="'+id+'">'+(kurz ? '<span class="kz6-kurz">'+esc(kurz)+'</span>' : '<span></span>')+'<span class="kz6-tog">▴ zuklappen</span></div>'+inhalt+'</div>'; }
+/* Anteil geldnaher DFM-Zeit im Zeitraum (eine Rechnung: anteilGeldnah) */
+function kz6Geldnah(F){ const kVon=new Map(S.karten.map(k=>[k.id,k])); let g=0, d=0;
+  (S.intraday||[]).forEach(e=>{ if(!e || !e.ts || SITZUNG_TYPEN.indexOf(e.typ)<0) return; const t=belFensterDatum(e.ts); if(t<F.von || t>F.bis) return; const k=kVon.get(e.kartenId); if(!k || k.domain!=='dfm') return;
+    const m=num(e.minuten); d+=m; if(leiterArt(k)==='geldnah') g+=m; });
+  return { anteil:KZ().anteilGeldnah(g, d), dfm:d }; }
+/* Neue Karten eines Tags (Erstelldatum), ersetzt „rein“ */
+function kz6NeueKarten(d){ return (S.karten||[]).filter(k=>k && k.erstelltTs && !k.flowBaseline && belFensterDatum(k.erstelltTs)===d).length; }
+/* Auslastung heute: Plan = Σ geplante Minuten der Karten in den Blöcken × Schätzfaktor ÷ Σ Blockzeit (ohne Overload); Ist = gebucht ÷ seit Tagesstart */
+function kz6Auslastung(){ const K=KZ(), bl=hf29Bloecke().filter(c=>c.von), kVon=new Map(S.karten.map(k=>[k.id,k])), fak=num(S.settings.schaetzfaktor, K.KONSTANTEN.schaetzfaktorStandard);
+  const bloecke=bl.map(c=>{ const v=hf26Std(c.von), b=hf26Std(hf29BlockBis(c, bl.filter(x=>x.block!=='overload'))); return { minuten:(v!=null && b!=null) ? Math.max(0, (b-v)*60) : 0, overload:c.block==='overload',
+    karten:(c.karten||[]).map(id=>{ const k=kVon.get(id), p=c.plan && c.plan[id]; return { minuten:(p && p.min!=null) ? num(p.min) : num(k && k.sollMin), faktor:fak }; }) }; });
+  const h=kz46Heute(); return { plan:K.auslastungPlan(bloecke), ist:S.tag ? K.auslastungIst(h.tw.gesamt.minuten, h.seitStart) : { prozent:null } }; }
+/* Readiness: x = letzte Akku-Messung vor dem Start, Schlaf aus Privat_Zeit (Nächte), Erholung des Vortags aus der Gruppe */
+function kz6Readiness(){ const start=S.tag && S.tag.startTs ? Date.parse(S.tag.startTs) : Date.now(); let x=null, ts=0;
+  (S.meta.akkuMessungen46||[]).forEach(m=>{ const t=Date.parse(m.ts); if(m && t<=start && t>ts){ ts=t; x=num(m.akku); } });
+  if(S.tag && S.tag.aufstehen && S.tag.aufstehen.akku!=null && Date.parse(S.tag.aufstehen.ts)<=start+60000 && Date.parse(S.tag.aufstehen.ts)>=ts) x=num(S.tag.aufstehen.akku);
+  const n=kz46Naechte().get(anVorTage(heuteApp(),1)), t=kz46Tag(anVorTage(heuteApp(),1));
+  return KZ().readiness({ akkuVorStart:x, schlafMinuten:n ? n.minuten : null, erholungVortagMinuten:t ? t.tw.erholung.minuten : null }); }
+/* ── Gesamtpunkte: je Tag gestapelte Säule DFM (blau) und Privat (lila), Höhe = Gesamt; Ziel weiß; Ø des Zeitraums ohne heute gestrichelt; Raster „Ziel erreicht“ ── */
+function kz6GesamtpunkteHtml(F){ const K=KZ(), heute=heuteApp(), tage=kz6Tage(F).slice(-31), C=KZ5.C;
+  const z=tage.map(d=>{ const a=kz5Fam('dfm', d), b=kz5Fam('privat', d); return { d, dfm:a.p, privat:b.p, ziel:a.zielP+b.zielP }; });
+  const werte={}; z.forEach(x=>{ werte[x.d]=x.dfm+x.privat; }); const avg=K.schnittZeitraum(werte, tage[0], tage[tage.length-1], { heute }).wert;
+  const W=360, H=170, pL=30, pR=6, pT=10, pB=36, n=z.length, mx=Math.max(1000, ...z.map(x=>Math.max(x.dfm+x.privat, x.ziel)), num(avg))*1.08, Y=v=>pT+(1-Math.min(mx, v)/mx)*(H-pT-pB), bw=Math.max(4, (W-pL-pR)/n*0.7);
+  let s=''; [mx/3, 2*mx/3].forEach(v=>{ s+='<line x1="'+pL+'" y1="'+Y(v).toFixed(1)+'" x2="'+(W-pR)+'" y2="'+Y(v).toFixed(1)+'" stroke="rgba(255,255,255,.08)"/><text x="0" y="'+(Y(v)+3).toFixed(1)+'" font-size="9.5" fill="'+FARBE.GRAU+'">'+anFmt(v)+'</text>'; });
+  z.forEach((x,i)=>{ const cx=pL+(i+0.5)*(W-pL-pR)/n, x0=cx-bw/2;
+    if(x.dfm>0) s+='<rect x="'+x0.toFixed(1)+'" y="'+Y(x.dfm).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(0)-Y(x.dfm)).toFixed(1)+'" fill="'+C.dfm+'"/>';
+    if(x.privat>0) s+='<rect x="'+x0.toFixed(1)+'" y="'+Y(x.dfm+x.privat).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(x.dfm)-Y(x.dfm+x.privat)).toFixed(1)+'" fill="'+C.privat+'"/>';
+    if(x.ziel>0) s+='<line x1="'+(x0-1).toFixed(1)+'" y1="'+Y(x.ziel).toFixed(1)+'" x2="'+(x0+bw+1).toFixed(1)+'" y2="'+Y(x.ziel).toFixed(1)+'" stroke="#fff" stroke-width="1.5"/>';
+    const q=x.ziel>0 ? (x.dfm+x.privat)/x.ziel : null; s+='<rect x="'+x0.toFixed(1)+'" y="'+(H-pB+6)+'" width="'+bw.toFixed(1)+'" height="8" rx="2" fill="'+(q==null ? FARBE.LEER : bewertungDiskret(q))+'"/>'; });
+  if(avg!=null) s+='<line x1="'+pL+'" y1="'+Y(avg).toFixed(1)+'" x2="'+(W-pR)+'" y2="'+Y(avg).toFixed(1)+'" stroke="#c7c9ce" stroke-dasharray="4 3"/><text x="'+(W-pR)+'" y="'+(Y(avg)-3).toFixed(1)+'" font-size="9.5" fill="#c7c9ce" text-anchor="end">Ø '+fmtP(avg)+'</text>';
+  s+=f6XLabels(tage, i=>pL+(i+0.5)*(W-pL-pR)/n, H-6, heute);
+  return '<svg class="an-svg" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'</svg><div class="f6-lg"><span><i style="background:'+C.dfm+'"></i>DFM</span><span><i style="background:'+C.privat+'"></i>Privat</span><span><i style="background:#fff"></i>Ziel</span><span>┅ Ø Zeitraum ohne heute</span><span>Raster: Ziel erreicht</span></div>'; }
+/* ── Auslastung: heute Plan und Ist, darunter die Tage aus der Tagesbilanz (Dienst) ── */
+function kz6AuslastungHtml(F){ const a=kz6Auslastung(), C=KZ5.C, hs=S.meta.kz46Historie, tage=kz6Tage(F).slice(-14);
+  let h='<div class="f6-kpis"><div><b>'+(a.plan.prozent!=null ? fmtProzent(a.plan.prozent) : '—')+'</b><small>Plan · geplante Minuten × Schätzfaktor ÷ Blockzeit'+(a.plan.prozent!=null ? ' · '+(a.plan.ueberMinuten>0 ? 'überplant um '+esc(fmtDauer(a.plan.ueberMinuten)) : 'frei '+esc(fmtDauer(-a.plan.ueberMinuten))) : '')+'</small></div>'+
+    '<div><b>'+(a.ist.prozent!=null ? fmtProzent(a.ist.prozent) : '—')+'</b><small>Ist · gebucht ÷ Minuten seit Tagesstart</small></div></div>';
+  const z=tage.map(d=>{ const t=hs && hs.tage ? hs.tage.find(x=>x.tag===d) : null; return { d, p:t && t.kennzahlen ? t.kennzahlen.auslastung_plan : null, i:t && t.kennzahlen ? t.kennzahlen.auslastung_ist : null }; });
+  if(z.some(x=>x.p!=null || x.i!=null)){ const W=360, H=110, pL=26, pR=6, pT=8, pB=18, n=z.length, mx=Math.max(120, ...z.map(x=>Math.max(num(x.p), num(x.i)))), Y=v=>pT+(1-Math.min(mx, v)/mx)*(H-pT-pB), bw=(W-pL-pR)/n*0.35;
+    let s='<line x1="'+pL+'" y1="'+Y(100).toFixed(1)+'" x2="'+(W-pR)+'" y2="'+Y(100).toFixed(1)+'" stroke="#fff" stroke-width="1"/><text x="0" y="'+(Y(100)+3).toFixed(1)+'" font-size="9" fill="'+FARBE.GRAU+'">100 %</text>';
+    z.forEach((x,i)=>{ const cx=pL+(i+0.5)*(W-pL-pR)/n; if(x.p!=null) s+='<rect x="'+(cx-bw).toFixed(1)+'" y="'+Y(x.p).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(0)-Y(x.p)).toFixed(1)+'" fill="'+C.dfmH+'"/>';
+      if(x.i!=null) s+='<rect x="'+cx.toFixed(1)+'" y="'+Y(x.i).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(0)-Y(x.i)).toFixed(1)+'" fill="'+C.privatH+'"/>'; });
+    s+=f6XLabels(tage, i=>pL+(i+0.5)*(W-pL-pR)/n, H-4, heuteApp());
+    h+='<svg class="an-svg" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+s+'</svg><div class="f6-lg"><span><i style="background:'+C.dfmH+'"></i>Plan</span><span><i style="background:'+C.privatH+'"></i>Ist</span><span>aus der Tagesbilanz (Dienst)</span></div>'; }
+  else h+=f6Leer('Verlauf aus der Tagesbilanz erscheint, sobald der Dienst die Tage gerechnet hat');
+  return h; }
+/* ── Spiel: Rang, Tempo-Stufe und Outfit getrennt benannt, Outfit-Treppe; „Was heute noch geht“ und Meilensteine aufklappbar (standardmäßig zu) ── */
+function kz6SpielHtml(F, dom){ let st=null, rm=null; try{ st=S.tag ? kz46TempoStufe(aktuelleTagId()) : null; rm=rangMass(); }catch(e){}
+  const r=e4Rang(), o=S.tag && S.tag.outfit ? S.tag.outfit : null;
+  let h='<div class="f6-kpis"><div><b>🏅 Rang '+num(r.rang)+'</b><small>Dauerlast '+fmtP(r.dauerlast)+' P/Tag · Spielregel e4Rang</small></div><div><b>🎨 Tempo-Stufe R'+(st!=null ? st : (rm ? rm.rang : '—'))+'</b><small>Median der Tages-P/h · 14 aktive Tage'+(rm && rm.median!=null ? ' · '+fmtP(rm.median)+' P/h' : '')+'</small></div>'+
+    '<div><b>👕 Outfit-Stufe '+(o ? o.stufe : '—')+'</b><small>Ring der Tableiste</small></div></div>';
+  try{ h+=f4OutfitTreppeHtml(); }catch(e){}
+  const mehr=kz6Auf('spielMehr');
+  h+='<div class="kz6-sub" data-kz6auf="spielMehr">'+(mehr ? '▴' : '▾')+' Was heute noch geht · Meilensteine</div>';
+  if(mehr){ try{ h+=ARCHIV_460_E5.f6Spiel(F, dom); }catch(e){} }
+  return h; }
+/* ── P/h mit Ziel-Tempo (Zielpunkte ÷ Zielzeit) statt der Linie „nötig“; Prognose heute aus Variante C ── */
+f6Leistung=function(F, dom){ const _d=diaGroessen; let h; diaGroessen=function(){ const g=_d(); if(g.zielTempo!=null) g.tempoZiel=g.zielTempo; return g; };
+  try{ h=ARCHIV_460_E6.f6Leistung(F, dom); } finally{ diaGroessen=_d; }
+  return String(h).replace(/nötig ≈/g, 'Ziel-Tempo').replace(/nötig /g, 'Ziel-Tempo '); };
+/* ── Erholung: Ziel der Gruppe Erholung statt fester 120 Min. ── */
+f6ErholungZielMin=function(){ const e=kz5Erholung(heuteApp()); return Math.max(1, num(e.ziel) || ARCHIV_460_E6.f6ErholungZielMin()); };
+/* ── Belastung: Erklärung der neuen Formeln; Rang-Hinweis steht im Spiel ── */
+f6Belastung=function(F, dom){ return String(ARCHIV_460_E6.f6Belastung(F, dom))
+  .replace(/Tageslast = Tagespunkte minus die Hälfte der Erholungspunkte[^<]*/g, 'Tageslast = Punkte aller Gruppen außer Erholung und Schlaf (nichts wird abgezogen); ein Tag ohne Tagesstart ist eine Lücke. ACWR entkoppelt = Ø der letzten 7 Tage ÷ Ø der 21 Tage davor, immer für heute.'); };
+/* ── Flow: „Neue Karten“ (Erstelldatum) statt „rein“ ── */
+f6Flow=function(F, dom){ const _r=reinRausTag; let h; reinRausTag=function(fl, d){ const x=_r(fl, d); return Object.assign({}, x, { rein:kz6NeueKarten(d) }); };
+  try{ h=ARCHIV_460_E6.f6Flow(F, dom); } finally{ reinRausTag=_r; }
+  return String(h).replace(/rein oben/g, 'neu oben').replace(/\brein\b/g, 'neu'); };
+/* ── Seite ── */
+renderStatistikBody=function(){ const host=el('statistikBody'); if(!host) return;
+  const F=analyseFenster(), dom=f6Dom(), aus=statParam('ausgeblendet')||[];
+  const BAU={ tag:f6HeuteTag, matrixHeute:f6HeuteMatrix, spiel:()=>kz6SpielHtml(F,dom), leistung:()=>f6Leistung(F,dom), gesamtpunkte:()=>f6Modul('gesamtpunkte', F6_TITEL.gesamtpunkte, kz6GesamtpunkteHtml(F)),
+    stundenleiter:()=>f6Stundenleiter(F,dom), konsistenz:()=>f6Konsistenz(F,dom), belastung:()=>f6Belastung(F,dom), erholung:()=>f6Erholung(F,dom), auslastung:()=>f6Modul('auslastung', F6_TITEL.auslastung, kz6AuslastungHtml(F)),
+    readiness:()=>f6Readiness(F,dom), flow:()=>f6Flow(F,dom), routinen:()=>f6Routinen(F,dom), claude:()=>f6Claude(F,dom) };
+  let h='<div class="an-filter st-anfilter f6-filter">'+anFilterHtml()+'</div><div id="stDetailAnker"></div>';
+  F6_GRUPPEN.forEach(g=>{ const ids=g.ids.filter(id=>aus.indexOf(id)<0); if(!ids.length) return; const zu=f6GruppeZu(g.nr);
+    h+='<div class="st-gruppe"><div class="f6-gh'+(zu?' zu':'')+'" data-f6gruppe="'+g.nr+'">'+g.nr+' · '+g.name+(g.nr>1 && g.nr<5 ? ' <small>· '+esc(anZeitraumLabel())+' · '+(dom==='alle'?'Alle':dom==='dfm'?'DFM':'Privat')+'</small>' : '')+F6_CHEVRON+'</div>';
+    if(!zu) ids.forEach(id=>{ let m=''; const titel=F6_TITEL[id]||id;
+      if(id==='claude'){ try{ m=BAU[id](); }catch(e){ m=f6Leer('nicht verfügbar'); } h+=m; return; }   // System: unverändert
+      const kurz=kz6Kurz(id, F, dom);
+      if(kz6Auf(id)){ try{ m=BAU[id](); }catch(e){ console.warn('Statistik', id, e); m=statModul(id, titel, '<div class="an-leer">nicht verfügbar</div>', null, null); }
+        if(id==='spiel') m=f6Modul('spiel', titel, m); }
+      h+=kz6Huelle(id, titel, kurz, m); });
+    h+='</div>'; });
+  host.innerHTML=h; };
+document.addEventListener('click', e=>{ const t=e.target && e.target.closest ? e.target.closest('#statistikBody [data-kz6auf]') : null; if(!t) return; e.stopPropagation(); const id=t.dataset.kz6auf;
+  S.ui.kz6Auf=Object.assign({}, S.ui.kz6Auf); S.ui.kz6Auf[id]=!kz6Auf(id); saveUi(); haptik(6); renderStatistik(); }, true);
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 

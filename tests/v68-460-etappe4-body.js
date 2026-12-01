@@ -6,7 +6,7 @@ fsliveStumm(); var src=readFile('index.html');
 var K=testTag(); var heute=heuteApp(), tid=aktuelleTagId();
 
 // §1 Formel-Datei
-pruef('§1 Kennzahlen eingebettet, Version 1.1.0', KZ() && KZ().VERSION==='1.1.0' && /kennzahlen\.js · eingebettete Kopie/.test(src));
+pruef('§1 Kennzahlen eingebettet, Version 1.2.0 (Etappe 6)', KZ() && KZ().VERSION==='1.2.0' && /kennzahlen\.js · eingebettete Kopie/.test(src));
 pruef('§1 Quelle ohne Dienst: eingebettet', KZ46.quelle==='eingebettet');
 pruef('§1 Archiv der alten Rechnungen', typeof ARCHIV_460_E4.anLast==='function' && typeof ARCHIV_460_E4.f4Monotonie==='function' && typeof ARCHIV_460_E4.tagesprognose43==='function');
 // Testtage: drei Tage Historie mit Buchungen (Arbeit 1000 P, Erholung 300 P über die Gruppe)
