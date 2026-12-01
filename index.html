@@ -30844,6 +30844,37 @@ HF44_LABELS.statistikGruppe='Statistik-Gruppe';   // §3: Feld aus FocusSystem (
 ARCHIV_460_E4.f11TagesbilanzSenden=f11TagesbilanzSenden;
 f11TagesbilanzSenden=function(h){ try{ f11Log('bilanz', 'nicht gesendet: die Tagesbilanz schreibt der Dienst (4.6.0)'+(h && h.datum ? ' · '+h.datum : '')); }catch(e){} };
 
+/* ── §4 · Akku nur messen (Basiswerte §2.1): Regler „🔋 Wo stehe ich?“ (Füllstand 0–100) im Abschluss-Dialog, eingeschaltet; die Messung geht in
+   S.meta.akkuMessungen46 (Spiegel meta) und der Dienst bucht sie in Zustand_Messungen, Feld „Akku %“ (Quelle Abschluss-Dialog). Alle Verrechnungen
+   (Drift in akkuLive, Reichweite, Akku-Teil der Outfit-Erschöpfung) im Archiv; Anzeigen zeigen den letzten Messwert mit Uhrzeit. ── */
+Object.assign(ARCHIV_460_E4, { akkuLive, akkuReichweite, akkuReichweiteInfo, e4OutfitErschoepfung, renderAbhakDialog, abhakDialogConfirm });
+/* letzter gemessener Füllstand: Abschluss-Regler, Positionen mit Akku, Aufstehen — jüngster zuerst; { akku, ts, quelle } oder null */
+function kz46AkkuLetzte(){
+  const a=[]; (S.meta.akkuMessungen46||[]).forEach(m=>{ if(m && m.ts && m.akku!=null) a.push({ ts:m.ts, akku:num(m.akku), quelle:'abschluss' }); });
+  ((S.tag && S.tag.matrixSpur)||[]).forEach(e=>{ if(e && e.ts && e.akku!=null && e.akku!=='') a.push({ ts:e.ts, akku:num(e.akku), quelle:'position' }); });
+  if(S.tag && S.tag.aufstehen && S.tag.aufstehen.ts && S.tag.aufstehen.akku!=null) a.push({ ts:S.tag.aufstehen.ts, akku:num(S.tag.aufstehen.akku), quelle:'aufstehen' });
+  a.sort((x,y)=>Date.parse(y.ts)-Date.parse(x.ts)); return a[0]||null; }
+function kz46AkkuText(){ const m=kz46AkkuLetzte(); if(!m) return '— % · nicht gemessen'; const d=new Date(m.ts); return Math.round(m.akku)+' % · '+fmtUhr(d)+(String(m.ts).slice(0,10)!==jetztIso().slice(0,10) ? ' ('+anKurzDatum(belFensterDatum(m.ts))+')' : ''); }
+akkuLive=function(){ const m=kz46AkkuLetzte(); return m ? Math.max(0, Math.min(100, m.akku)) : null; };   // ohne Drift, ohne Hochrechnung
+akkuReichweiteInfo=function(){ return null; };
+akkuReichweite=function(){ return '–'; };
+e4OutfitErschoepfung=function(){ const r=e4Rang(); let m=0; if(num(r.spitzenlast)>num(r.dauerlast) && num(r.dauerlast)>0) m++;
+  try{ if(num(kz46Schlafschuld(heuteApp()).stunden)>0) m++; }catch(e){} return Math.min(Math.max(0, num(S.settings.outfitMinus,2)), m); };   // Akku ≤ 0 zählt nicht mehr (Akku nur messen)
+function kz46AkkuReglerHtml(t){ const v=Math.max(0, Math.min(100, Math.round(num(t.akku46))));
+  return '<h5 class="f7-h5">🔋 Wo stehe ich?</h5><div class="f7-tf kz46-akku"><input type="range" id="abAkku46" min="0" max="100" step="5" value="'+v+'" style="flex:1"'+(t.akkuSkip ? ' disabled' : '')+'>'+
+    '<b id="abAkku46W" style="min-width:52px;text-align:right">'+(t.akkuSkip ? '—' : v+' %')+'</b><button class="chip '+(t.akkuSkip ? 'on' : '')+'" data-abakku46skip="1">'+(t.akkuSkip ? 'übersprungen' : 'überspringen')+'</button></div>'+
+    '<div class="hint">Füllstand jetzt, 0–100 % · nur gemessen, nicht verrechnet · zuletzt '+esc(kz46AkkuText())+'</div>'; }
+renderAbhakDialog=function(){ const t=abhakTmp; if(t && t.akku46===undefined){ const m=kz46AkkuLetzte(); t.akku46=m ? Math.round(m.akku/5)*5 : 50; t.akkuSkip=false; }
+  const _os=openSheet; openSheet=function(titel, body, fuss, fn){ return _os(titel, String(body||'')+(t ? kz46AkkuReglerHtml(t) : ''), fuss, fn); };
+  try{ return ARCHIV_460_E4.renderAbhakDialog.apply(this, arguments); } finally{ openSheet=_os; } };
+abhakDialogConfirm=function(){ const t=abhakTmp; const mess=(t && !t.akkuSkip && t.akku46!=null) ? { ts:jetztIso(), tagId:aktuelleTagId(), akku:Math.max(0, Math.min(100, Math.round(num(t.akku46)))), kid:t.kid||null } : null;
+  if(t) t.akkuSkip=true;   // die alte Delta-Verrechnung (§4.2 v1.10.0) läuft nicht mehr
+  const r=ARCHIV_460_E4.abhakDialogConfirm.apply(this, arguments);
+  if(mess){ if(!Array.isArray(S.meta.akkuMessungen46)) S.meta.akkuMessungen46=[]; S.meta.akkuMessungen46.push(mess); S.meta.akkuMessungen46=S.meta.akkuMessungen46.slice(-500); saveMeta(); }
+  return r; };
+document.addEventListener('input', e=>{ const x=e.target; if(!x || x.id!=='abAkku46' || !abhakTmp) return; abhakTmp.akku46=num(x.value); const w=el('abAkku46W'); if(w) w.textContent=Math.round(num(x.value))+' %'; });
+document.addEventListener('click', e=>{ const x=e.target && e.target.closest ? e.target.closest('[data-abakku46skip]') : null; if(!x || !abhakTmp) return; abhakTmp.akkuSkip=!abhakTmp.akkuSkip; renderAbhakDialog(); }, true);
+
 /* §1 · beim Start: Fassung des Dienstes laden und die Historie holen (beides still, ohne Kopplung nichts) */
 setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(false); }catch(e){} }, 1500);
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
