@@ -632,6 +632,7 @@ body[data-seite="fokus"] #v-fokus,body[data-seite="belohnung"] #v-belohnung,body
 .kl-z{display:grid;grid-template-columns:34px 1fr 40px 34px;gap:8px;align-items:center;border-left:3px solid #3b82f6;border-radius:12px;background:#121418;padding:8px 8px 8px 10px;min-height:52px}
 .kl-z.laeuft{background:#16203a}
 .kl-z.fertig .kl-titel{color:#9a9ca2;text-decoration:line-through}
+.kl-z.durch .kl-titel{color:#9a9ca2;text-decoration:line-through}   /* Hotfix 32.1 §3: Zusatzoption durch (nur die Suche: früher erledigte Routinen und Systemkarten) */
 .kl-play{width:34px;height:34px;border-radius:9px;border:1px solid #2a2d33;background:#1a1d22;color:#e8e9ec;font-size:14px;display:flex;align-items:center;justify-content:center}
 .kl-t{min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
 .kl-titel{font-size:14px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
@@ -14570,7 +14571,7 @@ function kartenZeileHtml(k, opt){
   const haken = fertig
     ? '<button class="kl-check ok'+(hakAktiv('kl-'+k.id)?' hak-neu" style="'+hakStil():'')+'" data-klreopen="'+k.id+'" aria-label="Wieder öffnen">✓</button>'+hakFlugHtml('kl-'+k.id)
     : '<button class="kl-check" data-klcheck="'+k.id+'" aria-label="Erledigt">✓</button>';
-  return '<div class="kl-z'+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+prioFarbe(k)+';--rand:'+(art==='Aufgabe' ? FARBE.ORANGE : KL_RAND_ROUTINE)+'" data-klkarte="'+k.id+'">'+
+  return '<div class="kl-z'+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+(opt.durch?' durch':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+prioFarbe(k)+';--rand:'+(art==='Aufgabe' ? FARBE.ORANGE : KL_RAND_ROUTINE)+'" data-klkarte="'+k.id+'">'+
     '<button class="kl-play" data-klplay="'+k.id+'" aria-label="'+(laeuft?'Pause':'Start')+'"'+(laeuft?' style="background:'+verlauf(fam, 180)+';color:#08111f"':'')+'>'+(laeuft?'⏸':'▶')+'</button>'+
     '<div class="kl-t" data-klfokus="'+k.id+'"><b class="kl-titel">'+(k.erholung ? '<span class="kl-erh" title="Erholung">🌿</span>' : '')+esc(String(k.titel||'?'))+'</b><span class="kl-meta">'+unter+(opt.zusatz ? ' · '+opt.zusatz : '')+'</span></div>'+
     rechts+haken+(opt.live ? '' : '<button class="kl-chat" data-k43kchat="'+k.id+'" aria-label="'+hf26ChatLabel(k)+'">💬</button>')+'</div>';   // 4.3 §8: 💬 Karten-Chat · Hotfix 26 §3.3: Beschriftung je Karte
@@ -14624,7 +14625,7 @@ function kartenZeile42Html(k, opt){
   //   Seit 4.2 fehlten ▶/⏸ in dieser Zeile (nur ✓ bzw. ➕) — für alle std42-Karten ohne Rolle, an allen Orten (Fokus-Liste, Suche, „+“, In Kette, Chat-Kasten).
   const play=(opt.live || info) ? '' : '<button class="kl-play kz42-play" data-klplay="'+k.id+'" aria-label="'+(laeuft?'Pause':'Start')+'"'+(laeuft?' style="background:'+verlauf(fam, 180)+';color:#08111f"':'')+'>'+(laeuft?'⏸':'▶')+'</button>';
   const chat=opt.live ? '' : '<button class="kl-chat" data-k43kchat="'+k.id+'" aria-label="'+hf26ChatLabel(k)+'">💬</button>';   // Hotfix 26 §3.3: Beschriftung je Karte
-  return '<div class="kl-z kz42'+(info?' kz42-info':'')+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+fam+';--rand:'+farbeAlpha(fam, .55)+'"'+(opt.live ? '' : ' data-klkarte="'+k.id+'"')+'>'+
+  return '<div class="kl-z kz42'+(info?' kz42-info':'')+(laeuft?' laeuft':'')+(fertig?' fertig':'')+(ueber?' ueber':'')+(opt.erl?' erl':'')+(opt.durch?' durch':'')+'" style="--fam:'+fam+';--famb:'+farbeAlpha(fam, .18)+';--prio:'+fam+';--rand:'+farbeAlpha(fam, .55)+'"'+(opt.live ? '' : ' data-klkarte="'+k.id+'"')+'>'+
     play+links+(opt.live ? '<div class="kl-t">'+titel+'</div>' : '<div class="kl-t" data-klfokus="'+k.id+'">'+titel+'</div>')+kz42RechtsHtml(k)+chat+'</div>';
 }
 /* heute gebuchte Zeit der laufenden Karte in allen Zeilen sekündlich nachziehen (Ticker) */
@@ -30183,6 +30184,11 @@ ausmalVerteilen=function(){
   if(geaendert && (vollEreignis || Date.now()-_ausmalSaveTs>15000)){ _ausmalSaveTs=Date.now(); saveMeta(); }
   kulissenWechselPruefen();
 };
+/* ── §3 · Suche: früher erledigte Routinen und Systemkarten durchgestrichen wie erledigte Aufgaben (❓ 3). Nur in der flachen Suche: Zusatzoption
+   durch an kartenZeileHtml (Klasse durch, Titel durchgestrichen); die Kartenzeile anderswo bleibt unverändert. ── */
+{ const _alt=hf32SucheListe; hf32SucheListe=function(q){ const out=_alt(q), tid=aktuelleTagId();
+    out.forEach(o=>{ const k=o.k; if(o.opt && o.opt.erl && k && k.status==='erledigt' && k.tagId!==tid && hf32SucheArt(k)==='routine') o.opt=Object.assign({}, o.opt, { durch:true }); });
+    return out; }; }
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
