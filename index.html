@@ -30905,6 +30905,35 @@ ausmalWRoh=function(){
   KZ46F.key=key; KZ46F.w=w; return w; };
 e4FarbeTag=function(tagId){ let f=0; try{ f=Math.round(kz46Farbpunkte(tagId, null)); }catch(e){ f=0; } return { warm:0, gelb:0, kuehl:0, farbpunkte:f }; };   // keine Aufteilung nach Herkunft
 
+/* ── §7 · Schlafschuld zurücksetzen (Basiswerte §7.1): Knopf im Bereich Schlaf der Statistik (Gruppe Belastung und Erholung, nach Erholung) mit
+   Pflicht-Kommentar → Eintrag Zustand_Messungen (Quelle „Schlafschuld-Reset“, Zeitpunkt, Kommentar) über den Connector-Weg; bis der Dienst ihn
+   liefert, zählt der Reset aus S.meta.schlafResets46. Der Saldo beginnt ab dem Zeitpunkt bei 0 (Formel-Datei, rückwirkend korrekt). ── */
+ARCHIV_460_E4.f6Erholung=f6Erholung;
+function kz46SchlafHtml(){
+  const s=kz46Schlafschuld(heuteApp()), n=kz46Naechte(), letzte=n.get(anVorTage(heuteApp(),1)), r=kz46Resets().slice().sort((a,b)=>Date.parse(b.zeitpunkt)-Date.parse(a.zeitpunkt))[0];
+  let h='<div class="f6-st">'+esc(KZ().kurzfassung('schlaf', { schuld:s, letzteMinuten:letzte ? letzte.minuten : null }))+'</div>';
+  h+='<div class="f6-kpis"><div><b>'+fmtDauer(num(s.stunden)*60)+'</b><small>Schlafschuld · 14 Nächte · Deckel '+num(S.settings.schlafSchuldMaxStd,30)+' Std.</small></div>'+
+    '<div><b>'+(letzte ? fmtDauer(letzte.minuten) : '—')+'</b><small>letzte Nacht · Ziel '+fmtDauer(num(S.settings.schlafBedarfStd,7)*60)+'</small></div>'+
+    '<div><b>'+(s.fehlend ? s.fehlend : '0')+'</b><small>'+(s.fehlend===1 ? 'Nacht fehlt' : 'Nächte fehlen')+'</small></div></div>';
+  if(r) h+='<div class="f6-st">Zuletzt zurückgesetzt '+esc(anKurzDatum(r.tag||String(r.zeitpunkt).slice(0,10)))+' · '+esc(fmtUhr(r.zeitpunkt))+'</div>';
+  h+='<div style="margin-top:8px"><button class="btn ghost sm" data-kz46reset="1">Schlafschuld zurücksetzen</button></div>';
+  return f6Modul('schlaf46', '😴 Schlaf', h);
+}
+f6Erholung=function(F, dom){ let s=''; try{ s=kz46SchlafHtml(); }catch(e){ s=''; } return ARCHIV_460_E4.f6Erholung(F, dom)+s; };
+function kz46ResetOeffnen(){
+  openSheet('😴 Schlafschuld zurücksetzen', '<p class="d">Der Saldo beginnt ab jetzt bei 0. Der Reset wird als eigener Eintrag gespeichert (Zustand_Messungen, Quelle „Schlafschuld-Reset“); ältere Nächte bleiben gebucht.</p>'+
+    '<div class="field"><label>Kommentar (Pflicht)</label><textarea id="kz46ResetText" rows="3" placeholder="Warum zurücksetzen?"></textarea></div>',
+    '<button class="btn ghost sm" data-kz46resetab="1">Abbrechen</button><button class="btn prim" data-kz46resetgo="1">Zurücksetzen</button>'); }
+function kz46ResetSpeichern(){
+  const t=el('kz46ResetText'), kom=t ? String(t.value||'').trim() : '';
+  if(!kom){ toast('Bitte einen Kommentar eingeben'); return false; }
+  const zp=jetztIso(), tag=heuteApp(), r={ zeitpunkt:zp, tag, kommentar:kom };
+  if(!Array.isArray(S.meta.schlafResets46)) S.meta.schlafResets46=[]; S.meta.schlafResets46.push(r); saveMeta();
+  try{ FSLive.senden('datensatz_anlegen', { tabelle:'Zustand_Messungen', felder:{ Eintrag:'Schlafschuld-Reset '+fmtUhr(zp), Zeitpunkt:zp, Quelle:'Schlafschuld-Reset', Kommentar:kom } }, { id:'schlafreset-'+zp }); }catch(e){}
+  KZ46.cache.key=null; try{ closeSheet(); }catch(e){} toast('Schlafschuld ab jetzt 0'); try{ renderStatistik(); }catch(e){} return true; }
+document.addEventListener('click', e=>{ const t=e.target && e.target.closest ? e.target : null; if(!t) return;
+  if(t.closest('[data-kz46reset]')){ kz46ResetOeffnen(); return; } if(t.closest('[data-kz46resetgo]')){ kz46ResetSpeichern(); return; } if(t.closest('[data-kz46resetab]')){ try{ closeSheet(); }catch(x){} } });
+
 /* §1 · beim Start: Fassung des Dienstes laden und die Historie holen (beides still, ohne Kopplung nichts) */
 setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(false); }catch(e){} }, 1500);
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
