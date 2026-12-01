@@ -30064,6 +30064,46 @@ farbBedarf=function(c){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D |
 farbeGroessterBedarf=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D) return null; let best=null, bw=-Infinity;
   D.hex.forEach((h,i)=>{ if(farbeGedeckt(i)) return; const b=farbBedarf31(i); if(b>bw){ bw=b; best=i; } }); return best; };
 
+/* ── §2 · Freigabe von Infokarten (Basiswerte §6.10). Eine Postfach-Karte „Neu: …“ mit Kartenart Info (f7PfKarteLesen → felder42.art 'info') zeigt im Blatt
+   „Freigeben und einplanen“ (hf29Zuordnen) statt Vorschlag, Blöcken, Ketten, Tag und Anheften nur die Thema-Wahl über k43ProjektOderAbteilungHtml
+   (Vorbelegung aus der Postfach-Karte; privat: Privat). Fuß: „Abbrechen“ und „✅ Freigeben“. Freigeben legt die Karte wie f12PfFreigeben43 an
+   (f7PfEntscheiden → f7PfKarteAnlegen), ohne Block und ohne Blockzeit; Projekt bzw. Abteilung aus der Thema-Wahl; Fälligkeit = Deadline der
+   Postfach-Karte, sonst leer (Entscheidung Pascal 01.12.2026: die Karte steht dann in keiner Kette, nur im Bestand). Aufgaben, Routinen und
+   Systemkarten laufen unverändert über die Blöcke. ── */
+function hf32IstInfoFreigabe(Z){ return !!(Z && Z.modus==='freigabe' && Z.kk && Z.kk.felder42 && Z.kk.felder42.art==='info'); }
+function hf32Thema(Z){ if(!Z.thema){ const kk=Z.kk||{}; Z.thema={ projekt:kk.projekt||null, abteilung:kk.domain==='privat' ? (kk.projekt ? null : 'Privat') : (kk.projekt ? null : (kk.abteilung||null)) }; } return Z.thema; }
+function hf32ThemaHtml(Z){ const T=hf32Thema(Z); return k43ProjektOderAbteilungHtml({ domain:Z.kk.domain, projekt:T.projekt, abteilung:T.abteilung }).replace(/data-bind="(projekt|abteilung)"/g, 'data-hf32thema="$1"'); }   // dieselbe Ansicht; Eingaben gehen in HF29.zu.thema, nicht in entwurf
+function hf32InfoZuordnenHtml(){ const Z=HF29.zu, r=Z.pfId ? hf29PfRecord(Z.pfId) : null, karte=Z.kk ? hf29VorschauKarte(Z.kk) : null; if(karte) karte.faelligkeit=Z.kk.deadline||null;   // Vorschau wie die angelegte Karte: Deadline, sonst ohne Datum
+  let h='<div class="hf29-zu"><span class="k43-klein">Postfach · Neue Infokarte · '+esc((r && r.Agent)||'')+'</span>';
+  h+='<div class="hf29-karte" data-klliste="1">'+(karte ? kartenZeileHtml(karte, { live:true }) : '<div class="leer">Karte nicht lesbar</div>')+'</div>';
+  h+='<div class="hf29-meta"><span class="hf29-id">'+esc(hf29Id8(Z.pfId))+'</span><span>· erstellt '+esc(r && r.erstellt_am ? k43Datum(String(r.erstellt_am).slice(0,10))+' '+f12Uhrzeit(r.erstellt_am) : '')+'</span>'+(r && r.Quelle ? '<span>· '+esc(String(r.Quelle).slice(0,40))+'</span>' : '')+'</div>';
+  h+='<p class="k43-lab">Thema</p><div data-hf32themabox="1">'+hf32ThemaHtml(Z)+'</div></div>';
+  return h; }
+function hf32InfoFussHtml(){ return '<button class="btn ghost sm" data-close="1">Abbrechen</button><button class="btn ok hf29-go" data-hf29go="1">✅ Freigeben</button>'; }
+function hf32ThemaSetzen(feld, wert, t){ const Z=HF29.zu; if(!hf32IstInfoFreigabe(Z)) return false; const T=hf32Thema(Z); wert=String(wert==null ? '' : wert).trim();
+  if(feld==='projekt'){ T.projekt=wert||null; if(T.projekt) T.abteilung=null; else if(Z.kk.domain==='privat') T.abteilung='Privat'; }
+  else if(feld==='abteilung'){ if(T.projekt) return false; T.abteilung=wert||null; }
+  else return false;
+  try{ const box=t && t.closest ? t.closest('.field') : null; if(box){ const neu=document.createElement('div'); neu.innerHTML=hf32ThemaHtml(Z); const alt=box.querySelector('.k43-pa'), frisch=neu.querySelector('.k43-pa');
+      if(feld==='projekt' && alt && frisch && alt.children[1] && frisch.children[1] && alt.children[1].innerHTML!==frisch.children[1].innerHTML) alt.children[1].innerHTML=frisch.children[1].innerHTML; const h1=box.querySelector('.hint'), h2=neu.querySelector('.hint'); if(h1 && h2) h1.textContent=h2.textContent; } }catch(e){}   // Abteilungsfeld nachziehen wie hf31PaSetzen, der Fokus im Projektfeld bleibt
+  return true; }
+['input','change'].forEach(ev=>document.addEventListener(ev, e=>{ const t=e.target; if(!t || !t.dataset || t.dataset.hf32thema==null) return; hf32ThemaSetzen(t.dataset.hf32thema, t.value, t); }));
+function hf32InfoFreigeben(){ const Z=HF29.zu, r=hf29PfRecord(Z.pfId); if(!r) return hf29Meldung('Freigabe abgebrochen: Postfach-Karte '+hf29Id8(Z.pfId)+' nicht geladen');
+  const T=hf32Thema(Z), privat=Z.kk.domain==='privat';
+  if(!privat && !(T.projekt && String(T.projekt).trim()) && !(T.abteilung && String(T.abteilung).trim())){ haptik(12); toast('Thema fehlt — Projekt oder Abteilung wählen'); return false; }
+  HF32.frei={ pfId:String(Z.pfId), projekt:T.projekt||null, abteilung:(T.projekt || privat) ? null : (T.abteilung||null) };   // gilt bis die Karte angelegt ist (auch, wenn der volle Text erst nachgeladen wird, hf26)
+  f7PfEntscheiden(Z.pfId, 'freigegeben', { datensatz:r, vonChat:true });
+  const m=(S.meta.postfachKarten||{})[Z.pfId], k=m ? S.karten.find(x=>x.id===m.karteId) : null;
+  closeSheet(); HF29.zu=null;
+  if(!k) return hf29Meldung('Freigabe abgebrochen: zu '+hf29Id8(Z.pfId)+' wurde keine Karte angelegt');
+  K43K.cache=null; try{ kettenListenNeu(); renderAlles(); e1Rendern(); }catch(e){} toast('Freigegeben · Thema '+k43Thema(k).thema); return true; }
+/* die Thema-Wahl gilt beim Anlegen: f7PfKarteLesen trägt sie in den gelesenen Entwurf (auch für die Prüfung k43PfFehlt), f7PfKarteAnlegen setzt die Fälligkeit */
+{ const _alt=f7PfKarteLesen; f7PfKarteLesen=function(r, text){ const kk=_alt(r, text); try{ const F=HF32.frei; if(kk && F && r && String(r.id)===F.pfId && kk.felder42 && kk.felder42.art==='info' && !kk.karteId){ kk.projekt=F.projekt; kk.abteilung=F.abteilung; kk.gesetzt.projekt=true; kk.gesetzt.abteilung=true; } }catch(e){} return kk; }; }
+{ const _alt=f7PfKarteAnlegen; f7PfKarteAnlegen=function(r, kk){ const k=_alt(r, kk); try{ const F=HF32.frei; if(k && kk && F && r && String(r.id)===F.pfId && !kk.karteId && istInfoKarte(k)){ k.faelligkeit=kk.deadline||null; saveKarten(); HF32.frei=null; } }catch(e){} return k; }; }
+{ const _alt=hf29ZuordnenHtml; hf29ZuordnenHtml=function(){ return hf32IstInfoFreigabe(HF29.zu) ? hf32InfoZuordnenHtml() : _alt(); }; }
+{ const _alt=hf29ZuordnenFussHtml; hf29ZuordnenFussHtml=function(){ return hf32IstInfoFreigabe(HF29.zu) ? hf32InfoFussHtml() : _alt(); }; }
+{ const _alt=hf29ZuordnenGo; hf29ZuordnenGo=function(){ return hf32IstInfoFreigabe(HF29.zu) ? hf32InfoFreigeben() : _alt(); }; }
+
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
