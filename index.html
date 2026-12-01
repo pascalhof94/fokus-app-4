@@ -6128,7 +6128,7 @@ const F4={ WARM:'#ff7a59', SONNE:'#ffd23f', KUEHL:'#2dd4bf', KUEHL_HELL:'#99f6e4
 const F4_SOLL={ aufstehen:'08:15', fokus1:'09:45', senkeMin:105, schlaf:'22:30' };
 /* ── Formatregel (4.1) ─────────────────────────────────────────────── */
 function fmtUhr(ts){ if(!ts) return '—'; const d=new Date(ts); if(isNaN(d.getTime())) return '—'; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' Uhr'; }
-function fmtUhrX(h){ if(h==null || !isFinite(h)) return '—'; return anFmtUhr(h)+' Uhr'; }
+function fmtUhrX(h){ if(h==null || !isFinite(h)) return '—'; return fmtUhrX(h); }
 function fmtDauer(min){ min=Math.max(0, Math.round(num(min))); if(min<=90) return min+' Min.'; const h=Math.floor(min/60), m=min%60; return h+' Std.'+(m ? ' '+m+' Min.' : ''); }
 function f4Zahl(v){ return fmtP(Math.round(num(v))); }
 /* ── Daten ─────────────────────────────────────────────────────────── */
@@ -6214,7 +6214,7 @@ function f4StatusleisteHtml(){
       '<div class="mid"><div class="ti'+(k?'':' idle')+'">'+(k ? esc(k.titel||'(ohne Titel)') : 'Kein Fokus aktiv')+'</div>'+f4StufenleisteHtml(o, true)+'</div>'+
       '<div class="rz">'+rz+rp+'</div></div>'+onr+
     '<div class="f4-r3">'+
-      '<div class="kp"><div><span style="color:'+(eb.akku!=null ? akkuFarbe(eb.akku) : FARBE.GRAU)+'">⚡</span>'+(eb.akku!=null ? Math.round(eb.akku)+' %' : '– %')+'</div>'+
+      '<div class="kp"><div><span style="color:'+(eb.akku!=null ? akkuFarbe(eb.akku) : FARBE.GRAU)+'">⚡</span>'+(eb.akku!=null ? fmtProzent(eb.akku) : '– %')+'</div>'+
         '<div id="sZKonto"><span style="color:'+FARBE.GOLD+'">●</span><span style="color:'+FARBE.GOLD+'">'+fmtP(Math.round(konto_))+'</span></div>'+
         '<div><span class="fb"><i style="height:'+Math.max(2, Math.round(farbe.warm/fmax*14))+'px;background:'+F4.WARM+'"></i><i style="height:'+Math.max(2, Math.round(farbe.gelb/fmax*14))+'px;background:'+F4.SONNE+'"></i><i style="height:'+Math.max(2, Math.round(farbe.kuehl/fmax*14))+'px;background:'+F4.KUEHL+'"></i></span><span class="lbl">Farbe</span></div>'+
         '<div><span class="rang" style="color:'+e4RangZustand().farbe+'" title="'+esc(e4RangZustand().titel)+'">R'+B.rang.rang+'</span><span class="amp" style="background:'+B.ampel+'"></span><span class="pf'+(pst.offen>0?' an':'')+'" data-f4postfach="1">📥 '+pst.offen+'</span></div></div>'+
@@ -6236,7 +6236,7 @@ function f4OnrampBandHtml(k){
   const br=e4Bruecke(), W=e4BrueckeWerte(), on=br && br.onrampId ? S.karten.find(x=>x.id===br.onrampId) : null;
   if(on && br.zielId===k.id && !br.zielGestartetTs){
     const l=uhrLaeuftAuf(on), min=Math.round(heuteInvestiertMin(on)), fertig=on.status==='erledigt';
-    return '<div class="f4-onb"><div class="ot"><span>🛫 Onramp · <b>'+esc(on.titel||'')+'</b></span><span class="om">'+(fertig ? '✓ erledigt' : min+' / '+Math.round(num(on.sollMin)||10)+' Min')+' · +'+num(W.onramp,100)+'</span></div>'+
+    return '<div class="f4-onb"><div class="ot"><span>🛫 Onramp · <b>'+esc(on.titel||'')+'</b></span><span class="om">'+(fertig ? '✓ erledigt' : min+' / '+fmtDauer(num(on.sollMin)||10))+' · +'+num(W.onramp,100)+'</span></div>'+
       '<div class="ok">'+(fertig ? '' : '<button data-f4onstart="'+on.id+'">'+(l?'⏸ Pause':'▶ Start')+'</button><button data-f4oncheck="'+on.id+'">✓</button>')+'<button data-f4onandere="'+k.id+'">andere ▾</button><span class="oh">danach diese Karte · Start in '+num(W.zielMin,10)+' Min = +'+num(W.ziel,100)+'</span></div></div>';
   }
   return '<div class="f4-onb leer"><div class="ot"><span>🛫 Onramp · <b>keine gewählt</b></span><span class="om">+'+num(W.onramp,100)+' · +'+num(W.ziel,100)+'</span></div><div class="ok"><button data-f4onandere="'+k.id+'">Onramp wählen ▾</button><span class="oh">leichte Karte unter 15 Min vor dieser Karte</span></div></div>';
@@ -6593,7 +6593,7 @@ function f6Leistung(F, dom){
   const geld=dm>0 ? Math.round(gm/dm*100) : null;
   haupt+=f6Kpis([
     { w:(med!=null ? fmtP(Math.round(med)) : '—')+' P/h', s:'Median '+labels.length+' Tage' },
-    { w:(r!=null ? tempopfeilSvg(r, 16)+' ' : '')+(dp!=null ? (dp>=0?'+':'')+Math.round(dp)+' %' : '—'), s:'zur Vorperiode', c:st ? st.c : null },
+    { w:(r!=null ? tempopfeilSvg(r, 16)+' ' : '')+(dp!=null ? (dp>=0?'+':'')+fmtProzent(dp) : '—'), s:'zur Vorperiode', c:st ? st.c : null },
     { w:(best ? fmtP(Math.round(best.v)) : '—')+' P/h', s:'Bestwert'+(best ? ' · '+AN_WT_LANG[new Date(best.d+'T12:00:00').getDay()] : '') },
     { w:geld!=null ? geld+' %' : '—', s:'der DFM-Zeit geldnah', c:geld!=null ? (geld>=60 ? FARBE.GRUEN : geld>=40 ? FARBE.GELB : FARBE.ORANGE) : null } ]);
   return f6Modul('leistung', 'Leistung · P/h je Tag', haupt);
@@ -6694,7 +6694,7 @@ function f6Readiness(F, dom){
     if(wahl==='aufstehen'){ const ts=(h.morgen && h.morgen.aufstehTs) || h.startTs; return ts ? belX(ts) : null; }
     return null; };
   const pts=F.cur.map(e=>({ d:e.datum, x:xWert(e.datum), y:f6ReadinessPunkteBis(e.datum, nowX, dom) })).filter(q=>q.x!=null);
-  const uhr=anFmtUhr(nowX)+' Uhr';
+  const uhr=fmtUhrX(nowX);
   let haupt='<div class="f6-st">jeder Punkt = ein Tag, so wie er um '+uhr+' stand · die Wolke wandert mit der Uhr</div>';
   haupt+='<div class="f6-ch">'+F6_READ_X.map(x=>'<span class="'+(wahl===x[0]?'on':'')+'" data-f6readx="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>';
   let kpis;
@@ -6712,7 +6712,7 @@ function f6Readiness(F, dom){
     { const cx=pL+.6*(W-pL-pR), cy=pT+(1-.66)*(H-pT-pB); s+='<text x="'+cx.toFixed(1)+'" y="'+cy.toFixed(1)+'" font-size="12" font-weight="700" fill="'+FARBE.GRUEN+'" transform="rotate(-36 '+cx.toFixed(1)+' '+cy.toFixed(1)+')" text-anchor="middle">optimal</text>'; }
     pts.forEach(q=>{ if(q.d===heute) return; s+='<circle cx="'+X(q.x).toFixed(1)+'" cy="'+Y(q.y).toFixed(1)+'" r="4.5" fill="'+FARBE.GRAU+'" fill-opacity=".85"/>'; });
     const h0=pts.find(q=>q.d===heute); if(h0){ const cx=X(h0.x), cy=Y(h0.y); s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="9" fill="rgba(255,255,255,.2)"/><circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="5" fill="#fff"/><text x="'+(cx+12).toFixed(1)+'" y="'+(cy+4).toFixed(1)+'" font-size="11" fill="#e8e9ec" font-weight="700">heute</text>'; }
-    const fx=v=>wahl==='akku' ? Math.round(v)+' %' : wahl==='aufstehen' ? anFmtUhr(v) : (Math.round(v*10)/10).toString().replace('.',',')+' Std.';
+    const fx=v=>wahl==='akku' ? fmtProzent(v) : wahl==='aufstehen' ? anFmtUhr(v) : (Math.round(v*10)/10).toString().replace('.',',')+' Std.';
     s+='<text x="'+pL+'" y="'+(H-pB+16)+'" font-size="10" fill="'+FARBE.GRAU+'">'+fx(xMin)+'</text><text x="'+(W-pR)+'" y="'+(H-pB+16)+'" font-size="10" fill="'+FARBE.GRAU+'" text-anchor="end">'+fx(xMax)+'</text>';
     s+='<text x="'+((W+pL)/2)+'" y="'+(H-pB+32)+'" font-size="11" fill="'+FARBE.GRAU+'" text-anchor="middle">'+F6_READ_X.find(x=>x[0]===wahl)[1]+' →</text>';
     s+='<text x="14" y="'+((H-pB)/2)+'" font-size="11" fill="'+FARBE.GRAU+'" transform="rotate(-90 14 '+((H-pB)/2)+')" text-anchor="middle">Punkte bis '+uhr+' →</text>';
@@ -6802,7 +6802,7 @@ function f6Routinen(F, dom){
   if(!muenzen) muenzen=verp*Math.max(0, num(S.settings.abzugOhneGrund,50));
   let serie=null; routinen.forEach(k=>{ if(num(k.streak)>0 && (!serie || num(k.streak)>serie.n)) serie={ n:num(k.streak), k }; });
   haupt+=f6Kpis([
-    { w:mussF ? Math.round(mussE/mussF*100)+' %' : '—', s:'Muss-Routinen erfüllt', c:mussF ? bewertungDiskret(mussE/mussF) : null },
+    { w:mussF ? fmtProzent(mussE/mussF*100) : '—', s:'Muss-Routinen erfüllt', c:mussF ? bewertungDiskret(mussE/mussF) : null },
     { w:schw ? esc(String(schw.k.titel||'?').slice(0,16)) : '—', s:'schwächste Routine'+(schw ? ' · '+schw.e+' von '+schw.f : '') },
     { w:serie ? serie.n+' Tage' : '—', s:'längste Serie'+(serie ? ' · '+esc(String(serie.k.titel||'').slice(0,22)) : '') },
     { w:String(verp), s:'verpasst ohne Grund'+(verp ? ' · −'+fmtP(muenzen)+' Münzen' : ''), c:verp>0 ? FARBE.ROT : FARBE.GRUEN } ]);
@@ -7463,7 +7463,7 @@ function f7RoutinenHtml(){
   // 1 · Trainer empfiehlt jetzt: drei offene Routinen des laufenden Blocks (Kann zuerst kurz, dann Muss)
   const imBlock=k=>lb && klRoutineBlock(k, bl)===lb, offen=ks.filter(k=>!zielErreicht(k) && routineFaellig(k, heute)), emp=offen.filter(imBlock).concat(offen.filter(k=>!imBlock(k))).slice(0,3);
   h+='<h5 class="f7-h5 zw"><span>💬 Trainer empfiehlt jetzt'+(lb ? ' · '+esc(lb.name||BLOCK_TYP_NAME[lb.typ]||'') : '')+'</span><span>'+fmtUhr(jetztIso())+'</span></h5>';
-  h+='<div class="f7-rec">'+(emp.length ? emp.map(k=>{ const tick=istTickbar(k); return '<div class="'+(k.domain==='dfm'?'d':'')+'" data-klfokus="'+k.id+'">'+esc(k.titel||'?')+'<i>'+(k.pflicht===true?'Muss':'Kann')+(num(k.streak)>0?' · 🔥'+num(k.streak):'')+(num(k.sollMin)>0?' · '+Math.round(num(k.sollMin))+' Min.':'')+' <span class="btn">'+(tick ? '<b data-f7rtick="'+k.id+'">+1</b>' : (num(k.sollMin)>0 ? '<b data-f7rplay="'+k.id+'">▶</b>' : '')+'<b data-f7rcheck="'+k.id+'">✓</b>')+'</span></i></div>'; }).join('') : '<div class="leer">alles erledigt</div>')+'</div>';
+  h+='<div class="f7-rec">'+(emp.length ? emp.map(k=>{ const tick=istTickbar(k); return '<div class="'+(k.domain==='dfm'?'d':'')+'" data-klfokus="'+k.id+'">'+esc(k.titel||'?')+'<i>'+(k.pflicht===true?'Muss':'Kann')+(num(k.streak)>0?' · 🔥'+num(k.streak):'')+(num(k.sollMin)>0?' · '+fmtDauer(num(k.sollMin)):'')+' <span class="btn">'+(tick ? '<b data-f7rtick="'+k.id+'">+1</b>' : (num(k.sollMin)>0 ? '<b data-f7rplay="'+k.id+'">▶</b>' : '')+'<b data-f7rcheck="'+k.id+'">✓</b>')+'</span></i></div>'; }).join('') : '<div class="leer">alles erledigt</div>')+'</div>';
   // 2 · Überfällig: nur Muss-Routinen über ihrem Rhythmus
   const ue=ks.filter(k=>k.pflicht===true && !zielErreicht(k) && ueberfaelligTage(k, heute)>0);
   h+='<h5 class="f7-h5 zw"><span class="red">⚠️ Überfällig</span><span class="red">'+ue.length+'</span></h5>'+(ue.length ? ue.map(k=>f7RoutZeile(k)).join('') : '<div class="leer">nichts überfällig</div>');
@@ -7536,12 +7536,12 @@ function f7PausePruefen(){
 }
 function f7PauseWahl(was){
   const l=was==='onramp' ? f7Onramps() : S.karten.filter(k=>k.status==='offen' && !k.erholung && !istSonderRolle(k) && !k.rhythmus).slice(0,40);
-  openSheet(was==='onramp' ? '🚀 Onramp wählen' : '🎯 Zielaufgabe wählen', (l.length ? '<div class="kl">'+l.map(k=>'<div class="kl-z" data-f7pzgesetzt="'+was+':'+k.id+'" style="--fam:'+famFarbe(k)+'"><div class="kl-t"><b class="kl-titel">'+esc(k.titel||'?')+'</b><span class="kl-meta">'+(num(k.sollMin)>0 ? Math.round(num(k.sollMin))+' Min' : (k.domain==='dfm'?'DFM':'Privat'))+'</span></div></div>').join('')+'</div>' : '<div class="leer">keine Karte</div>'), '<button class="btn ghost sm" data-f7pzzurueck="1">‹ zurück</button>');
+  openSheet(was==='onramp' ? '🚀 Onramp wählen' : '🎯 Zielaufgabe wählen', (l.length ? '<div class="kl">'+l.map(k=>'<div class="kl-z" data-f7pzgesetzt="'+was+':'+k.id+'" style="--fam:'+famFarbe(k)+'"><div class="kl-t"><b class="kl-titel">'+esc(k.titel||'?')+'</b><span class="kl-meta">'+(num(k.sollMin)>0 ? fmtDauer(num(k.sollMin)) : (k.domain==='dfm'?'DFM':'Privat'))+'</span></div></div>').join('')+'</div>' : '<div class="leer">keine Karte</div>'), '<button class="btn ghost sm" data-f7pzzurueck="1">‹ zurück</button>');
 }
 /* Onramp-Wahl aus dem Karten-Kern (Paket 5, Knopf „Onramp wählen") */
 function oeffneOnrampWahl(zielId){
   const l=f7Onramps().filter(k=>k.id!==zielId);
-  openSheet('🚀 Onramp wählen', (l.length ? '<p class="d">Leichte Karte vor „'+esc((S.karten.find(x=>x.id===zielId)||{}).titel||'')+'": Onramp erledigt +'+num(e4BrueckeWerte().onramp,100)+' · Zielaufgabe in '+num(e4BrueckeWerte().zielMin,10)+' Min gestartet +'+num(e4BrueckeWerte().ziel,100)+'.</p><div class="kl">'+l.map(k=>'<div class="kl-z" data-f7onramp="'+k.id+':'+zielId+'" style="--fam:'+famFarbe(k)+'"><div class="kl-t"><b class="kl-titel">'+esc(k.titel||'?')+'</b><span class="kl-meta">'+(num(k.sollMin)>0 ? Math.round(num(k.sollMin))+' Min' : 'ohne Soll')+'</span></div></div>').join('')+'</div>' : '<div class="leer">keine Onramp-Karte (leichte Karte unter 15 Min)</div>'), '<button class="btn ghost sm" data-close="1">Schließen</button>');
+  openSheet('🚀 Onramp wählen', (l.length ? '<p class="d">Leichte Karte vor „'+esc((S.karten.find(x=>x.id===zielId)||{}).titel||'')+'": Onramp erledigt +'+num(e4BrueckeWerte().onramp,100)+' · Zielaufgabe in '+num(e4BrueckeWerte().zielMin,10)+' Min gestartet +'+num(e4BrueckeWerte().ziel,100)+'.</p><div class="kl">'+l.map(k=>'<div class="kl-z" data-f7onramp="'+k.id+':'+zielId+'" style="--fam:'+famFarbe(k)+'"><div class="kl-t"><b class="kl-titel">'+esc(k.titel||'?')+'</b><span class="kl-meta">'+(num(k.sollMin)>0 ? fmtDauer(num(k.sollMin)) : 'ohne Soll')+'</span></div></div>').join('')+'</div>' : '<div class="leer">keine Onramp-Karte (leichte Karte unter 15 Min)</div>'), '<button class="btn ghost sm" data-close="1">Schließen</button>');
 }
 /* ── 7.4 · Chat: seit 4.1 in Block F12 (Chat-Räume): f7Chat*, f3n* sind entfernt ── */
 /* Spracheingabe, wo das Gerät sie anbietet */
@@ -7765,7 +7765,7 @@ function f16ChatZeileHtml(c){
 function f16ChatsHtml(Z){ if(!Z.chats.length) return '<div class="leer">'+(f12Kanaele() ? 'Keine ungelesenen Chats.' : 'lädt aus FocusSystem …')+'</div>'; return '<div class="f15-msgs">'+Z.chats.map(f16ChatZeileHtml).join('')+'</div>'; }
 /* §5.3 · Kartenfreigaben: eine Zeile je Gespräch, darunter eingerückt die offenen Karten (Tipp öffnet die Karten-Ansicht) */
 function f16KarteZeileHtml(r){ const a=f15Laeuft(r.id);
-  return '<div class="f15-kz f16-kz'+(a?' laeuft':'')+'" '+(a ? 'data-f15laeuft="1"' : 'data-f15karte="'+esc(r.id)+'"')+'><div class="t">'+esc(r.Titel||'')+'<small>'+(a ? '<i class="f15-kreis"></i>'+esc(f12Name(f12KanalVon(r.Agent))||r.Agent||'')+' arbeitet an Runde '+(f15Runde(r)+1)+' …' : esc(r.Agent||'')+' · '+esc(r.Art||'')+' · Runde '+f15Runde(r)+(r['Sicherheit %']!=null ? ' · '+Math.round(num(r['Sicherheit %']))+' %' : ''))+'</small></div><span class="pf">›</span></div>'; }
+  return '<div class="f15-kz f16-kz'+(a?' laeuft':'')+'" '+(a ? 'data-f15laeuft="1"' : 'data-f15karte="'+esc(r.id)+'"')+'><div class="t">'+esc(r.Titel||'')+'<small>'+(a ? '<i class="f15-kreis"></i>'+esc(f12Name(f12KanalVon(r.Agent))||r.Agent||'')+' arbeitet an Runde '+(f15Runde(r)+1)+' …' : esc(r.Agent||'')+' · '+esc(r.Art||'')+' · Runde '+f15Runde(r)+(r['Sicherheit %']!=null ? ' · '+fmtProzent(num(r['Sicherheit %'])) : ''))+'</small></div><span class="pf">›</span></div>'; }
 function f16FreigabenHtml(Z){
   if(!Z.offen) return '<div class="leer">Karten laden …</div>';
   if(!Z.freigaben.gruppen.length) return '<div class="leer">Keine offenen Kartenfreigaben.</div>';
@@ -7859,7 +7859,7 @@ function f7PfAnpassen(id){ const r=(f7Postfach()||[]).find(x=>x.id===id); if(!r)
 function f7PfAblehnen(id, datensatz){ const r=(f7Postfach()||[]).find(x=>x.id===id) || datensatz || (typeof f12PfRecord==='function' ? f12PfRecord(id) : null); if(!r) return;   // 4.1 §5.5: auch aus dem Chat
   openSheet('✗ Ablehnen', '<p class="d"><b>'+esc(r.Titel||'')+'</b></p><div class="field"><label>Grund (Pflicht) · geht an den Agenten und ins Lernen</label><textarea id="f7pfGrund" rows="3" placeholder="Warum nicht?"></textarea></div>', '<button class="btn ghost sm" data-close="1">Abbrechen</button><button class="btn warn" data-f7pfablehnengo="'+esc(id)+'">Ablehnen</button>'); }
 /* Zeit im Postfach: beim Verlassen der Seite mit 400 P/h gutschreiben (ab einer Minute) */
-function f7PostfachVerlassen(){ if(!F7.pfSeit) return; const min=(Date.now()-F7.pfSeit)/60000; F7.pfSeit=null; if(min>=1 && tagOffen()){ const p=Math.round(min/60*400); try{ e4BonusBuchen(null, p, 'Postfach-Zeit '+Math.round(min)+' Min'); }catch(e){} } }
+function f7PostfachVerlassen(){ if(!F7.pfSeit) return; const min=(Date.now()-F7.pfSeit)/60000; F7.pfSeit=null; if(min>=1 && tagOffen()){ const p=Math.round(min/60*400); try{ e4BonusBuchen(null, p, 'Postfach-Zeit '+fmtDauer(min)); }catch(e){} } }
 /* ── 7.6 · Abhaken: Wann · Schritte · Folgeaufgabe · Punkte · Kommentar ── */
 renderAbhakDialog=function(){
   const t=abhakTmp, k=S.karten.find(x=>x.id===t.kid); if(!k) return;
@@ -7979,8 +7979,8 @@ function f7PlanHtml(){
     const name=(ICON[b.typ]||'📦')+' '+esc(b.name||BLOCK_TYP_NAME[b.typ]||'Block');
     h+='<div class="f7-b"><div class="tm'+(jetzt?' jetzt':'')+'">'+anFmtUhr(b.von)+(jetzt ? ' <br>jetzt' : '')+'</div><div class="bx '+typ+(fertig?' done':'')+(jetzt?' now':'')+'">';   // Hotfix 27 §7.1: Leerzeichen vor dem Umbruch (Standard-Blöcke füllen den Zeitstrahl; Harness liest den Text ohne <br>)
     if(fertig){ h+='<div class="bh">'+name+'<span>'+(ist && ist.erl ? ist.erl+' ✓' : '')+(ist && ist.gesch ? ' · '+ist.gesch+' geschoben' : '')+(!ist || (!ist.erl && !ist.gesch) ? '✓' : '')+'</span></div>';
-      if(ist && ist.von!=null){ const abw=Math.round((ist.von-b.von)*60); h+='<div class="ist">Ist '+anFmtUhr(ist.von)+'–'+anFmtUhr(ist.bis)+' Uhr · '+fmtDauer((ist.bis-ist.von)*60)+(abw ? ' · <span class="'+(abw>0?'o':'g')+'">'+(abw>0?'+':'−')+Math.abs(abw)+' Min.</span>' : '')+'</div>'; } else h+='<div class="ist">keine Sitzung</div>'; }
-    else { h+='<div class="bh">'+name+'<span>'+(jetzt ? 'bis '+anFmtUhr(b.bis)+' Uhr' : fmtDauer((b.bis-b.von)*60))+'</span></div>';
+      if(ist && ist.von!=null){ const abw=Math.round((ist.von-b.von)*60); h+='<div class="ist">Ist '+anFmtUhr(ist.von)+'–'+fmtUhrX(ist.bis)+' · '+fmtDauer((ist.bis-ist.von)*60)+(abw ? ' · <span class="'+(abw>0?'o':'g')+'">'+(abw>0?'+':'−')+Math.abs(abw)+' Min.</span>' : '')+'</div>'; } else h+='<div class="ist">keine Sitzung</div>'; }
+    else { h+='<div class="bh">'+name+'<span>'+(jetzt ? 'bis '+fmtUhrX(b.bis) : fmtDauer((b.bis-b.von)*60))+'</span></div>';
       karten.forEach(k=>{ const erl=k.status==='erledigt', laeuft=S.fokus && S.fokus.laeuft && S.fokus.karteId===k.id, pz=S.tag && S.tag.pause && S.tag.pause.karteId===k.id && laeuft;
         const rechts=erl ? '<small class="ok">✓ '+fmtUhr((k.abschluesse||[]).slice(-1)[0] && (k.abschluesse||[]).slice(-1)[0].ts || jetztIso())+'</small>' : pz ? '<small class="run">▶ bis '+fmtUhr(S.tag.pause.bis)+'</small>' : laeuft ? '<small class="run">▶ läuft</small>' : '<small>'+(num(k.sollMin)>0 ? fmtDauer(Math.max(0, num(k.sollMin)-heuteInvestiertMin(k))) : (istTickbar(k) ? Math.max(tickAnzahlHeute(k), num(k.ticksHeute))+'×' : ''))+'</small>';
         h+='<div class="it" data-klfokus="'+k.id+'"><span>'+(k.erholung?'🌿 ':f7Onramps().some(o=>o.id===k.id)?'🚀 ':k.domain==='dfm' && matrixFeldVon(k)==='ziel'?'🎯 ':'')+esc(k.titel||'?')+(f7Onramps().some(o=>o.id===k.id)?' · Onramp':'')+'</span>'+rechts+'</div>'; });
@@ -8183,7 +8183,7 @@ function ausstellungHtml(){
   h+='<div class="f8-box"><h5><span>Outfits erreicht</span><span>'+erN+' / '+AVATAR_BILDER.length+'</span></h5><div class="av">'+AVATAR_BILDER.map((b,i)=>'<div class="'+(er[i+1]?'':'off')+'"><img src="'+b+'" alt="" loading="lazy">'+(i+1)+'</div>').join('')+'</div></div>';
   const fertig=(A.fertig||[]).slice().sort((a,b)=>a-b), ku=[]; fertig.forEach(n=>ku.push({ n, fertig:true })); if(fertig.indexOf(A.kulisse)<0) ku.push({ n:A.kulisse, fertig:false });
   h+='<div class="f8-box"><h5><span>Kulissen</span><span>'+fertig.length+' fertig · '+(fertig.indexOf(A.kulisse)<0 ? '1 im Ausmalen' : 'nächste frei')+'</span></h5><div class="ku">'+ku.map(x=>{ const nn=String(x.n).padStart(2,'0'), kf=(A.kulissenFertig||[]).find(q=>q.kulisse===x.n);
-    return '<div class="'+(x.fertig?'':'off')+'"><img src="img/kulissen/bg'+nn+'_farbig.jpg" alt="" loading="lazy"><span>Kulisse '+x.n+' · '+(x.fertig ? (kf && kf.ts ? anKurzDatum(String(kf.ts).slice(0,10)) : 'fertig') : Math.round(st.anteil*100)+' %')+'</span></div>'; }).join('')+'</div></div>';
+    return '<div class="'+(x.fertig?'':'off')+'"><img src="img/kulissen/bg'+nn+'_farbig.jpg" alt="" loading="lazy"><span>Kulisse '+x.n+' · '+(x.fertig ? (kf && kf.ts ? anKurzDatum(String(kf.ts).slice(0,10)) : 'fertig') : fmtProzent(st.anteil*100))+'</span></div>'; }).join('')+'</div></div>';
   const gesamt=KAT_KEYS.reduce((a,kk)=>a+stufenGekauft(kk),0), max=KAT_KEYS.reduce((a,kk)=>a+BELOHNUNG[kk].stufen.length,0);
   h+='<div class="f8-box"><h5><span>Gekauft</span><span>'+gesamt+' von '+max+' Stufen</span></h5><div class="ob">'+KAT_KEYS.map(kk=>{ const g=stufenGekauft(kk); return '<div class="'+(g?'':'off')+'">'+objBildHtml(kk, Math.max(1,g))+'<span>'+esc(BELOHNUNG[kk].name)+(g?' '+g:'')+'</span></div>'; }).join('')+
     APP_AVATAR.filter(a=>appGekauft(a.key)).map(a=>'<div><div class="pv" style="'+a.pv+'"></div><span>'+esc(a.name.split(' ')[0])+'</span></div>').join('')+'</div></div>';
@@ -8327,7 +8327,7 @@ function renderTagesuebergang(){
   }
   if(st===2){
     const p=Math.round(tagesPunkteLive()), zd=zielUndIstHeute('dfm'), zp=zielUndIstHeute('privat');
-    if(vortag) h+='<p class="d">Der Vortag <b>'+esc(f11Datum(S.tag.datum))+'</b> wird gebucht: <b>'+fmtP(p)+' P</b>'+(zd && zd.ziel ? ' · DFM '+fmtP(Math.round(zd.ist))+' von '+fmtP(Math.round(zd.ziel)) : '')+(zp && zp.ziel ? ' · Privat '+fmtP(Math.round(zp.ist))+' von '+fmtP(Math.round(zp.ziel)) : '')+'. Routinen werden gewertet, die Bilanz geht nach FocusSystem. Danach beginnt der neue Tag'+(F11.auf && F11.auf.akku!=null ? ' mit Akku '+Math.round(num(F11.auf.akku))+' %' : '')+'.</p>'+
+    if(vortag) h+='<p class="d">Der Vortag <b>'+esc(f11Datum(S.tag.datum))+'</b> wird gebucht: <b>'+fmtP(p)+' P</b>'+(zd && zd.ziel ? ' · DFM '+fmtP(Math.round(zd.ist))+' von '+fmtP(Math.round(zd.ziel)) : '')+(zp && zp.ziel ? ' · Privat '+fmtP(Math.round(zp.ist))+' von '+fmtP(Math.round(zp.ziel)) : '')+'. Routinen werden gewertet, die Bilanz geht nach FocusSystem. Danach beginnt der neue Tag'+(F11.auf && F11.auf.akku!=null ? ' mit Akku '+fmtProzent(num(F11.auf.akku)) : '')+'.</p>'+
       '<div class="hint">Abzüge gibt es nur für Verpasstes ohne Grund, in Münzen. Übersprungenes kostet nichts.</div>';
     else h+='<div class="leer">Der Vortag ist gebucht. Heute läuft seit '+(S.tag && S.tag.startTs ? belUhr(kalStunde(S.tag.startTs)) : '—')+'.</div>';
     openSheet('☀️ Tagesübergang', h, '<button class="btn ghost sm" data-f11schritt="1">‹ Reste</button>'+(vortag ? '<button class="btn prim" data-f11buchen="1">Vortag buchen · Tag starten</button>' : '<button class="btn prim" data-f11schritt="3">Weiter · Feedback</button>')); return;
@@ -8370,7 +8370,7 @@ function f11VortagBuchen(){
     if(p && p.then) p.then(r=>{ f11Log('chat', r && r.sofort ? 'gesendet' : (r && r.wartend ? 'wartend' : 'ohne Antwort')); f11ChatBestaetigt(r); }).catch(e=>f11Log('chat', 'Fehler: '+((e&&e.message)||e))); }
   catch(e){ f11Log('chat', 'Fehler: '+((e&&e.message)||e)); }
   F11.auf=null; renderAlles();
-  if(m) toast('☀️ Vortag gebucht · Tag gestartet'+(a.akku!=null ? ' · Akku '+Math.round(num(a.akku))+' %' : ''));
+  if(m) toast('☀️ Vortag gebucht · Tag gestartet'+(a.akku!=null ? ' · Akku '+fmtProzent(num(a.akku)) : ''));
   setTimeout(()=>oeffneTagesuebergang(3), 250);
 }
 /* Die Tagesbilanz des gebuchten Tages nach FocusSystem (privat.tagesbilanz): ein Datensatz je Tag, vorhandener wird fortgeschrieben */
@@ -8463,7 +8463,7 @@ function oeffneReflexion(){
     '<div class="field"><label>'+esc(reflexionsFrage(1))+'</label><textarea id="f11Gab" style="min-height:54px">'+esc(r.energieGegeben||'')+'</textarea></div>'+
     '<div class="field"><label>'+esc(reflexionsFrage(2))+'</label><textarea id="f11Kost" style="min-height:54px">'+esc(r.energieGekostet||'')+'</textarea></div>';
   openSheet('🌙 Reflexion', h, '<button class="btn ghost sm" data-close="1">Später</button><button class="btn prim" data-f11reflexion="1">Speichern</button>');
-  const s=el('f11Akku'); if(s) s.addEventListener('input', ()=>{ const v=el('f11AkkuV'); if(v) v.textContent=Math.round(num(s.value))+' %'; });
+  const s=el('f11Akku'); if(s) s.addEventListener('input', ()=>{ const v=el('f11AkkuV'); if(v) v.textContent=fmtProzent(num(s.value)); });
 }
 function f11ReflexionSpeichern(){
   const a=abschlussV3Stand(); if(!a) return;
@@ -8471,7 +8471,7 @@ function f11ReflexionSpeichern(){
   if(a.reflexion.akku!=null) S.tag.akku=Math.round(a.reflexion.akku);
   try{ const k=reflexionKarte(); if(k && k.status==='offen' && tickAnzahlHeute(k)===0) routineTick(k, {still:true}); }catch(e){}
   saveTag(); closeSheet(); renderAlles(); toast('🌙 Reflexion gespeichert');
-  try{ const r=a.reflexion; if(r.wort || r.energieGegeben || r.energieGekostet) f12TrainerSenden('Reflexion: '+[r.wort, r.energieGegeben ? 'Energie gegeben: '+r.energieGegeben : '', r.energieGekostet ? 'Energie gekostet: '+r.energieGekostet : ''].filter(Boolean).join(' · ')+' · Akku '+Math.round(num(r.akku))+' %', { anlass:'Reflexion' }); }catch(e){}   // 4.1 §9.2
+  try{ const r=a.reflexion; if(r.wort || r.energieGegeben || r.energieGekostet) f12TrainerSenden('Reflexion: '+[r.wort, r.energieGegeben ? 'Energie gegeben: '+r.energieGegeben : '', r.energieGekostet ? 'Energie gekostet: '+r.energieGekostet : ''].filter(Boolean).join(' · ')+' · Akku '+fmtProzent(num(r.akku)), { anlass:'Reflexion' }); }catch(e){}   // 4.1 §9.2
 }
 /* ── Geschafft: nach „Schlafen starten" nur Erreichtes — erledigte Karten, Punkte, Ziele ── */
 function geschafftHtml(){
@@ -9144,7 +9144,7 @@ function f15KetteZeilenHtml(){
   const l=f15KetteKarten(); if(!l.length) return '<div class="leer">keine offene Agenten-Karte</div>';
   return '<div class="f15-sort">Sortiert nach Dringlichkeit</div>'+l.map(r=>{ const a=f15Laeuft(r.id), runde=f15Runde(r);
     if(a) return '<div class="f15-lauf" data-f15laeuft="'+esc(r.id)+'"><span class="f15-kreis"></span><div><b>'+esc(r.Titel||'')+'</b><small>'+esc(r.Agent||'Agent')+' arbeitet an Runde '+(runde+1)+' …</small></div></div>';
-    const meta=[r.Agent, r.Art, 'Runde '+runde, r['Sicherheit %']!=null ? Math.round(num(r['Sicherheit %']))+' %' : null].filter(Boolean).join(' · ');
+    const meta=[r.Agent, r.Art, 'Runde '+runde, r['Sicherheit %']!=null ? fmtProzent(num(r['Sicherheit %'])) : null].filter(Boolean).join(' · ');
     return '<div class="kl-z f15-kr" data-f15karte="'+esc(r.id)+'" data-f15auskette="1" style="--fam:'+FARBE.BLAU+';--famb:'+farbeAlpha(FARBE.BLAU, .18)+';--prio:'+FARBE.BLAU+';--rand:'+FARBE.ORANGE+'"><div class="kl-t"><b class="kl-titel">'+esc(r.Titel||'')+'</b><span class="kl-meta">'+esc(meta)+'</span></div><span class="pf">›</span></div>'; }).join('');
 }
 /* §7.4 · die Kette setzen und öffnen (Ebene „Karten“ mit der Kettenliste) */
@@ -9183,7 +9183,7 @@ function f15KarteHtml(){
   const kopf=(titel, meta)=>'<div class="f15-kopf"><b>'+titel+'</b><span class="meta">'+meta+'</span><button class="f16-kchat" data-f16kchat="'+esc(K.id)+'">💬 Chat zur Karte</button><button class="f15-zu" data-e1zu="1">Schließen</button></div>';   // Hotfix 16 §5.4
   if(!r) return kopf('Karte', '')+'<div class="f15-ak"><div class="leer">'+(FSLive.gekoppelt() ? 'lädt aus FocusSystem …' : 'nicht gekoppelt')+'</div></div><div class="f15-knoepfe"></div>';
   const erledigt=String(r.Status||'').toLowerCase()==='erledigt', opts=f15Optionen(r['Output/Entwurf']), runde=f15Runde(r), zeit=r.erstellt_am ? f12Uhrzeit(r.erstellt_am) : '';
-  let h=kopf(esc(r.Art||'Karte'), esc(r.Agent||'')+(r['Sicherheit %']!=null ? ' · '+Math.round(num(r['Sicherheit %']))+' %' : ''));
+  let h=kopf(esc(r.Art||'Karte'), esc(r.Agent||'')+(r['Sicherheit %']!=null ? ' · '+fmtProzent(num(r['Sicherheit %'])) : ''));
   h+='<div class="f15-ak">';
   // §5.3 Verlauf
   const fr=f15VorgaengerKette(r), auf=!!F15.verlaufAuf[K.id];
@@ -9328,7 +9328,7 @@ function f4nFeld1Html(konto_, pst, akku, zustand){
   let aus='', hex='#9a9ca2'; try{ const cd=topfCountdown(), A=ausmalState(), t=A.toepfe[A.aktiverTopf], D=ausmalDaten(A.kulisse); const f=t && t.farbe!=null && D ? (D.json.farben||[]).find(x=>x.i===t.farbe) : null; hex=f && f.hex ? f.hex : hex; aus=cd.fehlt==null ? '—' : (cd.fehlt<=0 ? '✓ malbar' : fmtP(cd.fehlt)+' bis Ausmalen'); }catch(e){ aus='—'; }
   const amp={ gruen:FARBE.GRUEN, gelb:FARBE.GELB, rot:FARBE.ROT, grau:FARBE.GRAU }[zustand]||FARBE.GRAU;
   const pf=pst.offen>0 ? '<div class="pfx voll'+(pst.dringend>0 ? ' dr' : '')+'"><span class="em">📥</span><b>'+pst.offen+'</b></div>'
-    : '<div class="pfx akku"><span class="bat"><span style="width:'+Math.round(Math.max(0, Math.min(100, num(akku))))+'%"></span></span><b>'+(akku!=null ? Math.round(akku)+' %' : '— %')+'</b></div>';
+    : '<div class="pfx akku"><span class="bat"><span style="width:'+Math.round(Math.max(0, Math.min(100, num(akku))))+'%"></span></span><b>'+(akku!=null ? fmtProzent(akku) : '— %')+'</b></div>';
   return '<div class="b1" data-f4postfach="1"><span class="amp2" title="Verbindung" style="background:'+amp+'"></span><div class="m1" id="sZKonto" data-w="'+Math.round(konto_)+'"><span style="color:'+FARBE.GOLD+'">'+MZ+'</span> '+fmtP(Math.round(konto_))+'</div><div class="m2"><i style="background:'+hex+'"></i>'+esc(aus)+'</div>'+pf+'</div>';
 }
 function f4nBandHtml(br, W, pst){
@@ -10782,7 +10782,7 @@ function akkuQuickSpeichern(){
     }
   }
   saveMeta(); saveTag(); closeSheet(); renderAlles();
-  toast('🔋 '+Math.round(neu)+' %'+(kom?' · Kommentar gespeichert':''));
+  toast('🔋 '+fmtProzent(neu)+(kom?' · Kommentar gespeichert':''));
 }
 /* ══════════════════════════════════════════════════════════════════════
    §1.2/§1.3 (v2.0.0) · DIE EIGENE POSITION
@@ -13299,7 +13299,7 @@ function schlafUmschalten(){
     const n=schlafStoppen();
     toast(!n ? 'Schlafen gestoppt'
       : n.verworfen ? (n.fehltipp ? 'Fehltipp verworfen — kein Schlaf, keine Buchung, keine Schlafschuld' : 'Zu kurz für eine Nacht (unter 60 Min) — verworfen')
-      : ('Aufgewacht · '+hMin(n.dauerMin)+' Std · '+n.punkte+' P'+(n.gebucht?'':' (zählen zum neuen Tag)')));
+      : ('Aufgewacht · '+fmtDauer(n.dauerMin)+' · '+n.punkte+' P'+(n.gebucht?'':' (zählen zum neuen Tag)')));
   } else {
     // §2 (v3.7.3): „Schlafen" schliesst den Tag NICHT mehr endgueltig und oeffnet keinen Nachtrag-Export — alle Nachträge nach dem
     // Abschluss (auch nach dem Schlafen-Start) gehen mit der Schlafdauer ins nächste Delta; endgültig schliesst nur „Aufstehen" (§6 v3.7.2)
@@ -13426,7 +13426,7 @@ function fokusTacho(k){
     rotArc.setAttribute('opacity', ueber>0 ? '1' : '0');   // runde Linienenden zeichnen auch bei Laenge 0 einen Punkt
     rest.textContent = restSek>=0 ? uhrKurz(restSek) : '+'+uhrKurz(-restSek);
     rest.className='w trest'+(restSek<0?' rot':'');
-    sub.textContent = (restSek>=0 ? 'noch offen von ' : 'über Soll von ')+Math.round(geplant)+' Min';
+    sub.textContent = (restSek>=0 ? 'noch offen von ' : 'über Soll von ')+fmtDauer(geplant);
     setzeKopf(dot, halo, (pct%1), pct>=1 ? FARBE.ROT : '#3ecf8e');
   } else {
     const frac=(sek%60)/60;
@@ -13459,7 +13459,7 @@ function fokusStats(k){
   const zi=zielUndIstHeute(), istHeute=(zi.we?zi.ist:punkteHeuteAnzeige()), ziel=zi.ziel;
   // §6 (v2.6.0): exakt mit Tausenderpunkt („2.534/5.000") — kein „k" mehr in der Fokusansicht
   // (die Zahl steht allein — „16.882/5.800" passte bei 375 px nicht in die Kachel)
-  if(el('tPktW')){ el('tPktW').textContent=fmtP(istHeute); el('tPktSub').textContent='von '+fmtP(ziel)+' · '+Math.round(istHeute/ziel*100)+' %'; }
+  if(el('tPktW')){ el('tPktW').textContent=fmtP(istHeute); el('tPktSub').textContent='von '+fmtP(ziel)+' · '+fmtProzent(istHeute/ziel*100); }
   // §2 (v2.6.0): die Tempo-Leiste lebt mit dem Sekundentakt
   if(el('f4KarteTempo')){ try{ el('f4KarteTempo').innerHTML=f4KartenTempoHtml(k); }catch(e){} }   // 4.0 · Paket 5 (03): Tempo der Karte
   let zeitIst=0, zeitPlan=0; S.karten.forEach(x=>{ if(!imTagesstrom(x)) return; zeitIst+=heuteInvestiertMin(x); zeitPlan+=num(x.sollMin); });
@@ -13913,7 +13913,7 @@ function renderStatusSheet(){
           '<span class="av-bar"><i style="width:'+Math.round(Math.min(1,zielUndIstHeute().ist/Math.max(1,zielTagGesamt()))*100)+'%;background:var(--cyan)"></i></span></div>'
         : '<div class="stsh-k"><span>Rest im Fenster</span><b>'+tZeitKurz(restStd*60)+'</b><span>'+(tagesRahmen()?'aus dem Tagesrahmen':'Form ab Start '+sollFensterAktiv().map(f=>Math.round(f[0])+'–'+Math.round(f[1])).join(' · ')+' Uhr')+'</span>'+
           '<span class="av-bar"><i style="width:'+fensterPct+'%;background:var(--mut2)"></i></span></div>')+
-      '<div class="stsh-k"><span>Noch drin</span><b>'+(weHeute?(fmtKurzP(Math.max(0,zielTagGesamt()-zielUndIstHeute().ist))+' P'):(nochDrin!=null?'≈ '+Math.round(nochDrin)+' P':'–'))+'</b><span>'+(weHeute?'Rest im WE-Budget':(tempo!=null?'Median-Tempo '+Math.round(tempo)+' P/Std':'sammelt noch Daten'))+'</span>'+
+      '<div class="stsh-k"><span>Noch drin</span><b>'+(weHeute?(fmtP(Math.max(0,zielTagGesamt()-zielUndIstHeute().ist))+' P'):(nochDrin!=null?'≈ '+Math.round(nochDrin)+' P':'–'))+'</b><span>'+(weHeute?'Rest im WE-Budget':(tempo!=null?'Median-Tempo '+Math.round(tempo)+' P/Std':'sammelt noch Daten'))+'</span>'+
         '<span class="av-bar"><i style="width:'+drinPct+'%;background:var(--blue)"></i></span></div>'+
       '<div class="stsh-k"><span>Nächstes Outfit</span><b>'+(fNaechst!=null?fNaechst+' P':'—')+'</b><span>'+(outfit<20?'bis Outfit '+(outfit+1):'Frack an 🤵')+'</span>'+
         '<span class="av-bar"><i style="width:'+stufePct+'%;background:'+av.akzent+'"></i></span></div>'+
@@ -14985,7 +14985,7 @@ function kartenZeileHtml(k, opt){
   if(k && k.std42===true && !rolleMitEigenemWeg(k)) return kartenZeile42Html(k, opt);   // Karten-Standard 4.2 §4: eigene Zeile; Karten ohne std42 wie bisher · Hotfix 24 §2.1: Rollenkarten behalten die 4.1.14-Zeile
   const fam=famFarbe(k), laeuft=uhrLaeuftAuf(k), st=kartenStatusHeute(k), fertig=st==='erledigt', ueber=st==='zielErreicht', art=kartenArt(k), tickbar=istTickbar(k);
   const ticks=Math.max(tickAnzahlHeute(k), num(k.ticksHeute)), limit=num(k.tageslimit);
-  const unter=(k.domain==='privat'?'Privat':'DFM')+' · '+(istPflicht(k) ? 'Pflicht' : art!=='Aufgabe' ? art : (num(k.sollMin)>0 ? Math.round(num(k.sollMin))+' Min' : MX_FELD_NAME[matrixFeldVon(k)]));
+  const unter=(k.domain==='privat'?'Privat':'DFM')+' · '+(istPflicht(k) ? 'Pflicht' : art!=='Aufgabe' ? art : (num(k.sollMin)>0 ? fmtDauer(num(k.sollMin)) : MX_FELD_NAME[matrixFeldVon(k)]));
   const rechts = tickbar
     ? '<button class="kl-plus" data-kltick="'+k.id+'" aria-label="Tick +1"><b'+(limit>0 && ticks>limit?' style="color:'+FARBE.UEBER+'"':'')+'>'+ticks+'</b><em>+</em></button>'
     : '<span class="kl-zeit" data-klzeit="'+k.id+'">'+uhrKurz(heuteInvestiertMin(k)*60)+'</span>';
@@ -15689,9 +15689,9 @@ function oeffneAufstehen(){
   const v=Math.max(0, Math.min(100, prog!=null ? prog : (S.tag && S.tag.akku!=null ? num(S.tag.akku) : 70)));
   aufstehenTmp={ akku:v, prog, tapTs, nacht };
   let info;
-  if(z.laeuft) info='Schlafen läuft seit '+belUhr(kalStunde(z.laeuft.startTs))+' ('+hMin((Date.now()-Date.parse(z.laeuft.startTs))/60000)+' Std) — es stoppt mit dem Aufstehen.';
-  else if(nacht) info='Letzte Nacht: '+hMin(nacht.dauerMin)+' Std · '+nacht.punkte+' P.';
-  else if(z.letzte && !z.letzte.gebucht) info='Letzte Nacht: '+hMin(z.letzte.dauerMin)+' Std · '+z.letzte.punkte+' P.';
+  if(z.laeuft) info='Schlafen läuft seit '+belUhr(kalStunde(z.laeuft.startTs))+' ('+fmtDauer((Date.now()-Date.parse(z.laeuft.startTs))/60000)+') — es stoppt mit dem Aufstehen.';
+  else if(nacht) info='Letzte Nacht: '+fmtDauer(nacht.dauerMin)+' · '+nacht.punkte+' P.';
+  else if(z.letzte && !z.letzte.gebucht) info='Letzte Nacht: '+fmtDauer(z.letzte.dauerMin)+' · '+z.letzte.punkte+' P.';
   else info='„Schlafen" lief heute Nacht nicht — wann bist du eingeschlafen?';
   // §3 (v3.2.0): lief keine Schlafen-Uhr, fragt die App einmal nach der Einschlafzeit (Vorgabe: Ende des Vortags)
   const frageSchlaf=!nacht && !z.laeuft && !(z.letzte && !z.letzte.gebucht);
@@ -15705,7 +15705,7 @@ function oeffneAufstehen(){
     (frageSchlaf ? '<div class="field"><label>Wann eingeschlafen?</label><input type="time" id="aufEinschlaf" value="'+esc(vEnde ? belUhr(kalStunde(vEnde)) : '23:00')+'" style="min-height:44px">'+
       '<div class="hint">Die Nacht wird von dieser Zeit bis jetzt gebucht (Punkte, Schlafschuld). Leer lassen = keine Nacht.</div></div>' : '');
   openSheet('☀️ Aufstehen und in den Tag starten', h, '<button class="btn ghost sm" data-close="1">Abbrechen</button><button class="btn prim" data-aufgo="1">Aufstehen</button>');
-  const r=el('aufAkku'); if(r) r.addEventListener('input',()=>{ aufstehenTmp.akku=num(r.value); const vv=el('aufAkkuV'); if(vv) vv.textContent=Math.round(num(r.value))+' %'; });
+  const r=el('aufAkku'); if(r) r.addEventListener('input',()=>{ aufstehenTmp.akku=num(r.value); const vv=el('aufAkkuV'); if(vv) vv.textContent=fmtProzent(num(r.value)); });
   if(nacht) renderAlles();
 }
 function aufstehenBestaetigenUI(){
@@ -15715,7 +15715,7 @@ function aufstehenBestaetigenUI(){
   aufstehenTmp=null; closeSheet();
   const m=aufstehenBestaetigen(a, { einschlafUm:ein||null, kommentar:kom, tapTs:t.tapTs||null, nacht:t.nacht||null, prog });
   renderAlles();
-  if(m) toast('☀️ Tag gestartet · Akku '+Math.round(num(a))+' %'+(prog!=null?' · Prognose '+prog+' %':'')+(m.schlafPunkte!=null?' · Schlaf '+m.schlafPunkte+' P':''));
+  if(m) toast('☀️ Tag gestartet · Akku '+fmtProzent(num(a))+(prog!=null?' · Prognose '+prog+' %':'')+(m.schlafPunkte!=null?' · Schlaf '+m.schlafPunkte+' P':''));
 }
 /* §3 (v3.4.0): das Kommentarfeld „für Claude" — eine Komponente fuer Tagesabschluss und Aufstehen */
 function claudeKommentarFeld(id, wert, label, platzhalter){
@@ -18271,7 +18271,7 @@ function abschlussMarkdown(){
   const zeilen=[kopf, '', '# Tagesabschluss '+(S.tag?S.tag.datum:''), ''];
   zeilen.push('- App: '+UI_VERSION+' · Build '+APP_BUILD);
   zeilen.push('- Punkte heute: **'+fmtP(tagesPunkteLive())+'** (DFM '+fmtP(tagesPunkteDomain('dfm'))+' · Privat '+fmtP(tagesPunkteDomain('privat'))+')');
-  if(r.akku!=null) zeilen.push('- Akku am Abend: '+Math.round(r.akku)+' %');
+  if(r.akku!=null) zeilen.push('- Akku am Abend: '+fmtProzent(r.akku));
   if(r.wort) zeilen.push('- '+reflexionsFrage(0)+' '+r.wort);
   if(r.energieGegeben) zeilen.push('- '+reflexionsFrage(1)+' '+r.energieGegeben);
   if(r.energieGekostet) zeilen.push('- '+reflexionsFrage(2)+' '+r.energieGekostet);
@@ -19686,7 +19686,7 @@ function korrekturAnwenden(kx, abgewiesen, postfachKarte){   // Hotfix 30 §2.1:
       DB.set('intraday', S.intraday);
     }
     saveMeta();
-    zeilen.push('Nacht nachgetragen '+belUhr(kalStunde(eintrag.startTs))+'–'+belUhr(kalStunde(eintrag.endeTs))+' · '+hMin(eintrag.dauerMin)+' Std · '+fmtP(punkte)+' P'+(alt ? ' (ersetzt, '+(dP>=0?'+':'−')+fmtP(Math.abs(dP))+')' : '')+' · Tag '+tagD+' · ältere Nacht — Schuld unverändert');
+    zeilen.push('Nacht nachgetragen '+belUhr(kalStunde(eintrag.startTs))+'–'+belUhr(kalStunde(eintrag.endeTs))+' · '+fmtDauer(eintrag.dauerMin)+' · '+fmtP(punkte)+' P'+(alt ? ' (ersetzt, '+(dP>=0?'+':'−')+fmtP(Math.abs(dP))+')' : '')+' · Tag '+tagD+' · ältere Nacht — Schuld unverändert');
   };
   // Hotfix 30.2 §1.2 (15.11.2026) · Nacht eines VERGANGENEN Tags, die neuer ist als meta.schlaf.letzte (schlafNachtSetzen: neuer:true): sie ist die
   //   letzte Nacht (Schlafschuld wie bisher), wird aber nicht über schlafPunkteBuchen auf heute gebucht, sondern auf den Snapshot des App-Tags
@@ -19710,7 +19710,7 @@ function korrekturAnwenden(kx, abgewiesen, postfachKarte){   // Hotfix 30 §2.1:
       DB.set('intraday', S.intraday);
     }
     saveMeta();
-    zeilen.push('Nacht nachgetragen '+belUhr(kalStunde(n.startTs))+'–'+belUhr(kalStunde(n.endeTs))+' · '+hMin(n.dauerMin)+' Std · '+fmtP(n.punkte)+' P · Tag '+tagD+' · Schlafschuld '+fbZahl(r.schuldVor,1)+' → '+fbZahl(r.schuldNach,1)+' Std');
+    zeilen.push('Nacht nachgetragen '+belUhr(kalStunde(n.startTs))+'–'+belUhr(kalStunde(n.endeTs))+' · '+fmtDauer(n.dauerMin)+' · '+fmtP(n.punkte)+' P · Tag '+tagD+' · Schlafschuld '+fbZahl(r.schuldVor,1)+' → '+fbZahl(r.schuldNach,1)+' Std');
   };
   // §3 (v3.2.0): eine Sitzung auf „Schlafen" ist eine NACHT — sie ersetzt dieselbe Nacht und rechnet die Schlafschuld neu
   const nachtKorrektur=(sz, was)=>{
@@ -19742,7 +19742,7 @@ function korrekturAnwenden(kx, abgewiesen, postfachKarte){   // Hotfix 30 §2.1:
       }
     } else if(!r.ersetzt && !n.gebucht) schlafPunkteBuchen();   // eine neue Nacht zaehlt zum Tag, der nach ihr begann
     nachtMerken(n);   // Hotfix 30 §4.1: auch die als „letzte" gebuchte Korrektur-Nacht steht in korrekturNaechte (alsLetzte, mit dem Tag der Buchung) — ein zweites Einspielen nach einer neueren Nacht findet sie und bucht nichts doppelt
-    zeilen.push('Nacht '+belUhr(kalStunde(n.startTs))+'–'+belUhr(kalStunde(n.endeTs))+' · '+hMin(n.dauerMin)+' Std · '+fmtP(n.punkte)+' P'+(dP?' ('+(dP>=0?'+':'−')+fmtP(Math.abs(dP))+')':'')+
+    zeilen.push('Nacht '+belUhr(kalStunde(n.startTs))+'–'+belUhr(kalStunde(n.endeTs))+' · '+fmtDauer(n.dauerMin)+' · '+fmtP(n.punkte)+' P'+(dP?' ('+(dP>=0?'+':'−')+fmtP(Math.abs(dP))+')':'')+
       ' · Schlafschuld '+fbZahl(r.schuldVor,1)+' → '+fbZahl(r.schuldNach,1)+' Std'+(r.neuer?'':' (ältere Nacht — Schuld unverändert)'));
   };
   // ── Sitzungen ──
@@ -23716,7 +23716,7 @@ function belShopHtml(){
     if(gek>=1){
       const kauf=(S.belohnung.kaeufe||[]).filter(x=>x.kat===kk && num(x.stufe)===gek).slice(-1)[0];
       const teile=[]; if(kauf && kauf.datum) teile.push('gekauft am '+String(kauf.datum).slice(8,10)+'.'+String(kauf.datum).slice(5,7)+'.');
-      if(kauf && kauf.fokusMin!=null) teile.push('in '+hMin(kauf.fokusMin)+' Std erarbeitet');
+      if(kauf && kauf.fokusMin!=null) teile.push('in '+fmtDauer(kauf.fokusMin)+' erarbeitet');
       info+='<span>Zuletzt: <b class="w stufen-name">'+esc(stufeName(kk, gek))+'</b></span>'+(teile.length ? '<span>'+teile.join(' · ')+'</span>' : '');
     }
     if(sperre==='komplett') info+='<div class="nx">🏁 Alle zwölf Stufen gekauft</div>';
@@ -23795,7 +23795,7 @@ function heuteGehtMehrHtml(){
     else if(ks && ks.ziel) kaufS=''+MZ+' Nächster Kauf: '+esc(ks.ziel.name)+' Stufe '+ks.ziel.stufe+' · fehlen '+fmtP(Math.round(ks.fehlt))+'.'; }catch(e){ kaufS=''; }
   return '<div class="kach">'+
     heuteGehtKachel('Farbe', fmtP(Math.round(st.W)), '', farbeSub, hatTopf ? t.punkte/T*100 : 0, hatTopf ? D.hex[t.farbe] : FARBE.GRAU)+
-    heuteGehtKachel('Kulisse '+A.kulisse, Math.round(st.anteil*100)+' %', '', kulSub, st.anteil*100, verlauf(FARBE.GOLD))+rang+o20+'</div>'+
+    heuteGehtKachel('Kulisse '+A.kulisse, fmtProzent(st.anteil*100), '', kulSub, st.anteil*100, verlauf(FARBE.GOLD))+rang+o20+'</div>'+
     (akku ? '<div class="hg-satz">'+akku+'</div>' : '')+(kaufS ? '<div class="hg-satz">'+kaufS+'</div>' : '');
 }
 function stmHeuteGeht(F, dom){
@@ -24435,7 +24435,7 @@ function belMalmodusHtml(){
     '<div class="mal-farben">'+D.hex.map((hex,i)=>{ const n=st.offenJeFarbe[i]||0;
       return '<button class="mal-farbe'+(A.stationFarbe===i?' on':'')+(n?'':' aus')+'" data-malfarbe="'+i+'" '+(n?'':'disabled')+'><i style="background:'+hex+'"></i><span>'+(n?n:'✓')+'</span></button>'; }).join('')+'</div>'+
     '<div class="mal-ausgabe" aria-hidden="true"><div class="mal-schlitten" style="left:calc('+((A.aktiverTopf+0.5)/A.toepfe.length*100).toFixed(1)+'% - 28px)"><i class="mal-strahl'+(fliesst?' an':'')+'" style="background:'+stHex+'"></i></div></div>'+
-    '<div class="mal-toepfe">'+A.toepfe.map((t,i)=>{ const istAkt=i===A.aktiverTopf, Tt=topfFassungVon(t)||T, stand=topfVoll(t) ? 'voll' : ((t.farbe!=null && !topfLeer(t)) ? Math.round(t.punkte/Tt*100)+' %' : 'leer');   // §5 (v3.5.4): unter 2 % „leer" · §1 (v3.7.3): Fassung je Topf
+    '<div class="mal-toepfe">'+A.toepfe.map((t,i)=>{ const istAkt=i===A.aktiverTopf, Tt=topfFassungVon(t)||T, stand=topfVoll(t) ? 'voll' : ((t.farbe!=null && !topfLeer(t)) ? fmtProzent(t.punkte/Tt*100) : 'leer');   // §5 (v3.5.4): unter 2 % „leer" · §1 (v3.7.3): Fassung je Topf
       return '<div class="mal-topf'+(istAkt?' akt':'')+'" data-maltopf="'+i+'">'+topfSvg(t, istAkt?56:38, {weiss:istAkt})+'<span>'+(istAkt?'aktiv ':'')+stand+'</span></div>'; }).join('')+'</div>'+
     '<div class="mal-tankzeile"><span class="t">Tank</span><div class="mal-tankbar"><i style="width:'+(T ? Math.max(0, Math.min(100, num(A.tank)/(5*T)*100)).toFixed(1) : 0)+'%"></i></div><span class="w">'+fmtP(tankW)+'</span>'+
       '<button class="btn sm" data-tankverkauf="1"'+(tankW>0?'':' disabled')+'>Verkaufen · '+fmtP(tankM)+' '+MZ+'</button></div>'+
@@ -25048,7 +25048,7 @@ function heatmapHtml(wert, wochen){
   let h='<div class="hm"><div class="hm-r hm-kopf"><span></span>'+AN_WT.map(w=>'<span>'+w+'</span>').join('')+'</div>';
   for(let i=0;i<tage.length;i+=7){ const woche=tage.slice(i,i+7);
     h+='<div class="hm-r"><span class="hm-kw">KW '+isoKW(woche[0])+'</span>'+woche.map(dd=>{ const r=dd>heute ? undefined : wert(dd);
-      return '<span class="hm-c'+(dd===heute?' heute':'')+'" style="background:'+(dd>heute?'transparent':bewertungDiskret(r))+'" title="'+dd+(r!=null?' · '+Math.round(r*100)+' %':'')+'"></span>'; }).join('')+'</div>'; }
+      return '<span class="hm-c'+(dd===heute?' heute':'')+'" style="background:'+(dd>heute?'transparent':bewertungDiskret(r))+'" title="'+dd+(r!=null?' · '+fmtProzent(r*100):'')+'"></span>'; }).join('')+'</div>'; }
   h+='</div><div class="hm-leg"><span><i style="background:'+FARBE.ROT+'"></i>&lt; 75 %</span><span><i style="background:'+FARBE.ORANGE+'"></i><i style="background:'+FARBE.GELB+'"></i><i style="background:'+FARBE.GELBGRUEN+'"></i></span>'+
     '<span><i style="background:'+FARBE.GRUEN+'"></i>≥ 100 % Ziel</span><span><i style="background:'+FARBE.LEER+'"></i>kein Tag</span></div>';
   return h;
@@ -25121,13 +25121,13 @@ function stmLeistung(F,dom){
   let haupt=F.cur.length<3 ? anSammelt(F.cur.length,3) : tagesKurveSvg({ labels, roh:ph, einheit:'P/h', farbe:v=>diaAmpel(v, schwelle), flaeche:true,
     linien:[{y:schwelle, farbe:FARBE.WEISS, label:'R'+(rm.rang||1)}] });
   const r=(prevMed>0 && med!=null) ? med/prevMed : null, dp=anDeltaPct(med, prevMed);
-  const kpis=[ stKpi(anFmt(med||0),'Median P/h'), stKpi((r!=null?tempopfeilSvg(r,12)+' ':'')+(dp!=null?(dp>=0?'+':'')+Math.round(dp)+' %':'—'),'vs. Vorperiode', r!=null?tempopfeilStufe(r).c:null), stKpi(anFmt(best),'Bestwert') ];
+  const kpis=[ stKpi(anFmt(med||0),'Median P/h'), stKpi((r!=null?tempopfeilSvg(r,12)+' ':'')+(dp!=null?(dp>=0?'+':'')+fmtProzent(dp):'—'),'vs. Vorperiode', r!=null?tempopfeilStufe(r).c:null), stKpi(anFmt(best),'Bestwert') ];
   return statModul('leistung','Leistung · P/h je Tag', haupt, kpis, ()=>{
     // §4 Nr. 4 (v3.5.1): Tagespunkte als Ampel-Saeulen gegen das Tagesziel · Zielerreichung: Gesamt WEISS, DFM und Privat gestrichelt
     let h='<div class="stm-dh">Tagespunkte · Ampel gegen Tagesziel</div>'+tagesAmpelSaeulen(labels, F.cur.map(e=>anPunkte(e,dom)), F.cur.map(e=>anZiel(dom,e.datum)));
     const quote=d=>F.cur.map(e=>{ const z=anZiel(d,e.datum); return z>0 ? Math.max(0, num(anPunkte(e,d)))/z : null; });
     const top=Math.max(1.2, Math.min(3, Math.max.apply(null, quote('alle').concat(quote('dfm'), quote('privat')).map(v=>v||0))*1.08));
-    h+='<div class="stm-dh">Zielerreichung je Domäne</div>'+linienSvg({ labels, einheit:'% Ziel', yMax:top, fmt:v=>Math.round(v*100)+' %', linien:[{y:1, farbe:FARBE.WEISS, label:'100 %'}],
+    h+='<div class="stm-dh">Zielerreichung je Domäne</div>'+linienSvg({ labels, einheit:'% Ziel', yMax:top, fmt:v=>fmtProzent(v*100), linien:[{y:1, farbe:FARBE.WEISS, label:'100 %'}],
       serien:[{vals:quote('alle'), farbe:FARBE.WEISS},{vals:quote('dfm'), farbe:FARBE.BLAU, w:1.5, dash:'4 3'},{vals:quote('privat'), farbe:FARBE.LILA, w:1.5, dash:'4 3'}] })+
       '<div class="legende"><span><i style="background:'+FARBE.WEISS+';height:3px"></i>Gesamt</span><span><i style="border-top:2px dashed '+FARBE.BLAU+';height:0"></i>DFM</span>'+
       '<span><i style="border-top:2px dashed '+FARBE.LILA+';height:0"></i>Privat</span><span><i style="border-top:1px dotted '+FARBE.WEISS+';height:0"></i>100 %</span></div>';
@@ -25302,7 +25302,7 @@ function stmErholung(F,dom){
   haupt+='<div class="erh-bars"><i class="z" style="bottom:'+(ziel/maxMin*90).toFixed(1)+'px"></i>'+E.tage.map(d=>{ const m=E.je[d].min;
     return '<div class="col" title="'+d+'">'+Object.keys(m).map(id=>'<i style="height:'+(m[id]/maxMin*90).toFixed(1)+'px;background:'+farbe(id)+'"></i>').join('')+'</div>'; }).join('')+'</div>';
   haupt+='<div class="an-legend erh-leg">'+ids.map(id=>'<span><i style="background:'+farbe(id)+'"></i>'+esc(name(id))+'</span>').join('')+'<span>– – '+ziel+' Min</span></div>';
-  const kpis=[ stKpi(Math.round(minHeute)+' Min','Erholung heute', FARBE.GRUEN), stKpi(fmtP(Math.round(pHeute)),'Erholungspunkte heute'), stKpi('−'+fmtP(Math.round(pHeute*0.5)),'ACWR-Entlastung heute') ];
+  const kpis=[ stKpi(fmtDauer(minHeute),'Erholung heute', FARBE.GRUEN), stKpi(fmtP(Math.round(pHeute)),'Erholungspunkte heute'), stKpi('−'+fmtP(Math.round(pHeute*0.5)),'ACWR-Entlastung heute') ];
   return statModul('erholung','🌿 Erholung · 14 Tage', haupt, kpis, ()=>{
     let h='<div class="stm-dh">Je Tag · Erholungspunkte DFM / Privat · ACWR-Entlastung (× 0,5)</div><div class="erh-tab">';
     E.tage.slice().reverse().forEach(d=>{ const x=E.je[d], mn=Object.keys(x.min).reduce((a,k)=>a+x.min[k],0); if(!mn && !x.dfm && !x.privat) return;
@@ -25384,7 +25384,7 @@ function anModMatrixfaktor(F, dom){
     return '<div class="mf-z"><span class="nm">'+MATRIX_META[f].icon+' '+esc(MATRIX_META[f].name)+'</span><span class="mf-bahn"><i class="ohne" style="width:'+(q.ohne/mx*100).toFixed(1)+'%"></i><i class="mit" style="width:'+(q.mit/mx*100).toFixed(1)+'%;background:'+FELDF[f]+'"></i></span><b>×'+String(Math.round(q.faktor*100)/100).replace('.',',')+'</b></div>'; }).join('')+'</div>'+
     '<div class="an-legend"><span><i style="background:'+FARBE.GRAU+';opacity:.35"></i>Punkte ohne Faktor</span><span><i style="background:'+FARBE.WEISS+'"></i>mit Faktor (Feldfarbe nur hier)</span></div>';
   const eff=D.ohneGes>0 ? D.mitGes/D.ohneGes : null;
-  const kpis=[ stKpi(eff!=null?'×'+(Math.round(eff*100)/100).toFixed(2).replace('.',','):'—','effektiver Ø-Faktor'), stKpi('−'+anFmt(Math.max(0, D.ohneGes-D.mitGes)),'Punkte abgezogen'), stKpi(D.minGes>0?Math.round(D.minKlein/D.minGes*100)+' %':'—','Zeit auf Faktor < 1') ];
+  const kpis=[ stKpi(eff!=null?'×'+(Math.round(eff*100)/100).toFixed(2).replace('.',','):'—','effektiver Ø-Faktor'), stKpi('−'+anFmt(Math.max(0, D.ohneGes-D.mitGes)),'Punkte abgezogen'), stKpi(D.minGes>0?fmtProzent(D.minKlein/D.minGes*100):'—','Zeit auf Faktor < 1') ];
   // §3 (v3.5.4): die Kartenliste liegt in einer eigenen Vollbild-Ansicht (wie das Album ueber einen Knopf erreichbar); im Modul bleiben Balken und KPIs
   const n=matrixfaktorKarten(D).length;
   return statModul('matrixfaktor','Matrixfaktor · Punkte je Feld', haupt, kpis, ()=>
@@ -25571,7 +25571,7 @@ function akkuZurZeit(ts){
 function matrixPunktInfoHtml(i){
   const e=spurPunkte(matrixSpur())[i]; if(!e) return '';
   const uhr=String(new Date(Date.parse(e.ts)).toTimeString()).slice(0,5);
-  const pos=(num(e.x)>=0?'hin zu ':'weg von ')+Math.round(Math.abs(num(e.x))*100)+' %';
+  const pos=(num(e.x)>=0?'hin zu ':'weg von ')+fmtProzent(Math.abs(num(e.x))*100);
   const akku=(e.akku!=null && e.akku!=='') ? num(e.akku) : akkuZurZeit(e.ts);
   let was;
   if(e.quelle==='tagebuch'){
@@ -25581,7 +25581,7 @@ function matrixPunktInfoHtml(i){
     const k=e.kid?S.karten.find(c=>c.id===e.kid):null;
     was = k ? matrixIcon(matrixFeldVon(k))+' '+esc(k.titel||'(ohne Titel)') : 'Position ohne Karte';
   }
-  return '<b>'+uhr+'</b> · '+was+'<br><span>'+pos+' · Akku '+(akku!=null?Math.round(akku)+' %':'—')+'</span>';
+  return '<b>'+uhr+'</b> · '+was+'<br><span>'+pos+' · Akku '+(akku!=null?fmtProzent(akku):'—')+'</span>';
 }
 /* 2 · Matrix-Spur — §3.2 (v2.6.0): der Matrix-Verlauf ausfuehrlich, mit
    Uhrzeiten, Tagebuch-Rauten und Tipp auf einen Punkt. Darunter weiter,
@@ -25726,7 +25726,7 @@ function stBelastung(){
   const rRate  = (bn && bn.rate!=null && akkuRateTag!=null) ? (akkuRateTag-bn.rate)/Math.max(5,Math.abs(bn.rate)) : null;
   let h='<div class="st-kpis">';
   h+='<div class="st-kpi amp" style="'+ampelStil(ampelStufe(rLinks))+'"><span class="k">Links</span><b>'+Math.round(linksPct*100)+' %</b>'+
-     '<span class="z">'+(bn?('Ø '+Math.round(bn.links*100)+' %'):'der Tageszeit')+'</span></div>';
+     '<span class="z">'+(bn?('Ø '+fmtProzent(bn.links*100)):'der Tageszeit')+'</span></div>';
   h+='<div class="st-kpi"><span class="k">Werkzeuge</span><b>'+hMin(matrixZeitFelder().felder.werkzeug)+'</b><span class="z">Zeit im Feld</span></div>';   // §4 Nr. 2 (v3.5.1)
   h+='<div class="st-kpi amp" style="'+ampelStil(ampelStufe(rRate))+'"><span class="k">Energie</span><b>'+
      (akkuRateTag!=null?((akkuRateTag>0?'+':'')+Math.round(akkuRateTag)):'—')+'</b><span class="z">'+
@@ -26065,7 +26065,7 @@ document.addEventListener('input', e=>{
   const nn=t.closest('[data-nachtnotiz]'); if(nn){ const k=S.karten.find(x=>x.id===nn.dataset.nachtnotiz); if(k){ k.nachtnotiz=nn.value; saveKarten(); } return; }
   const af=t.closest('[data-abv3feld]'); if(af && S.tag){ const a=abschlussV3Stand(), f=af.dataset.abv3feld;
     a.reflexion=a.reflexion||{}; a.reflexion[f]=(f==='akku') ? num(af.value) : af.value; saveTag();
-    if(f==='akku'){ const v=el('abv3AkkuV'); if(v) v.textContent=Math.round(num(af.value))+' %';
+    if(f==='akku'){ const v=el('abv3AkkuV'); if(v) v.textContent=fmtProzent(num(af.value));
       const p=schlafPrognose(num(af.value)), box=el('abv3Prog');
       if(box) box.innerHTML='🌙 Für 100 % Akku bis <b>'+belUhr(kalStunde(p.bisTs))+'</b> schlafen ('+String(p.brauchtStd).replace('.',',')+' Std)<br>⏰ Aufstehen um '+esc(p.aufstehenUm)+' → Akku <b>'+p.akkuBeiAufstehen+' %</b>'+(p.schuldStd>0?'<br><span class="hint">Schlafschuld '+String(p.schuldStd).replace('.',',')+' Std</span>':''); }
   }
@@ -28222,11 +28222,11 @@ function k43WocheHtml(){ const heute=heuteApp(), wt=anWochentag(heute), mo=anVor
   return '<div class="k43-woche" aria-hidden="true">'+werte.map(w=>'<div><div class="b" style="height:'+(w.p!=null ? Math.max(4, Math.round(num(w.p)/max*58)) : 4)+'px;background:'+(w.p!=null && w.z>0 && w.p>=w.z ? FARBE.BLAU : (w.p!=null ? farbeAlpha(FARBE.BLAU,.45) : '#243349'))+'"></div><span>'+AN_WT[anWochentag(w.d)]+'</span></div>').join('')+'</div>'; }
 function k43SchlafenHtml(){
   const k=schlafKarte(), z=schlafZustand(), g=diaGroessen(), erl=klErledigtHeute().length, lf=k43LaengsterFokus(), rout=abhakLeisteKarten(), rfertig=rout.filter(x=>kartenStatusHeute(x)==='erledigt').length, serie=k43SerieTagesziel()+(num(g.dfm)>=num(g.zielDfm) && num(g.zielDfm)>0 ? 1 : 0);
-  let h=k43Kopf('Systemkarte · Privat', 'Schlafen', esc(k43Datum(heuteApp()))+' · '+k43Uhr(jetztIso())+' Uhr');
+  let h=k43Kopf('Systemkarte · Privat', 'Schlafen', esc(k43Datum(heuteApp()))+' · '+fmtUhr(jetztIso()));
   h+=k43Box('Geschafft heute', k43Zahl3([{ w:fmtP(g.dfm), s:'DFM-Punkte', c:FARBE.BLAU_HELL },{ w:fmtP(g.privat), s:'Privat-Punkte', c:FARBE.LILA_HELL },{ w:String(erl), s:'Karten erledigt', c:FARBE.GRUEN }])+
     '<div class="k43-zeilen"><span>Längster Fokus: <b>'+(lf ? fmtDauer(lf.min)+(lf.titel ? ' an '+esc(String(lf.titel).slice(0,30)) : '') : '—')+'</b></span><span>Routinen: <b>'+rfertig+' von '+rout.length+'</b> erledigt</span><span>Serie Tagesziel DFM: <b>'+serie+' Tag'+(serie===1?'':'e')+'</b> in Folge</span></div>');
   h+=k43Box('Diese Woche', k43WocheHtml()+'<span class="k43-hint">Nur Erreichtes, keine Kritik am Abend.</span>');
-  if(z.laeuft) h+=k43Box('', '<span class="k43-hint">🌙 Schlafen läuft seit '+k43Uhr(z.laeuft.startTs)+' Uhr ('+hMin((Date.now()-Date.parse(z.laeuft.startTs))/60000)+' Std). Es stoppt mit dem Aufstehen.</span>');
+  if(z.laeuft) h+=k43Box('', '<span class="k43-hint">🌙 Schlafen läuft seit '+fmtUhr(z.laeuft.startTs)+' ('+fmtDauer((Date.now()-Date.parse(z.laeuft.startTs))/60000)+'). Es stoppt mit dem Aufstehen.</span>');
   else h+='<div class="k43-box"><label for="k43Nacht" class="k43-lab">Nachtnotiz für morgen (optional)</label><textarea id="k43Nacht" data-k43nacht="'+esc(k ? k.id : '')+'">'+esc(k ? (k.nachtnotiz||'') : '')+'</textarea></div>';
   h+='<div class="k43-fuss"><span class="k43-hint" style="text-align:center">Es wird jetzt nichts gebucht. Was du danach noch trackst, zählt zu heute. Abgeschlossen wird beim Aufstehen.</span>'+
     (z.laeuft ? '<button type="button" class="k43-btn lila" data-k43schlafstopp="1">Schlafen stoppen (Fehltipp)</button>' : '<button type="button" class="k43-btn lila" data-k43schlafstart="1">Schlafen starten</button>')+'</div>';
@@ -28271,9 +28271,9 @@ function k43Morgenketten(){
 function k43AufstehenHtml(){
   const T=k43Tag()||{}, a=T.aufstehen||{}, mo=(S.tag && S.tag.morgen)||{}, z=schlafZustand(), bedarf=num(S.settings.schlafBedarfStd,7), min=mo.schlafMin!=null ? num(mo.schlafMin) : null;
   const l=z.letzte||{}, vor=num(l.schuldVorStd), nach=num(l.schuldNachStd!=null ? l.schuldNachStd : z.schuldStd), maxS=Math.max(1, num(S.settings.schlafSchuldMaxStd,30)), sinkt=nach<vor;
-  let h=k43Kopf('Systemkarte · Privat · '+esc(k43Datum(heuteApp()))+' · '+k43Uhr(a.ts||mo.aufstehTs||jetztIso())+' Uhr', 'Guten Morgen', '', '← Fokus');
-  h+=k43Box('Deine Nacht', '<div class="k43-nacht"><b class="mono" style="color:'+FARBE.GRUEN+'">'+(min!=null ? hMin(min) : '—')+'</b><span>Std. · Bedarf '+hMin(bedarf*60)+(mo.schlafPunkte!=null ? ' · +'+fmtP(mo.schlafPunkte)+' Punkte' : '')+'</span></div>'+
-    '<div class="k43-schuld"><div><span>Schlafschuld 7 Tage</span><span class="mono">'+hMin(vor*60)+' → '+hMin(nach*60)+'</span></div><div class="bar"><i style="width:'+Math.min(100, nach/maxS*100).toFixed(0)+'%;background:'+(sinkt?FARBE.GRUEN:FARBE.ORANGE)+'"></i></div><span style="color:'+(sinkt?FARBE.GRUEN:FARBE.GRAU)+'">'+(min==null ? 'Keine Nacht gebucht (Schlafen lief nicht).' : sinkt ? 'Schuld sinkt.' : nach>vor ? 'Schuld steigt.' : 'Schuld unverändert.')+'</span></div>');
+  let h=k43Kopf('Systemkarte · Privat · '+esc(k43Datum(heuteApp()))+' · '+fmtUhr(a.ts||mo.aufstehTs||jetztIso()), 'Guten Morgen', '', '← Fokus');
+  h+=k43Box('Deine Nacht', '<div class="k43-nacht"><b class="mono" style="color:'+FARBE.GRUEN+'">'+(min!=null ? hMin(min) : '—')+'</b><span>Bedarf '+fmtDauer(bedarf*60)+(mo.schlafPunkte!=null ? ' · +'+fmtP(mo.schlafPunkte)+' Punkte' : '')+'</span></div>'+
+    '<div class="k43-schuld"><div><span>Schlafschuld</span><span class="mono">'+hMin(vor*60)+' → '+hMin(nach*60)+'</span></div><div class="bar"><i style="width:'+Math.min(100, nach/maxS*100).toFixed(0)+'%;background:'+(sinkt?FARBE.GRUEN:FARBE.ORANGE)+'"></i></div><span style="color:'+(sinkt?FARBE.GRUEN:FARBE.GRAU)+'">'+(min==null ? 'Keine Nacht gebucht (Schlafen lief nicht).' : sinkt ? 'Schuld sinkt.' : nach>vor ? 'Schuld steigt.' : 'Schuld unverändert.')+'</span></div>');
   const z1=[]; if(a.vortag) z1.push('✓ '+esc(k43Datum(a.vortag))+' abgeschlossen und gebucht'); (a.gestoppt||[]).forEach(g=>z1.push('✓ 1 laufende Zeit gestoppt: „'+esc(String(g.titel).slice(0,40))+'“ (auf gestern, bis '+k43Uhr(g.bis)+')')); z1.push('✓ '+num(a.routinen)+' Routinen zurückgesetzt');
   h+=k43Box('Im Hintergrund erledigt', '<div class="k43-zeilen">'+z1.map(x=>'<span>'+x+'</span>').join('')+'</div><span class="k43-hint">Details siehst du gleich in der Tagesplanung.</span>');
   const c=(S.tagesketten||[]).find(x=>x.block==='aufstehen' && x.datum===heuteApp()), ks=c ? c.karten.map(id=>S.karten.find(k=>k.id===id)).filter(Boolean) : [], fertig=ks.filter(k=>kartenStatusHeute(k)==='erledigt').length;
@@ -28326,7 +28326,7 @@ function k43ZeitstrahlHtml(plan, opt){ opt=opt||{}; let h='', unbekannt=0;
       if(!onr){ const key=t.abteilung+'|'+t.thema; if(key!==thema){ thema=key; const nT=karten.filter(x=>!x.onramp && S.karten.some(y=>y.id===x.id && k43Thema(y).thema===t.thema)).length; inner+='<span class="k43-th">'+esc(t.thema)+' <span>'+esc(t.abteilung)+(nT ? ' · '+nT+' Karte'+(nT===1?'':'n') : '')+'</span></span>'; } }
       const laeuft=uhrLaeuftAuf(k), erl=kartenStatusHeute(k)==='erledigt';
       inner+='<div class="k43-r"><span class="k43-zeit mono">'+esc(c.start||'')+'</span><div class="k43-k '+fam+(onr?' on':'')+(bl?' blo':'')+(erl?' erl':'')+'"><div><span class="kt">'+esc(k.titel||'')+'</span><span class="km"'+(onr?' style="color:'+FARBE.GRUEN+'"':bl?' style="color:'+FARBE.GELB+'"':'')+'>'+(onr ? 'Onramp' : bl ? '⏳ frei nach '+esc(String(bl.titel||'').slice(0,28)) : (k.prio ? 'Prio '+num(k.prio)+' · ' : '')+fmtP(leiterSatz(k))+' P/h'+(k43PrioGeerbt(k) ? ' · <span style="color:'+FARBE.BLAU_HELL+'">⬆ Prio '+num(k.prio)+' geerbt</span>' : ''))+'</span></div><span class="dauer">'+(erl ? '✓' : num(c.min)+' Min.')+'</span>'+(opt.start && !erl ? '<button type="button" class="k43-start" data-k43start="'+esc(k.id)+'" aria-label="Starten">'+(laeuft?'⏸':'▶')+'</button>' : '')+'</div></div>'; });
-    h+='<div class="k43-block '+typ+'"><span class="bt">'+esc(b.name||b.block||'Block')+(dauer ? ' · '+hMin(dauer)+' Std.' : '')+(b.von ? ' · ab '+esc(b.von) : '')+'</span>'+(inner||'<div class="k43-r"><span class="k43-zeit mono">'+esc(b.von||'')+'</span><span class="k43-hint" style="padding-top:4px">leer</span></div>')+'</div>'; });
+    h+='<div class="k43-block '+typ+'"><span class="bt">'+esc(b.name||b.block||'Block')+(dauer ? ' · '+fmtDauer(dauer) : '')+(b.von ? ' · ab '+esc(b.von) : '')+'</span>'+(inner||'<div class="k43-r"><span class="k43-zeit mono">'+esc(b.von||'')+'</span><span class="k43-hint" style="padding-top:4px">leer</span></div>')+'</div>'; });
   return { html:h, unbekannt }; }
 /* T5 · Prio-Vererbung: ein Vorgänger hat mindestens die Prio seines höchsten offenen Nachfolgers (automatisch, Info in der Tagesplanung) */
 function k43PrioVererben(){ const out=[]; S.karten.forEach(n=>{ if(n.status!=='offen' || !n.vorgaengerAppId) return; const v=S.karten.find(x=>x.id===n.vorgaengerAppId); if(!v || v.status!=='offen') return; const np=num(n.prio,3), vp=num(v.prio,3); if(np>vp){ v.prio=np; v.prioGeerbtVon=n.id; beruehre(v); out.push({ karte:v, von:n }); } });
@@ -28338,7 +28338,7 @@ function k43TagesplanungHtml(){
     let h=wecker+k43Kopf('Systemkarte · Tagesplanung · Schritt 1 von 4', 'Wie startest du heute?')+k43Schritte(1);
     const regler=(id, lab, val, min, max, step, txt)=>'<div class="k43-regler"><label for="'+id+'"><span>'+lab+'</span><b'+(typeof txt==='string'?' class="mono"':'')+'>'+(txt!=null?txt:val+' / '+max)+'</b></label><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'" data-k43zustand="'+id.slice(3).toLowerCase()+'"></div>';
     h+=k43Box('Zustand', regler('k43Fitness','Fitness',num(z.fitness,3),1,5,1)+regler('k43Motivation','Motivation',num(z.motivation,3),1,5,1)+regler('k43Schlaf','Schlaf (aus der Schlafuhr)',z.schlafStd!=null?num(z.schlafStd):0,0,12,0.5,hMin((z.schlafStd!=null?num(z.schlafStd):0)*60))+
-      '<span class="k43-hint">Schlafschuld 7 Tage: <b style="color:var(--txt)">'+hMin(num(schlafZustand().schuldStd)*60)+' Std.</b> · Werte von Hand änderbar</span>');
+      '<span class="k43-hint">Schlafschuld: <b style="color:var(--txt)">'+fmtDauer(num(schlafZustand().schuldStd)*60)+'</b> · Werte von Hand änderbar</span>');
     h+=k43Box('Wirkung auf dein Ziel heute', w.aktiv ? '<div class="k43-nacht"><span class="mono" style="color:'+FARBE.GRAU+';text-decoration:line-through">'+fmtP(g.zielDfm)+'</span><b class="mono" style="color:'+FARBE.BLAU_HELL+'">'+fmtP(Math.round(num(g.zielDfm)*(1+w.prozent/100)))+'</b><span style="color:'+(w.prozent>=0?FARBE.GRUEN:FARBE.ORANGE)+'">'+(w.prozent>=0?'+':'')+Math.round(w.prozent)+' % DFM</span></div><span class="k43-hint">Privat bleibt bei '+fmtP(g.zielPrivat)+'.</span>' : '<span class="k43-hint">Wirkung auf dein Ziel: noch nicht eingestellt (engine43.zustandZiel).</span>', 'border-color:'+FARBE.BLAU);
     h+=k43Box('Gestern in Zahlen', k43Zahl3([{ w:zielP!=null ? zielP+' %' : '—', s:'Tagesziel DFM', c:zielP!=null && zielP>=100 ? FARBE.GRUEN : null },{ w:String(G.themen.length), s:'Themen' },{ w:String(wechsel), s:'Themenwechsel' }]));
     const hw=[]; (a.gestoppt||[]).forEach(x=>hw.push('↺ „'+esc(String(x.titel).slice(0,40))+'“ lief über Nacht und wurde gestoppt.')); geerbt.forEach(x=>hw.push('⬆ „'+esc(String(x.karte.titel).slice(0,40))+'“ hat Prio '+num(x.karte.prio)+' geerbt (von „'+esc(String(x.von.titel).slice(0,30))+'“). <a href="#" data-detail="'+esc(x.karte.id)+'">Ändern</a>')); hw.push('✓ '+num(a.routinen)+' Routinen zurückgesetzt');
@@ -28370,7 +28370,7 @@ function k43ChatAntwortHtml(text, platzhalter){ return (text ? '<div class="k43-
 function k43Senden(text, anlass){ const t=String(text||'').trim(); if(!t) return; f12TrainerSenden(t, { anlass:anlass||'Chat' }); haptik(8); toast('An den Trainer gesendet'); }
 function k43PlanAnfordern(){ const P=k43TP(); if(!P) return; const wahl=k43ThemenWahl(); if(!wahl.length){ toast('Erst Themen wählen'); return; }
   const namen=wahl.map(w=>w.split('|')[1]||w), z=k43Zustand(); P.planTs=jetztIso(); P.zustand=Object.assign(z, { ts:z.ts||jetztIso() }); saveTag();
-  k43Senden('Tagesplanung '+k43Datum(heuteApp())+': Themen heute: '+namen.join(', ')+'. Zustand: Fitness '+num(z.fitness)+'/5, Motivation '+num(z.motivation)+'/5'+(z.schlafStd!=null ? ', Schlaf '+hMin(num(z.schlafStd)*60)+' Std.' : '')+'. Bitte den Tagesplan als Codeblock tagesplan (Blöcke aus den Einstellungen, Startuhrzeit und Dauer je Karte, Onramps vor jedem Themenwechsel).', 'Tagesplan');
+  k43Senden('Tagesplanung '+k43Datum(heuteApp())+': Themen heute: '+namen.join(', ')+'. Zustand: Fitness '+num(z.fitness)+'/5, Motivation '+num(z.motivation)+'/5'+(z.schlafStd!=null ? ', Schlaf '+fmtDauer(num(z.schlafStd)*60) : '')+'. Bitte den Tagesplan als Codeblock tagesplan (Blöcke aus den Einstellungen, Startuhrzeit und Dauer je Karte, Onramps vor jedem Themenwechsel).', 'Tagesplan');
   k43Ui().schritt=4; saveUi(); e1Rendern(); }
 function k43GesternEntscheiden(ziel, was){ const P=k43TP(); if(!P) return; const G=k43Gestern(), tids=new Set((S.historie||[]).filter(h=>h && h.datum===G.vortag).map(h=>h.tagId)); const ids=ziel.indexOf('thema:')===0 ? ((G.themen.find(t=>t.key===ziel.slice(6))||{}).karten||[]).filter(k=>k.status==='offen').map(k=>k.id) : [ziel];
   const anwenden=(datum)=>{ ids.forEach(id=>{ const k=S.karten.find(x=>x.id===id); if(!k) return;
@@ -28420,7 +28420,7 @@ function k43ZwischendurchHtml(){
   if(plan){ const rest={ bloecke:(plan.bloecke||[]).map(b=>({ block:b.block, name:b.name, von:b.von, karten:(b.karten||[]).filter(c=>{ const x=S.karten.find(y=>y.id===c.id); return x && x.status==='offen' && !(bv && bv.offen.some(o=>o.id===x.id)); }) })).filter(b=>b.karten.length) }; h+=k43ZeitstrahlHtml(rest, { start:true }).html; }
   else h+='<div class="leer">Kein Tagesplan für heute. Umplanen im Chat.</div>';
   h+=k43ChatAntwortHtml(R.text, 'Umplanen im Chat …')+'<span class="k43-hint">Diese Ansicht läuft als Karte mit, bis du irgendwo die nächste Karte startest.</span>';
-  const n=k43NaechsteKarte(bv, plan); h+='<div class="k43-fuss"><span class="k43-lab" style="text-align:center">Nächster Schritt</span>'+(n ? '<button type="button" class="k43-btn gruen" data-k43start="'+esc(n.id)+'">▶ '+esc(String(n.titel||'').slice(0,32))+(num(n.sollMin)>0 ? ' · '+Math.round(num(n.sollMin))+' Min.' : '')+'</button>' : '<button type="button" class="k43-btn" data-e1zu="1">Zurück zum Fokus</button>')+'</div>';
+  const n=k43NaechsteKarte(bv, plan); h+='<div class="k43-fuss"><span class="k43-lab" style="text-align:center">Nächster Schritt</span>'+(n ? '<button type="button" class="k43-btn gruen" data-k43start="'+esc(n.id)+'">▶ '+esc(String(n.titel||'').slice(0,32))+(num(n.sollMin)>0 ? ' · '+fmtDauer(num(n.sollMin)) : '')+'</button>' : '<button type="button" class="k43-btn" data-e1zu="1">Zurück zum Fokus</button>')+'</div>';
   return h;
 }
 function k43NaechsteKarte(bv, plan){ if(bv && bv.offen.length) return bv.offen[0]; if(plan){ for(const b of (plan.bloecke||[])){ for(const c of (b.karten||[])){ const k=S.karten.find(x=>x.id===c.id); if(k && k.status==='offen') return k; } } } const o=aktiveKetteKarten().filter(k=>k.status==='offen'); return o[0]||null; }
@@ -28457,20 +28457,20 @@ function k43BlockadeHtml(){
   h+='<div class="k43-kz"><span class="k43-klein">Systemkarte · ADHS Blockade · läuft seit '+(B && B.startTs ? k43Uhr(B.startTs) : '—')+' · <span class="mono" style="color:'+FARBE.GELB+'">'+seit+' Min.</span></span><h1>Ich bin bei dir. Wir finden den Einstieg.</h1><span class="k43-sub">Die Blockade endet, sobald du hier eine Karte startest.</span></div>';
   h+='<div class="k43-box">'+K43_FRAGEN.map(q=>{ const a=(B && B.antworten && B.antworten[q.id])||{ wahl:'', text:'' }; return '<p class="k43-f">'+q.frage+'</p><div class="k43-chips">'+q.optionen.map(o=>'<button type="button" class="chip'+(a.wahl===o?' an gelb':'')+'" data-k43frage="'+q.id+'" data-k43wahl="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div><input class="k43-ein" data-k43fragetext="'+q.id+'" value="'+esc(a.text||'')+'" placeholder="In eigenen Worten …">'; }).join('')+'</div>';
   h+='<p class="k43-lab">Chat mit dem Trainer</p>'+k43ChatKurzHtml(f12TrainerKanal(), f12TagGespraech(), 'Schreib dem Trainer …');
-  const zh=k43Zurueckgeholt(); if(zh.length) h+='<p class="k43-lab" style="margin-top:4px">Was dich zuletzt zurückgeholt hat</p>'+zh.map(o=>'<div class="k43-k'+(o.k.domain==='privat'?' priv':'')+' on"><div><span class="kt">'+esc(o.k.titel||'')+'</span><span class="km">'+o.n+' von '+o.gesamt+' Mal zurück · Ø '+Math.round(o.min/Math.max(1,o.n))+' Min.</span></div><span class="dauer">'+(num(o.k.sollMin)>0 ? Math.round(num(o.k.sollMin))+' Min.' : '')+'</span><button type="button" class="k43-start" data-k43start="'+esc(o.k.id)+'" aria-label="Starten">▶</button></div>').join('');
+  const zh=k43Zurueckgeholt(); if(zh.length) h+='<p class="k43-lab" style="margin-top:4px">Was dich zuletzt zurückgeholt hat</p>'+zh.map(o=>'<div class="k43-k'+(o.k.domain==='privat'?' priv':'')+' on"><div><span class="kt">'+esc(o.k.titel||'')+'</span><span class="km">'+o.n+' von '+o.gesamt+' Mal zurück · Ø '+Math.round(o.min/Math.max(1,o.n))+' Min.</span></div><span class="dauer">'+(num(o.k.sollMin)>0 ? fmtDauer(num(o.k.sollMin)) : '')+'</span><button type="button" class="k43-start" data-k43start="'+esc(o.k.id)+'" aria-label="Starten">▶</button></div>').join('');
   const planZeig=neuPlan||alt; h+='<p class="k43-lab" style="margin-top:4px">'+(neuPlan ? 'Neuer Plan für den Resttag' : 'Plan für den Resttag')+'</p>';
   if(planZeig){ const rest={ bloecke:(planZeig.bloecke||[]).map(b=>({ block:b.block, name:(neuPlan?'':'')+(b.name||b.block), von:b.von, karten:(b.karten||[]).filter(c=>{ const x=S.karten.find(y=>y.id===c.id); return x && x.status==='offen'; }) })).filter(b=>b.karten.length) }; h+=k43ZeitstrahlHtml(rest, { start:true }).html; } else h+='<div class="leer">Kein Tagesplan — der Trainer plant mit dir im Chat.</div>';
   h+='<span class="k43-hint">▶ an einer Karte zählt genauso wie der Knopf unten: Zeit läuft, Punkte zählen, Blockade ist beendet. Gibst du vorher keinen neuen Plan frei, läuft der alte Plan weiter.</span>';
   const I=k43Insights(), neuProg=neuPlan ? num(I.g.dfm)+k43PlanPrognose({ bloecke:(neuPlan.bloecke||[]).map(b=>({ karten:(b.karten||[]).filter(c=>{ const x=S.karten.find(y=>y.id===c.id); return x && x.status==='offen'; }) })) }) : null;
   h+='<p class="k43-lab" style="margin-top:6px">Insights</p>';
-  h+=k43Box('', '<p class="k43-f">Heute geschafft</p>'+k43Zahl3([{ w:fmtP(I.g.dfm), s:'von '+fmtP(I.g.zielDfm)+' DFM', c:FARBE.BLAU_HELL },{ w:fmtP(I.g.privat), s:'von '+fmtP(I.g.zielPrivat)+' Privat', c:FARBE.LILA_HELL },{ w:Math.round(I.erh)+' Min.', s:'Erholung · Ziel '+Math.round(I.erhZ), c:FARBE.GRUEN }]));
+  h+=k43Box('', '<p class="k43-f">Heute geschafft</p>'+k43Zahl3([{ w:fmtP(I.g.dfm), s:'von '+fmtP(I.g.zielDfm)+' DFM', c:FARBE.BLAU_HELL },{ w:fmtP(I.g.privat), s:'von '+fmtP(I.g.zielPrivat)+' Privat', c:FARBE.LILA_HELL },{ w:fmtDauer(I.erh), s:'Erholung · Ziel '+Math.round(I.erhZ), c:FARBE.GRUEN }]));
   h+=k43Box('', '<p class="k43-f">So endet dein Tag</p>'+k43EndeSvg(I, neuProg)+'<span class="k43-hint">'+(neuProg!=null ? (neuProg>=num(I.g.zielDfm) ? 'Mit dem neuen Plan erreichst du das Ziel.' : 'Mit dem neuen Plan fehlen dir noch '+fmtP(Math.max(0, num(I.g.zielDfm)-neuProg))+' Punkte zum Ziel.') : 'Ohne neuen Plan läuft der alte Plan weiter.')+'</span>');
   const rz=I.rang.rang<10 ? e4RangSchwelle(I.rang.rang+1) : null, rp=rz ? Math.max(0, Math.min(1, num(I.rang.dauerlast)/rz)) : 1;
   h+=k43Box('', '<p class="k43-f">Warum sich Weitermachen lohnt</p><div class="k43-zeile"><div><span>Rang R'+I.rang.rang+(rz ? ' → R'+(I.rang.rang+1) : '')+'</span><span class="mono">'+(rz ? 'noch '+Math.max(0, I.auf-num(I.rang.tageUeber))+' Tage über Schwelle' : 'höchster Rang')+'</span></div><div class="bar"><i style="width:'+Math.round(rp*100)+'%;background:'+FARBE.GOLD+'"></i></div></div>'+
     '<div class="k43-zeile"><div><span>Woche: Tagesziel DFM</span><span class="mono">'+I.woche.ok+' von '+I.woche.n+' bisher</span></div><div class="bar"><i style="width:'+Math.round(I.woche.n ? I.woche.ok/I.woche.n*100 : 0)+'%;background:'+FARBE.BLAU+'"></i></div></div>'+
     '<div class="k43-zeile"><div><span>Monat: Tagesziel DFM</span><span class="mono">'+I.monat.ok+' von '+I.monat.n+' bisher</span></div><div class="bar"><i style="width:'+Math.round(I.monat.n ? I.monat.ok/I.monat.n*100 : 0)+'%;background:'+FARBE.LILA+'"></i></div></div>');
   h+=k43Box('', '<p class="k43-f">Erholung im Blick</p>'+k43Zahl3([{ w:hMin(I.schuld*60), s:'Schlafschuld'+(I.schuldSinkt?', sinkt':''), c:I.schuldSinkt?FARBE.GRUEN:null },{ w:Math.round(I.erh)+'/'+Math.round(I.erhZ), s:'Erholung heute' },{ w:I.B.ampel===FARBE.GRUEN ? 'grün' : I.B.ampel===FARBE.ROT ? 'rot' : I.B.ampel===FARBE.GRAU ? '—' : 'gelb', s:'Dauerlast 28 Tage', c:I.B.ampel }])+'<span class="k43-hint">'+(I.B.ampel===FARBE.ROT ? 'Die Last ist hoch — Erholung zuerst.' : 'Du bist nicht überlastet. Die Blockade ist ein Einstiegsproblem, kein Energieproblem. Kleiner Start reicht.')+'</span>');
-  const n=k43NaechsteKarte(null, neuPlan||alt); h+='<div class="k43-fuss"><span class="k43-lab" style="text-align:center">Nächster Schritt aus dem Chat</span>'+(n ? '<button type="button" class="k43-btn gruen" data-k43start="'+esc(n.id)+'">▶ '+esc(String(n.titel||'').slice(0,32))+(num(n.sollMin)>0 ? ' · '+Math.round(num(n.sollMin))+' Min.' : '')+'</button>' : '<button type="button" class="k43-btn" data-k43senden="1">Mit dem Trainer planen</button>')+'</div>';
+  const n=k43NaechsteKarte(null, neuPlan||alt); h+='<div class="k43-fuss"><span class="k43-lab" style="text-align:center">Nächster Schritt aus dem Chat</span>'+(n ? '<button type="button" class="k43-btn gruen" data-k43start="'+esc(n.id)+'">▶ '+esc(String(n.titel||'').slice(0,32))+(num(n.sollMin)>0 ? ' · '+fmtDauer(num(n.sollMin)) : '')+'</button>' : '<button type="button" class="k43-btn" data-k43senden="1">Mit dem Trainer planen</button>')+'</div>';
   return h;
 }
 function k43FrageSetzen(id, wahl, text){ const B=k43BL(); if(!B) return; const a=B.antworten[id]||(B.antworten[id]={ wahl:'', text:'' }); if(wahl!==undefined) a.wahl=(a.wahl===wahl ? '' : wahl); if(text!==undefined) a.text=String(text);
@@ -28617,7 +28617,7 @@ function k43RingHtml(px, anteil, farbe, text, sub){ const sw=px>60 ? 8 : 4, r=(p
 function k43FelderHtml(c, px){ const f=c.felder||k43KetteFelder(c), leer=!c.karten.length;
   return '<div class="k43-felder'+(px>60?' gross':'')+'">'+k43RingHtml(px, leer?0:f.zeitAnteil, FARBE.GRUEN, leer ? "0'" : (f.zeitMin>=60 ? hMin(f.zeitMin) : f.zeitMin+"'"), 'offen heute')+k43RingHtml(px, leer?0:f.punkteProzent/100, f.punkteFarbe, (leer?0:f.punkteProzent)+'%', 'Punkte')+
     '<div class="k43-feld zahl" style="width:'+px+'px;height:'+px+'px"><b>+'+(leer?0:f.geplant)+'</b><small>geplant</small></div></div>'+
-    (px>60 ? '<div class="k43-gesamt"><span><b class="mono">'+hMin(f.offenGesamtMin)+'</b> Std. offen gesamt</span><span><b class="mono">'+fmtP(f.offenGesamtP)+' P</b> offen gesamt</span></div>' : ''); }
+    (px>60 ? '<div class="k43-gesamt"><span><b class="mono">'+fmtDauer(f.offenGesamtMin)+'</b> offen gesamt</span><span><b class="mono">'+fmtP(f.offenGesamtP)+' P</b> offen gesamt</span></div>' : ''); }
 /* T4 · blockierte Karte (Vorgänger offen): gestrichelt, „⏳ frei nach <Vorgänger>“ */
 function k43ZeileHtml(k, c, opt){ opt=opt||{}; const bl=k43Blockiert(k), on=c && c.plan && c.plan[k.id] && c.plan[k.id].onramp, z=[]; if(on) z.push('Onramp'+(c.plan[k.id].gruppe ? ' '+esc(c.plan[k.id].gruppe) : '')); if(bl) z.push('⏳ frei nach '+esc(String(bl.titel||'').slice(0,28))); if(k43PrioGeerbt(k)) z.push('⬆ Prio geerbt');
   if(c && (c.art==='familie') && k.rhythmus && typeof istNichtFaellig==='function' && istNichtFaellig(k)) z.push('nicht fällig · abschließbar');   // K14
@@ -28851,7 +28851,7 @@ function k43StatusleisteHtml(){
   let onr='';
   if(br && br.onrampErledigtTs && !br.zielGestartetTs){ const rest=Math.max(0, num(W.zielMin,10)*60-(Date.now()-Date.parse(br.onrampErledigtTs))/1000); onr='<div class="f4-onr" data-f4ziel="'+esc(br.zielId||'')+'"><span>⏳ Onramp erledigt · Zielaufgabe starten</span><b>'+mmss(Math.round(rest))+' · +'+num(W.ziel,100)+'</b></div>'; }
   if(pst.dringend>0) onr+='<div class="f4-onr dr" data-f4postfach="1"><span>❗ Dringend · '+esc(pst.dringendText||(pst.dringend+' Karte'+(pst.dringend===1?'':'n')))+'</span><b>📥 öffnen ›</b></div>';
-  return '<div class="k43-sb"><div class="k43-sbz"><span class="l" data-f4kurve="1"><b style="color:'+FARBE.BLAU_HELL+'">'+fmtP(g.dfm)+'</b> / '+fmtP(g.zielDfm)+' DFM · <b style="color:'+FARBE.LILA_HELL+'">'+fmtP(g.privat)+'</b> / '+fmtP(g.zielPrivat)+' Privat</span><span class="r mono">'+hMin(min)+' Std.</span><button type="button" class="k43-einst" data-k43einst="1" aria-label="Einstellungen">⚙</button></div>'+
+  return '<div class="k43-sb"><div class="k43-sbz"><span class="l" data-f4kurve="1"><b style="color:'+FARBE.BLAU_HELL+'">'+fmtP(g.dfm)+'</b> / '+fmtP(g.zielDfm)+' DFM · <b style="color:'+FARBE.LILA_HELL+'">'+fmtP(g.privat)+'</b> / '+fmtP(g.zielPrivat)+' Privat</span><span class="r mono">'+fmtDauer(min)+'</span><button type="button" class="k43-einst" data-k43einst="1" aria-label="Einstellungen">⚙</button></div>'+
     '<div class="k43-sbbar" data-f4kurve="1"><i style="width:'+pD.toFixed(1)+'%;background:'+FARBE.BLAU+'"></i><i style="width:'+pP.toFixed(1)+'%;background:'+FARBE.LILA+'"></i></div>'+onr+'</div>';
 }
 // f4StatusleisteHtml=function(){ return k43StatusleisteHtml(); };   // Hotfix 25 §1: abgelöst durch hf25StatusleisteHtml (Statusleiste 4.2 ohne Ring)
@@ -29862,7 +29862,7 @@ k43TagesplanungHtml=function(){ const u=k43Ui(), P=k43TP(); if(!P) return '<div 
 const k43ZwischendurchHtml43=k43ZwischendurchHtml;   // Hotfix 29 §3: abgelöst durch „Blöcke planen“ (vergangene Blöcke zu, der laufende offen)
 k43ZwischendurchHtml=function(){ return hf29PlanenHtml({ zwischendurch:true }); };
 function hf29Weiter(){ const P=k43TP(); if(!P) return; const wahl=k43ThemenWahl(), namen=wahl.map(w=>w.split('|')[1]||w), z=k43Zustand(); P.zustand=Object.assign(z, { ts:z.ts||jetztIso() });
-  P.planTs=jetztIso(); k43Senden('Tagesplanung '+k43Datum(heuteApp())+': Themen heute: '+(namen.length ? namen.join(', ') : 'keine gewählt, bitte aus den Fälligkeiten planen')+'. Zustand: Fitness '+num(z.fitness)+'/5, Motivation '+num(z.motivation)+'/5'+(z.schlafStd!=null ? ', Schlaf '+hMin(num(z.schlafStd)*60)+' Std.' : '')+'. Bitte den Tagesplan als Postfach-Karte Art Tagesplan (Blöcke aus den Einstellungen mit von und bis, Startuhrzeit und Minuten je Karte, Fassung im Titel).', 'Tagesplan');   /* Hotfix 29.1 §4: auch ohne Themen */
+  P.planTs=jetztIso(); k43Senden('Tagesplanung '+k43Datum(heuteApp())+': Themen heute: '+(namen.length ? namen.join(', ') : 'keine gewählt, bitte aus den Fälligkeiten planen')+'. Zustand: Fitness '+num(z.fitness)+'/5, Motivation '+num(z.motivation)+'/5'+(z.schlafStd!=null ? ', Schlaf '+fmtDauer(num(z.schlafStd)*60) : '')+'. Bitte den Tagesplan als Postfach-Karte Art Tagesplan (Blöcke aus den Einstellungen mit von und bis, Startuhrzeit und Minuten je Karte, Fassung im Titel).', 'Tagesplan');   /* Hotfix 29.1 §4: auch ohne Themen */
   saveTag(); k43Ui().schritt=2; saveUi(); e1Rendern(); }
 function hf29Fertig(start){ const P=k43TP(); if(P && !P.beendetTs){ P.beendetTs=jetztIso(); saveTag(); } if(start){ const f1=hf29Block('fokus1'), by={}; S.karten.forEach(x=>by[x.id]=x); const erste=f1 ? hf29KettenKarten(f1).map(id=>by[id]).find(k=>hf29Offen(k) && !karteRuht(k) && !istInfoKarte(k)) : null; if(erste){ S.ui.tkWahl=f1.id; saveUi(); fokusStarten(erste.id); fokusseiteNachStart(); toast('▶ „'+String(erste.titel||'').slice(0,24)+'“ läuft'); return; } hf29Meldung('Fokus 1 hat keine offene Karte'); } e1Schliessen(); renderAlles(); }
 /* das alte Blatt „☀️ Tagesübergang“ (F11) wird nicht mehr geöffnet; der Code bleibt */
@@ -30872,7 +30872,7 @@ abhakDialogConfirm=function(){ const t=abhakTmp; const mess=(t && !t.akkuSkip &&
   const r=ARCHIV_460_E4.abhakDialogConfirm.apply(this, arguments);
   if(mess){ if(!Array.isArray(S.meta.akkuMessungen46)) S.meta.akkuMessungen46=[]; S.meta.akkuMessungen46.push(mess); S.meta.akkuMessungen46=S.meta.akkuMessungen46.slice(-500); saveMeta(); }
   return r; };
-document.addEventListener('input', e=>{ const x=e.target; if(!x || x.id!=='abAkku46' || !abhakTmp) return; abhakTmp.akku46=num(x.value); const w=el('abAkku46W'); if(w) w.textContent=Math.round(num(x.value))+' %'; });
+document.addEventListener('input', e=>{ const x=e.target; if(!x || x.id!=='abAkku46' || !abhakTmp) return; abhakTmp.akku46=num(x.value); const w=el('abAkku46W'); if(w) w.textContent=fmtProzent(num(x.value)); });
 document.addEventListener('click', e=>{ const x=e.target && e.target.closest ? e.target.closest('[data-abakku46skip]') : null; if(!x || !abhakTmp) return; abhakTmp.akkuSkip=!abhakTmp.akkuSkip; renderAbhakDialog(); }, true);
 
 /* ── §6 · Farbpunkte neu (Basiswerte §7.3): Zufluss = gebuchte Minuten × leistungsSchwelle(Tempo-Stufe) ÷ 60, Tempo-Stufe morgens festgelegt (rangMass,
@@ -30933,6 +30933,20 @@ function kz46ResetSpeichern(){
   KZ46.cache.key=null; try{ closeSheet(); }catch(e){} toast('Schlafschuld ab jetzt 0'); try{ renderStatistik(); }catch(e){} return true; }
 document.addEventListener('click', e=>{ const t=e.target && e.target.closest ? e.target : null; if(!t) return;
   if(t.closest('[data-kz46reset]')){ kz46ResetOeffnen(); return; } if(t.closest('[data-kz46resetgo]')){ kz46ResetSpeichern(); return; } if(t.closest('[data-kz46resetab]')){ try{ closeSheet(); }catch(x){} } });
+
+/* ── §8 · Formate (Basiswerte §6, Inventur Liste 4.7): fmtProzent neu; Dauern über fmtDauer („45 Min.“, „2 Std. 25 Min.“), Uhrzeiten über fmtUhr
+   („08:44 Uhr“). Die zentralen Nebenformen werden umgeleitet (Archiv): hMin („7:30“), tZeitKurz („3h00“), fmtMin („1h05“), stdMinText („2 Std 5 Min“),
+   k43Uhr, f12Uhrzeit, korrUhr („08:44“). Nicht umgeleitet: belUhr und anFmtUhr (Achsen, Eingabefelder und Datenwerte, Inventur FO-22/FO-31) und die
+   Laufuhren (mmss, uhrKurz, restzeitAnzeige; §6 regelt sie nicht). Aufrufstellen mit angehängter Einheit sind im Quelltext umgestellt. ── */
+Object.assign(ARCHIV_460_E4, { hMin, tZeitKurz, fmtMin, stdMinText, k43Uhr, f12Uhrzeit, korrUhr });
+function fmtProzent(v){ const n=Number(v); return (v===null || v===undefined || v==='' || !Number.isFinite(n)) ? '—' : Math.round(n)+' %'; }
+hMin=function(min){ return fmtDauer(min); };
+tZeitKurz=function(min){ return fmtDauer(min); };
+fmtMin=function(sek){ return fmtDauer(num(sek)/60); };
+stdMinText=function(min){ return fmtDauer(min); };
+k43Uhr=function(ts){ return fmtUhr(ts); };
+f12Uhrzeit=function(ts){ return fmtUhr(ts); };
+korrUhr=function(iso){ return iso ? fmtUhr(iso) : '—'; };
 
 /* §1 · beim Start: Fassung des Dienstes laden und die Historie holen (beides still, ohne Kopplung nichts) */
 setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(false); }catch(e){} }, 1500);
