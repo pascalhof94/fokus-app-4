@@ -6743,9 +6743,11 @@ function f7Schnellplaetze(){
   return { plaetze:alle.slice(0,8), fest:alle.filter(o=>o.fest).length, trainer:alle.filter(o=>!o.fest).length, block:blockName };
 }
 function f7PlatzStand(k){ if(istTickbar(k)){ const n=Math.max(tickAnzahlHeute(k), num(k.ticksHeute)), z=num(k.tagesziel)||num(k.tageslimit); return z>0 ? n+' / '+z : n+'×'; } return k.domain==='dfm' ? 'DFM' : 'Privat'; }
+/* Hotfix 32 §3: die Aktionsleiste als eigene Funktion — f7SucheStartHtml (linke Spalte, Paket 9) und die Suche (renderSuche) rufen sie auf */
+function f7AktionenHtml(){ const pf=f4PostfachStand(); return '<div class="f7-act">'+F7_AKTIONEN.map(a=>'<div data-f7akt="'+a[0]+'"'+(a[0]==='durchsuchen'?' class="blau"':'')+'><b>'+a[1]+'</b>'+a[2]+(a[0]==='chat' && pf.offen ? '<span class="badge">'+pf.offen+'</span>' : '')+'</div>').join('')+'</div>'; }
 function f7SucheStartHtml(){
-  const q=f7Schnellplaetze(), pf=f4PostfachStand(), gr=f7Gruppen();
-  let h='<div class="f7-act">'+F7_AKTIONEN.map(a=>'<div data-f7akt="'+a[0]+'"'+(a[0]==='durchsuchen'?' class="blau"':'')+'><b>'+a[1]+'</b>'+a[2]+(a[0]==='chat' && pf.offen ? '<span class="badge">'+pf.offen+'</span>' : '')+'</div>').join('')+'</div>';
+  const q=f7Schnellplaetze(), gr=f7Gruppen();
+  let h=f7AktionenHtml();
   h+='<h5 class="f7-h5">Schnell abhaken · 📌 '+q.fest+' fest · '+q.trainer+' Trainer'+(q.block ? ' · '+esc(q.block) : '')+'</h5><div class="f7-qt">'+q.plaetze.map(p=>{
     const fam=p.fam==='erholung' ? 'e' : p.fam==='dfm' ? 'd' : 'p', tick=p.art==='pause' ? '✓' : (p.k && istTickbar(p.k) ? '+1' : '✓');
     return '<div class="'+fam+'" data-f7platz="'+(p.art==='pause' ? 'pause' : p.k ? p.k.id : 'adhs')+'" data-f7platzfest="'+(p.fest?'1':'')+'"><span class="tick">'+tick+'</span>'+esc(p.titel)+'<i>'+p.sub+'</i></div>'; }).join('')+'</div>';
@@ -30104,6 +30106,36 @@ function hf32InfoFreigeben(){ const Z=HF29.zu, r=hf29PfRecord(Z.pfId); if(!r) re
 { const _alt=hf29ZuordnenFussHtml; hf29ZuordnenFussHtml=function(){ return hf32IstInfoFreigabe(HF29.zu) ? hf32InfoFussHtml() : _alt(); }; }
 { const _alt=hf29ZuordnenGo; hf29ZuordnenGo=function(){ return hf32IstInfoFreigabe(HF29.zu) ? hf32InfoFreigeben() : _alt(); }; }
 
+/* ── §3 · Suche (Basiswerte §6.9): keine Gruppen, keine Schnellauswahl, keine Sortier-Auswahl. Eine flache Liste über kartenZeileHtml (Klicks über
+   f7Klick → kettenListeKlick, danach e1Rendern). Ohne Eingabe: alle offenen Aufgabenkarten, Routinen und Systemkarten des Tages (abhakLeisteKarten),
+   alle Infokarten, heute erledigt. Mit Eingabe: Treffer im ganzen Bestand (klFilterPasst wie bisher), dieselbe Reihenfolge, danach früher Erledigtes.
+   Reihenfolge: (1) offene Aufgaben nach Deadline (überfällig → heute → Zukunft → ohne), dann Prio 5 → 1 → ohne, dann Titel · (2) offene Routinen und
+   Systemkarten · (3) heute erfüllte · (4) Infokarten · (5) heute erledigt (jüngste zuerst), mit Eingabe danach früher erledigt (jüngste zuerst).
+   Aktionsleiste (F7_AKTIONEN) ohne Eingabe oben wie bisher, „＋ Karte erstellen“ unten. Andere Ansichten mit Gruppen bleiben unverändert. ── */
+const renderSuche31=renderSuche;   // abgelöst durch Hotfix 32 §3 (Schnell abhaken, Gruppen f7Gruppen/f7GruppeHtml, Kettenliste KL_GRUPPEN)
+function hf32SucheArt(k){ if(istInfoKarte(k)) return 'info'; const a=kartenArt42(k); if(a) return a==='aufgabe' ? 'aufgabe' : 'routine'; return istAufgabeKarte(k) ? 'aufgabe' : 'routine'; }   // Kartenart; ohne Standard 4.2 wie istAufgabeKarte
+function hf32SucheErfuellt(k){ const st=kartenStatusHeute(k); return st==='erledigt' || st==='zielErreicht'; }
+function hf32SucheListe(q){
+  const tid=aktuelleTagId(), heute=heuteApp(), mit=!!String(q||'').trim(), gesehen={}, out=[];
+  const add=(k, opt)=>{ if(!k || gesehen[k.id]) return; gesehen[k.id]=true; out.push({ k, opt:opt||null }); };
+  const titel=(a,b)=>String(a.titel||'').localeCompare(String(b.titel||''));
+  const bestand=S.karten.filter(k=>k && k.status!=='archiviert' && !karteVerborgen(k) && klFilterPasst(k, q));
+  const dl=k=>k.faelligkeit ? String(k.faelligkeit).slice(0,10) : '', stufe=k=>{ const d=dl(k); return !d ? 3 : d<heute ? 0 : d===heute ? 1 : 2; }, prio=k=>(k.prio!=null && num(k.prio)>=1) ? num(k.prio) : 0;
+  bestand.filter(k=>k.status==='offen' && hf32SucheArt(k)==='aufgabe').sort((a,b)=>stufe(a)-stufe(b) || dl(a).localeCompare(dl(b)) || prio(b)-prio(a) || titel(a,b)).forEach(k=>add(k));   // (1)
+  const leiste=abhakLeisteKarten().filter(k=>hf32SucheArt(k)==='routine' && klFilterPasst(k, q));
+  const rout=mit ? leiste.concat(bestand.filter(k=>hf32SucheArt(k)==='routine' && leiste.indexOf(k)<0 && !(k.status==='erledigt' && k.tagId && k.tagId!==tid)).sort(titel)) : leiste;
+  rout.filter(k=>!hf32SucheErfuellt(k)).forEach(k=>add(k));   // (2)
+  rout.filter(hf32SucheErfuellt).forEach(k=>add(k));   // (3)
+  bestand.filter(k=>hf32SucheArt(k)==='info' && k.status!=='erledigt').sort(titel).forEach(k=>add(k));   // (4)
+  klErledigtHeute().filter(k=>klFilterPasst(k, q)).forEach(k=>add(k, { erl:true }));   // (5) heute erledigt
+  if(mit) bestand.filter(k=>k.status==='erledigt').sort((a,b)=>String(abschlussZeit(b)).localeCompare(String(abschlussZeit(a)))).forEach(k=>add(k, { erl:true }));   // (5) früher erledigt
+  return out; }
+renderSuche=function(){
+  { const inp=el('suFreitext'); if(inp && document.activeElement!==inp && inp.value!==(S.ui.suFrage||'')) inp.value=S.ui.suFrage||''; if(inp) inp.placeholder='Suchen oder tippen …'; }
+  const q=suFrage(), body=el('suBody'); if(!body) return;
+  const zeilen=hf32SucheListe(q).map(o=>kartenZeileHtml(o.k, o.opt)).join('');
+  body.innerHTML=(q ? '' : f7AktionenHtml())+'<div class="blk kl-blk su-liste hf32-suche"><div class="kl">'+(zeilen || '<div class="leer">'+(q ? 'nichts gefunden' : 'keine Karte')+'</div>')+'</div></div>'+F7_NEUKARTE_HTML;
+  const cl=el('suClear'); if(cl) cl.hidden=!q; };
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
