@@ -30875,7 +30875,7 @@ function kz5HalbkreisHtml(f){ const C=KZ5.C, h=C[f.fam+'H'], k=C[f.fam], A0=150,
   if(num(f.schnittP)>0) s+=strich(w(f.schnittP, sk), rA-7, rA+7, h, true);
   if(f.prog!=null && f.prog>f.p){ const a=w(f.prog, sk)*Math.PI/180; s+='<circle cx="'+(cx+rA*Math.cos(a)).toFixed(1)+'" cy="'+(cy+rA*Math.sin(a)).toFixed(1)+'" r="4" fill="'+C.prog+'"/>'; }
   const pz=f.zielP>0 ? fmtProzent(f.p/f.zielP*100) : '—', zz=f.zielMin ? fmtProzent(f.min/f.zielMin*100) : '—';
-  s+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="16" font-weight="800" fill="'+h+'">★ '+fmtP(f.p)+'</text>'+
+  s+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+h+'">★ '+fmtP(f.p)+'</text>'+
      '<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e8e9ec">⏱ '+esc(fmtDauer(f.min))+'</text>'+
      '<text x="'+cx+'" y="'+(cy+27)+'" text-anchor="middle" font-size="9.5" fill="#9a9ca2">'+pz+' · '+zz+'</text>';
   return '<div class="kz5-hk"><svg viewBox="0 0 140 112" aria-hidden="true">'+s+'</svg><b style="color:'+h+'">'+(f.fam==='dfm' ? '💼 DFM' : '🏠 Privat')+'</b>'+
