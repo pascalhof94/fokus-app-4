@@ -16979,7 +16979,7 @@ function detailSpeichern(){
       const z=nachtragZeiten(entwurf._nachtragVon, entwurf._nachtragBis, delta);
       if(z.fehler){ toast(z.fehler); return; }
       const ue=nachtragUeberlappt(z.von, z.bis, null);
-      if(ue){ toast('Überlappt '+String(ue.karte).slice(0,30)+' '+korrUhr(new Date(ue.von).toISOString())+'–'+korrUhr(new Date(ue.bis).toISOString())+' — Nachtrag nicht gespeichert'); return; }
+      if(ue){ toast('Überlappt '+String(ue.karte).slice(0,30)+' '+korrUhr(new Date(ue.von).toISOString()).replace(' Uhr','')+'–'+korrUhr(new Date(ue.bis).toISOString())+' — Nachtrag nicht gespeichert'); return; }
       _nachtragE=nachtragBuchen(entwurf, z.von, z.bis);
     } else if(delta<0){ entwurf.istSek=Math.max(0, num(entwurf.istSek)+delta*60); }
   }
@@ -19475,7 +19475,7 @@ function korrUeberlappt(v, b, ausserId, datum, liste){
     if(xb-v<=KORR_TOLERANZ_MS && xb<b){ hinweise.push('Beginn um '+Math.round((xb-v)/1000)+' Sek. angepasst'); v=xb; continue; }
     if(b-xv<=KORR_TOLERANZ_MS && xv>v){ hinweise.push('Ende um '+Math.round((b-xv)/1000)+' Sek. angepasst'); b=xv; continue; }
     const kx=korrKarte(x.kartenId);
-    return { v, b, angepasst:null, fehler:'überlappt '+String((kx && kx.titel)||x.kartenId||'?').slice(0,30)+' '+korrUhr(new Date(xv).toISOString())+'–'+korrUhr(x.ts) };
+    return { v, b, angepasst:null, fehler:'überlappt '+String((kx && kx.titel)||x.kartenId||'?').slice(0,30)+' '+korrUhr(new Date(xv).toISOString()).replace(' Uhr','')+'–'+korrUhr(x.ts) };
   }
   if(!(b>v)) return { v, b, angepasst:null, fehler:'bis liegt vor von' };
   return { v, b, angepasst:hinweise.length ? hinweise.join(' · ') : null, fehler:null };
@@ -19985,7 +19985,7 @@ function korrekturAnwenden(kx, abgewiesen, postfachKarte){   // Hotfix 30 §2.1:
     if(s!=null && (!h.startTs || s<Date.parse(h.startTs))) h.startTs=new Date(s).toISOString();
     if(e!=null && (!h.endeTs || e>Date.parse(h.endeTs))) h.endeTs=new Date(e).toISOString();
     h.notiz='Nachtrag per Korrektur'+(postfachKarte ? ' '+String(postfachKarte) : '');
-    if(String(h.startTs||'')+'|'+String(h.endeTs||'')!==alt) zeilen.push('Tag '+h.datum+' '+korrUhr(h.startTs)+'–'+korrUhr(h.endeTs)+' (aus Sitzungen und Ticks)');
+    if(String(h.startTs||'')+'|'+String(h.endeTs||'')!==alt) zeilen.push('Tag '+h.datum+' '+korrUhr(h.startTs).replace(' Uhr','')+'–'+korrUhr(h.endeTs)+' (aus Sitzungen und Ticks)');
   });
   if(!zeilen.length) return null;
   const eintrag={ ts:jetztIso(), datum, grund:String(kx.grund), vorher, nachher:korrTagStand(datum), aenderungen:zeilen };
@@ -28358,7 +28358,7 @@ function k43FrageSetzen(id, wahl, text){ const B=k43BL(); if(!B) return; const a
   saveTag(); if(wahl!==undefined) e1Rendern(); }
 /* beim Ende der Blockade: Antworten als Nachricht ins Tagesgespräch des Trainers (Tagebuch des Trainerstabs) */
 { const _alt=k43SpezialBeendet; k43SpezialBeendet=function(k){ try{ const T=k43Tag(); if(k && k.rolle==='blockade' && T && T.blockade && !T.blockade.gesendet){ const a=T.blockade.antworten||{}; const txt=K43_FRAGEN.map(q=>{ const x=a[q.id]||{}; return (x.wahl||x.text) ? q.frage+' '+[x.wahl, x.text].filter(Boolean).join(' · ') : null; }).filter(Boolean);
-      if(txt.length){ T.blockade.gesendet=true; f12TrainerSenden('ADHS Blockade '+(T.blockade.startTs ? k43Uhr(T.blockade.startTs) : '')+'–'+k43Uhr(jetztIso())+': '+txt.join(' | '), { anlass:'Reflexion' }); } } }catch(e){} _alt(k); }; }
+      if(txt.length){ T.blockade.gesendet=true; f12TrainerSenden('ADHS Blockade '+(T.blockade.startTs ? k43Uhr(T.blockade.startTs).replace(' Uhr','') : '')+'–'+k43Uhr(jetztIso())+': '+txt.join(' | '), { anlass:'Reflexion' }); } } }catch(e){} _alt(k); }; }
 /* eingebetteter Chat (K21): höchstens die letzten 4 Nachrichten, wächst nicht; „⤢ ganzer Verlauf“ öffnet den schwebenden Chat */
 /* Hotfix 31 §4.2/§5.2 · alle Zeilen des Gesprächs für den eingebetteten Chat: angezeigt heißt gelesen (f12GesehenMelden mit ALLEN Zeilen, nicht nur den letzten 4); danach scrollt .k43-msgs nach unten */
 function k43ChatKurzZeilen(kanal, g){ const alle=f12Verlauf(kanal, g)||[]; try{ f12GesehenMelden(kanal, alle); }catch(e){} try{ setTimeout(k43MsgsUnten, 0); }catch(e){} return alle; }
@@ -30841,7 +30841,7 @@ setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(fals
       kz5HalbkreisHtml (★ außen, ⏱ innen), kz5TagesbandHtml (Ist, Geplantes schraffiert mit Magenta-Kante, Blockmarken, jetzt-Strich),
       kz5MiniBalkenHtml (Ketten, Gruppen-Kacheln). Alle Werte aus Basiswerten und Kennzahlen (Etappe 4, kennzahlen.js).
    §2 Statusleiste nach Zielbild 18 (122 px): Zeile 1 zwei Zielbalken, Zeile 2 Tagesband mit P/h · nötig und Erholung, Zeile 3 Kartenzeile mit
-      Restzeit, Punkte der Karte heute, 🪙 Münzen, Farbkästchen mit Zahl, ⚙. Tipp öffnet die Tagesansicht. Ebene-1-Kopf zeigt Zeile 1.
+      Restzeit, Punkte der Karte heute, Münzen, Farbkästchen mit Zahl, ⚙. Tipp öffnet die Tagesansicht. Ebene-1-Kopf zeigt Zeile 1.
    §3 Tableiste: „📥 Postfach“ statt „🔗 Ketten“ (dieselbe Seite, Umschalter auf Postfach), gelb/rot mit Badge; Ring = Weg zur nächsten Outfit-Stufe.
    §4 Tagesansicht (eine Ansicht für Fokus „Der Tag“ und Statistik „Heute“, jeder Tag): zugeklappt zwei Halbkreise + Tagesband, ein Tipp klappt aus
       (Wochenleiste, Gruppen-Kacheln, Schlaf, Erholung, Details bis Abteilung/Projekt bzw. Untergruppe); neue Tagesprognose; Tagesband in
@@ -30933,15 +30933,16 @@ function kz5StatusleisteHtml(){
     '<div class="kz5-z2" data-kz5tagoeffnen="1">'+kz5TagesbandHtml(heuteApp())+'<div class="kz5-tbl"><span><b>'+fmtP(g.tempoSchnitt)+' P/h</b> · nötig '+fmtP(g.tempoZiel)+'</span>'+
       '<span style="color:'+KZ5.C.erh+'">🌿 '+esc(fmtDauer(e.min))+(e.ziel ? ' · '+fmtProzent(e.min/e.ziel*100) : '')+'</span></div></div>'+
     '<div class="kz5-kz"><div class="ti'+(k ? '' : ' idle')+'" data-f4titel="1">'+(k ? esc(k.titel||'(ohne Titel)') : 'Kein Fokus aktiv')+'</div>'+rz+
-      '<div class="kz5-mz"><span class="kz5-mzz" id="sZKonto" data-w="'+Math.round(kt)+'"><span style="color:'+KZ5.C.gold+'">🪙</span> '+fmtP(kt)+'</span><small><i style="background:'+fa.hex+'"></i>'+esc(fa.zahl)+'</small></div>'+hf25EinstKnopfHtml()+'</div></div>'; }
+      '<div class="kz5-mz"><span class="kz5-mzz" id="sZKonto" data-w="'+Math.round(kt)+'"><span style="color:'+KZ5.C.gold+'">'+MZ+'</span> '+fmtP(kt)+'</span><small><i style="background:'+fa.hex+'"></i>'+esc(fa.zahl)+'</small></div>'+hf25EinstKnopfHtml()+'</div></div>'; }
 f4StatusleisteHtml=kz5StatusleisteHtml;
 f4StatusleisteRender=function(){ const host=el('f4sb'); if(!host) return;
   if(!S.tag){ if(F4N.key!=='leer46'){ F4N.key='leer46'; host.innerHTML='<div class="f4n-kz"><div class="ti idle">Kein Tag gestartet</div><div class="rz"></div>'+hf25EinstKnopfHtml()+'</div>'; } return; }
   try{ const k=fokusKarte(), pst=f4PostfachStand(), br=e4Bruecke(), live=!!(S.fokus && S.fokus.laeuft), kt=S.belohnung ? konto() : 0;
     const key=[S.tag.tagId, k ? k.id : '', k ? k.titel : '', Math.round(belIstDfm()), Math.round(tagesPunkteDomain('privat')), Math.floor(Date.now()/60000), pst.offen, pst.dringend, pst.dringendText||'',
       br ? [br.onrampId, br.zielId, !!br.onrampErledigtTs, !!br.zielGestartetTs].join('/') : '', Math.round(kt/(live ? 100 : 1)), (S.intraday||[]).length, live ? 1 : 0].join('|');
-    if(key!==F4N.key){ F4N.key=key; host.innerHTML=kz5StatusleisteHtml(); }
-    else if(k){ const r=restzeitAnzeige(k.sollMin, istSekLive(k)), z=el('sbZeit'); if(z){ z.textContent=r.text; z.style.color=r.farbe; } const p=el('sbPkt'); if(p) p.textContent='+'+fmtP(Math.round(kartePunkteHeute(k)))+' heute'; }
+    if(key!==F4N.key){ F4N.key=key; host.innerHTML=f4StatusleisteHtml(); }   // über f4StatusleisteHtml (= kz5StatusleisteHtml), damit Hüllen und Spione greifen
+    else{ if(k){ const r=restzeitAnzeige(k.sollMin, istSekLive(k)), z=el('sbZeit'); if(z){ z.textContent=r.text; z.style.color=r.farbe; } const p=el('sbPkt'); if(p) p.textContent='+'+fmtP(Math.round(kartePunkteHeute(k)))+' heute'; }
+      if(live && (_sekTakt%10)===0){ const m1=el('sZKonto'); if(m1){ const w=String(Math.round(kt)); if(m1.dataset.w!==w){ m1.dataset.w=w; m1.innerHTML='<span style="color:'+KZ5.C.gold+'">'+MZ+'</span> '+fmtP(Number(w)); } } } }   // Münzen wachsen mit der Uhr (wie Hotfix 10)
     if(typeof _e1!=='undefined' && _e1){ const kopf=el('e1Kopf'); if(kopf && kopf.dataset.k46!==key){ kopf.dataset.k46=key; kopf.innerHTML=kz5Zeile1Html(); } }   // Ebene-1-Kopf: Zeile 1, gleiche Funktion
   }catch(e){ console.warn('Statusleiste', e); } };
 hf25StatusleisteHtml=kz5StatusleisteHtml;
