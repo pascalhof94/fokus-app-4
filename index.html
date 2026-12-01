@@ -30875,6 +30875,36 @@ abhakDialogConfirm=function(){ const t=abhakTmp; const mess=(t && !t.akkuSkip &&
 document.addEventListener('input', e=>{ const x=e.target; if(!x || x.id!=='abAkku46' || !abhakTmp) return; abhakTmp.akku46=num(x.value); const w=el('abAkku46W'); if(w) w.textContent=Math.round(num(x.value))+' %'; });
 document.addEventListener('click', e=>{ const x=e.target && e.target.closest ? e.target.closest('[data-abakku46skip]') : null; if(!x || !abhakTmp) return; abhakTmp.akkuSkip=!abhakTmp.akkuSkip; renderAbhakDialog(); }, true);
 
+/* ── §6 · Farbpunkte neu (Basiswerte §7.3): Zufluss = gebuchte Minuten × leistungsSchwelle(Tempo-Stufe) ÷ 60, Tempo-Stufe morgens festgelegt (rangMass,
+   je App-Tag gemerkt in S.meta.tempoStufe46), ohne Abhakbonus; Schlaf gibt seine Schlafpunkte. Alles fließt in die gewählte Farbe (Station,
+   ausmalVerteilen unverändert, Hotfix 32 §1 bleibt gültig). Stetig ab dem Wechsel: S.meta.farbe46 = { ab, basis } mit dem alten Rohwert im Moment
+   des Wechsels; danach zählen nur Buchungen nach „ab“. Spielwert, nicht rückwirkend. Die Tageszahl geht als farbpunkte in den Spiegel (Tag und
+   Historie), der Dienst übernimmt sie in die Tagesbilanz. e4FarbeTag (warm/gelb/kühl) ist kein Verteiler mehr (Archiv). ── */
+Object.assign(ARCHIV_460_E4, { ausmalWRoh, e4FarbeTag });
+function kz46TempoStufe(tagId){ if(!S.meta.tempoStufe46 || typeof S.meta.tempoStufe46!=='object') S.meta.tempoStufe46={};
+  const m=S.meta.tempoStufe46; if(m[tagId]==null){ let r=1; try{ r=Math.max(1, Math.round(num(rangMass().rang)||1)); }catch(e){ r=1; } m[tagId]=r; try{ saveMeta(); }catch(e){} } return num(m[tagId]); }
+function kz46Farbe46(){ if(!S.meta.farbe46 || typeof S.meta.farbe46!=='object' || !S.meta.farbe46.ab){ S.meta.farbe46={ ab:jetztIso(), basis:Math.max(0, num(ARCHIV_460_E4.ausmalWRoh())) }; try{ saveMeta(); }catch(e){} } return S.meta.farbe46; }
+/* Farbpunkte eines App-Tags (Buchungen nach abMs, ohne abMs der ganze Tag): Minuten ohne Schlaf × Schwelle ÷ 60 + Schlafpunkte der Nächte des Tags */
+function kz46Farbpunkte(tagId, abMs){
+  const sch=leistungsSchwelle(kz46TempoStufe(tagId)); let min=0;
+  kz46BuchungenTag(tagId, !!(S.tag && S.tag.tagId===tagId && tagOffen())).forEach(b=>{ if(abMs && b.bis && Date.parse(b.bis)<=abMs) return; min+=Math.max(0, num(b.minuten)); });
+  let schlaf=0; const z=ARCHIV_460_E4.schlafZustand();
+  [z.letzte].concat(Array.isArray(z.korrekturNaechte) ? z.korrekturNaechte : []).forEach(n=>{ if(!n || n.tagId!==tagId || !n.startTs) return; if(abMs && Date.parse(n.endeTs||n.startTs)<=abMs) return; schlaf+=Math.max(0, num(n.punkte)); });
+  return min*sch/60+schlaf; }
+const KZ46F={ key:null, w:0 };
+ausmalWRoh=function(){
+  const F=kz46Farbe46(), ab=Date.parse(F.ab), iv=S.intraday||[];
+  const key=iv.length+'|'+(S.historie||[]).length+'|'+Math.floor(Date.now()/30000)+'|'+(S.fokus && S.fokus.laeuft ? 1 : 0);
+  if(KZ46F.key===key) return KZ46F.w;
+  let w=num(F.basis), neuH=false;
+  (S.historie||[]).forEach(h=>{ if(!h || !h.tagId || h.luecke) return; const ende=Date.parse(h.endeTs||h.geschlossenTs||'');
+    if(!(ende>ab) && !(Date.parse(h.startTs||'')>ab)) return; w+=kz46Farbpunkte(h.tagId, ab);
+    if(h.farbpunkte==null){ h.farbpunkte=Math.round(kz46Farbpunkte(h.tagId, null)); neuH=true; } });
+  if(S.tag && !(S.historie||[]).some(h=>h && h.tagId===S.tag.tagId)){ w+=kz46Farbpunkte(S.tag.tagId, ab); S.tag.farbpunkte=Math.round(kz46Farbpunkte(S.tag.tagId, null)); }
+  if(neuH){ try{ saveHistorie(); }catch(e){} }
+  KZ46F.key=key; KZ46F.w=w; return w; };
+e4FarbeTag=function(tagId){ let f=0; try{ f=Math.round(kz46Farbpunkte(tagId, null)); }catch(e){ f=0; } return { warm:0, gelb:0, kuehl:0, farbpunkte:f }; };   // keine Aufteilung nach Herkunft
+
 /* §1 · beim Start: Fassung des Dienstes laden und die Historie holen (beides still, ohne Kopplung nichts) */
 setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(false); }catch(e){} }, 1500);
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
