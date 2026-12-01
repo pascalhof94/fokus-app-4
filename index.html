@@ -7593,7 +7593,7 @@ function f7Klick(e){
   if(d('data-f7neukarte')){ const q=String(suFrage()||'').trim(); haptik(8); e1Schliessen(); oeffneDetail(null, { vorbelegung: q ? { titel:q } : {}, mehrAuf:true }); return true; }   // Hotfix 9 · Abschnitt 1
   if((z=d('data-f7akt'))){ const a=z.dataset.f7akt; haptik(6); if(a==='erfassen') e1Oeffnen('erfassen'); else if(a==='routinen') e1Oeffnen('routinen'); else if(a==='pause') oeffnePause(); else if(a==='chat') f12Oeffnen({ raum:'Trainerstab', kanal:null, gespraech:null }); else if(a==='neu'){ e1Schliessen(); oeffneDetail(null); } else if(a==='durchsuchen'){ const ds=f7Ds(); ds.pfad=[]; saveUi(); e1Oeffnen('durchsuchen'); } return true; }
   if((z=d('data-f7platz'))){ const id=z.dataset.f7platz; haptik(10); if(id==='pause'){ oeffnePause(); return true; } const k=id==='adhs' ? f7PauseKarte('adhs', true) : S.karten.find(x=>x.id===id); if(!k) return true; if(istTickbar(k)) kartenListeTick(k.id); else kartenListeCheck(k.id); e1Rendern(); return true; }
-  if((z=d('data-f7gruppe'))){ S.ui.suGruppe=z.dataset.f7gruppe; saveUi(); haptik(6); if(e1Art()!=='suche') e1Oeffnen('suche'); else e1Rendern(); return true; }   // Paket 9: aus der linken Spalte öffnet die Gruppe in der Mitte
+  if((z=d('data-f7gruppe'))){ haptik(6); if(e1Art()!=='suche') e1Oeffnen('suche'); else e1Rendern(); return true; }   // Hotfix 32.1 §2: öffnet die Suche mit der flachen Liste, S.ui.suGruppe wird nicht mehr gesetzt (abgelöst Paket 9: S.ui.suGruppe=z.dataset.f7gruppe; saveUi(); …)
   if(d('data-f7gruppezu')){ S.ui.suGruppe=null; saveUi(); e1Rendern(); return true; }
   if((z=d('data-f7plan'))){ e.preventDefault(); f7Plan().sicht=z.dataset.f7plan||'heute'; saveUi(); e1Oeffnen('plan'); return true; }
   if((z=d('data-f7plansicht'))){ f7Plan().sicht=z.dataset.f7plansicht; saveUi(); e1Rendern(); return true; }
@@ -7792,7 +7792,7 @@ function f9Rendern(){
   if(!f9Breit()) return;
   const L=el('slBody'), C=el('srChat'), E=el('srErf'); if(!L || !C || !E) return;
   { const inp=el('slSuche'); if(inp && document.activeElement!==inp) inp.value=S.ui.suFrage||''; }
-  try{ L.innerHTML=f7SucheStartHtml(); }catch(e){ L.innerHTML='<div class="leer">—</div>'; }
+  try{ L.innerHTML=f7AktionenHtml(); }catch(e){ L.innerHTML='<div class="leer">—</div>'; }   // Hotfix 32.1 §2: nur die Aktionsleiste, keine Schnellauswahl und keine Gruppen (abgelöst: L.innerHTML=f7SucheStartHtml())
   const a=e1Art();
   // Hotfix 16 §4.7: ist eine Karte im Fokus, zeigt die rechte Spalte ihr Gespräch karte-<id> im führenden Kanal; wechselt die Karte, wechselt das Gespräch.
   // Der Entwurf bleibt je Gespräch (f12Entwurf). Ohne Karte im Fokus wie bisher (zuletzt offenes Gespräch bzw. Trainer). Ist der Chat in der Mitte offen, bleibt der Zustand unberührt.
