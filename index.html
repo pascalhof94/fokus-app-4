@@ -30136,6 +30136,53 @@ renderSuche=function(){
   const zeilen=hf32SucheListe(q).map(o=>kartenZeileHtml(o.k, o.opt)).join('');
   body.innerHTML=(q ? '' : f7AktionenHtml())+'<div class="blk kl-blk su-liste hf32-suche"><div class="kl">'+(zeilen || '<div class="leer">'+(q ? 'nichts gefunden' : 'keine Karte')+'</div>')+'</div></div>'+F7_NEUKARTE_HTML;
   const cl=el('suClear'); if(cl) cl.hidden=!q; };
+/* ══════════════════════════════════════════════════════════════════════
+   Hotfix 32.1 (01.12.2026) · App 4.5.11 · Farbe füllt den Topf bis zur Fassung, Suche linke Spalte, früher erledigte Routinen durchgestrichen
+   (Auftrag 261201 Hotfix 32.1; Bericht Hotfix 32 ❓ 2–4). Abgelöster Code bleibt stehen (ausmalVerteilen32, stationSichern32); nichts gelöscht.
+   ══════════════════════════════════════════════════════════════════════ */
+/* ── §1 · Überschüssige Farbe füllt den Topf weiter (Entscheidung Pascal 01.12.2026 18:01, Variante A).
+   1. Die Stationsfarbe füllt ihren Topf bis zu seiner Fassung (topfFassungVon), auch wenn ein Topf das günstigste offene Feld schon füllen kann.
+   2. Topf voll → nächster Topf derselben Farbe (schon mit dieser Farbe, nicht voll); einen leeren Topf übernimmt eine Farbe nur, solange sie nicht
+      gedeckt ist. Sonst die nächste Farbe: zuerst nicht gedeckte Farben (kein Topf reicht für das günstigste Feld), danach gedeckte Farben mit offenen
+      Feldern, deren Töpfe noch nicht voll sind; innerhalb jeder Gruppe nach dem offenen Rest wie in Hotfix 32 (farbBedarf31).
+   3. Tank nur, wenn alle Töpfe aller Farben mit offenen Feldern voll sind oder keine Farbe mehr offene Felder hat.
+   4. farbBedarf (Hotfix 32: günstigstes Feld − vollster Topf) bleibt die Bedingung für „gedeckt“ und für den Countdown; ohne offene Felder ausgegraut. ── */
+const ausmalVerteilen32=ausmalVerteilen;   // abgelöst durch Hotfix 32.1 §1 (Zufluss endete, sobald ein Topf das günstigste Feld füllen konnte)
+const stationSichern32=stationSichern;     // abgelöst durch Hotfix 32.1 §1 (Station wechselte, sobald die Farbe gedeckt war)
+function hf321Offen(c){ return c!=null && hf32GuenstigstesFeld(c)!=null; }
+function hf321Leer(t){ return !!t && t.farbe==null && num(t.punkte)<=0; }
+/* Zieltopf der Farbe c: ein Topf dieser Farbe, der nicht voll ist; sonst ein leerer Topf, solange c nicht gedeckt ist; -1 = keiner */
+function hf321ZielTopf(c){ const A=ausmalState(); let i=A.toepfe.findIndex(t=>t && t.farbe===c && !topfVoll(t)); if(i<0 && !farbeGedeckt(c)) i=A.toepfe.findIndex(hf321Leer); return i; }
+function hf321Aufnahme(c){ return hf321Offen(c) && hf321ZielTopf(c)>=0; }
+function hf321NaechsteFarbe(){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D) return null; let n=null, nw=-Infinity, g=null, gw=-Infinity;
+  D.hex.forEach((h,i)=>{ if(!hf321Aufnahme(i)) return; const b=farbBedarf31(i); if(!farbeGedeckt(i)){ if(b>nw){ nw=b; n=i; } } else if(b>gw){ gw=b; g=i; } });
+  return n!=null ? n : g; }
+stationSichern=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse); if(!D) return A.stationFarbe;
+  if(A.stationFarbe==null || !hf321Aufnahme(A.stationFarbe)){ const n=hf321NaechsteFarbe(); if(n!=null) A.stationFarbe=n; else if(A.stationFarbe==null) A.stationFarbe=0; }
+  return A.stationFarbe; };
+ausmalVerteilen=function(){
+  try{ if(typeof FSLive!=='undefined' && FSLive && typeof FSLive.nichtFuehrend==='function' && FSLive.nichtFuehrend()) return; }catch(e){}   // Hotfix 31 §6: nur auf dem führenden Gerät
+  const A=ausmalState(), T=topfFassung(); if(!T) return;
+  const W=Math.floor(ausmalW()); let delta=W-num(A.verteilt); if(delta<=0) return;
+  let geaendert=false, vollEreignis=false;
+  stationSichern();
+  for(let guard=0; delta>0 && guard<32; guard++){
+    let c=A.stationFarbe;
+    if(!hf321Aufnahme(c)){ const n=hf321NaechsteFarbe(); if(n==null){ A.tank=num(A.tank)+delta; delta=0; geaendert=true; break; } A.stationFarbe=c=n; }   // alle Töpfe der offenen Farben voll → Tank
+    const passt=i=>{ const x=A.toepfe[i]; return !!x && ((x.farbe===c && !topfVoll(x)) || (hf321Leer(x) && !farbeGedeckt(c))); };
+    if(!passt(A.aktiverTopf)) A.aktiverTopf=hf321ZielTopf(c);
+    const t=A.toepfe[A.aktiverTopf]; if(!t) continue;
+    if(t.farbe==null) t.farbe=c;   // leerer Topf übernimmt die Stationsfarbe (nur solange sie nicht gedeckt ist, siehe passt)
+    const Tt=topfFassungVon(t)||T, add=Math.min(Tt-num(t.punkte), delta);
+    if(add<=0) continue;   // voll: die nächste Runde wählt Topf bzw. Farbe neu
+    t.punkte=num(t.punkte)+add; delta-=add; geaendert=true; _ausmalZuflussTs=Date.now();
+    if(t.punkte>=Tt-1e-9){ t.punkte=Tt; vollEreignis=true; if(!t.bannerGezeigt){ t.bannerGezeigt=true; try{ ausmalBanner(A.aktiverTopf); }catch(e){} } }
+  }
+  if(delta>0){ A.tank=num(A.tank)+delta; geaendert=true; }   // Sicherung: nach 32 Runden geht kein Rest verloren
+  A.verteilt=W; A.wohlstandSeitReset=W;
+  if(geaendert && (vollEreignis || Date.now()-_ausmalSaveTs>15000)){ _ausmalSaveTs=Date.now(); saveMeta(); }
+  kulissenWechselPruefen();
+};
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
