@@ -30479,9 +30479,9 @@ function kz46BuchungenTag(tagId, laufend){
   const kVon=new Map((S.karten||[]).map(k=>[k.id,k])), rolle=r=>(S.karten||[]).find(k=>k.rolle===r)||null, out=[];
   const b=(k, fam, art, p, min, ts)=>({ familie:fam, kartenart:kz46Kartenart(k), statistikGruppe:kz46Gruppe(k), buchungsart:art, punkte:num(p), minuten:num(min), bis:ts||null });
   const ECK={ aufstehen:'aufstehen', abschluss:'tagesabschluss', uebergang:'tagesuebergang' };
-  (S.intraday||[]).forEach(e=>{ if(!e || e.tagId!==tagId) return;
+  (S.intraday||[]).forEach(e=>{ if(!e || kz46TagIdVon(e)!==tagId) return;
     if(!e.kartenId){ if(e.domaene==='dfm') return; if(e.eck) out.push(b(rolle(ECK[e.eck]||e.eck), 'privat', 'eck', e.punkte, 0, e.ts)); else if(e.sync) out.push(b(rolle('sync'), 'privat', 'sync', e.punkte, 0, e.ts)); return; }
-    const k=kVon.get(e.kartenId); if(k && k.rolle==='schlafen') return;
+    const k=kVon.get(e.kartenId); if(!k || k.rolle==='schlafen') return;   // ohne Karte bucht auch der Dienst nichts
     if(e.typ==='abzug' || e.typ==='schub') return;
     if(e.typ==='abhaken' && e.quelle==='erledigtAm' && !num(e.punkte) && !num(e.minuten)) return;
     const fam=((k ? k.domain : e.domaene)==='dfm') ? 'dfm' : 'privat';
@@ -30493,6 +30493,10 @@ function kz46BuchungenTag(tagId, laufend){
       out.push(b(k, k.domain==='dfm' ? 'dfm' : 'privat', 'sitzung', p, min, jetztIso())); } }
   return out;
 }
+/* App-Tag eines Eintrags wie der Dienst (appTagVon): tagId, sonst Datum, sonst Zeitpunkt im Fenster des Tags (Start bis Ende bzw. Abschluss) */
+function kz46TagIdVon(e){ if(!e) return null; if(e.tagId) return e.tagId; const tage=(S.historie||[]).filter(h=>h && h.tagId).concat(S.tag ? [S.tag] : []);
+  if(e.datum){ const t=tage.find(x=>x.datum===e.datum); return t ? t.tagId : null; }
+  const ts=String(e.ts||''); for(const t of tage){ const lauf=S.tag && t.tagId===S.tag.tagId, ende=lauf ? null : (t.geschlossenTs || t.endeTs); if(t.startTs && ts>=String(t.startTs) && (!ende || ts<=String(ende))) return t.tagId; } return null; }
 /* Nächte je Einschlaf-Tag: aus FocusSystem (Historie), dazu die Schlafbuchungen der App (letzte Nacht und Korrektur-Nächte, Tag des Einschlafens) */
 function kz46Naechte(){
   const m=new Map(), h=S.meta.kz46Historie;
@@ -30511,7 +30515,8 @@ function kz46Tag(datum){
   const key=(S.meta.kz46Historie && S.meta.kz46Historie.geholt)+'|'+(S.historie||[]).length+'|'+(S.intraday||[]).length;
   if(KZ46.cache.key!==key){ KZ46.cache={ key, je:{} }; }
   if(KZ46.cache.je[d]!==undefined) return KZ46.cache.je[d];
-  let r=null; const hs=S.meta.kz46Historie, ft=hs && hs.tage ? hs.tage.find(t=>t && t.tag===d) : null;
+  let r=null; const hs=S.meta.kz46Historie, ft=hs && hs.tage ? hs.tage.find(t=>t && t.tag===d) : null, imBereich=!!(hs && hs.von && hs.bis && d>=hs.von && d<=hs.bis);
+  if(imBereich && !(ft && ft.tagesbilanz)){ KZ46.cache.je[d]=null; return null; }   // im Bereich der FocusSystem-Historie: ohne Tagesbilanz eine Lücke (wie der Dienst)
   if(ft && ft.tagesbilanz){ const gr={}; Object.keys(ft.gruppen||{}).forEach(id=>{ gr[id]=ft.gruppen[id]; });
     const liste=Object.keys(gr).map(id=>{ const g=K.GRUPPEN.find(x=>x.id===id)||{}; return { familie:g.familie==='dfm' ? 'dfm' : 'privat', kartenart:id==='dfmRoutinen' ? 'Routine' : id==='dfmAufgaben' || id==='privatAufgaben' ? 'Aufgabe' : null,
       statistikGruppe:g.feld||null, buchungsart:id==='schlaf' ? 'schlaf' : null, punkte:num(gr[id].punkte), minuten:num(gr[id].minuten) }; });
