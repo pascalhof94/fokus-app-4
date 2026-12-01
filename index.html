@@ -3491,6 +3491,426 @@ body.hf27-tastatur #nav{visibility:hidden}
 
 <script>
 'use strict';
+/* ══ kennzahlen.js · eingebettete Kopie (4.6.0 Etappe 4 §1, tools/kennzahlen_einbetten.py) · Anfang ══ */
+// kennzahlen.js · Version 1.1.0 · Fokus App 4.6.0 · gemeinsame Formel-Datei für App und Dienst (Basiswerte Fassung 7, §5–§7.4)
+// Reine Funktionen: kein Zugriff auf Datenbank, Browser, Gerätespeicher, Uhr oder Netz. Jede Kennzahl steht hier genau einmal;
+// der Name der Funktion steht in der Tabelle Kennzahlen, Spalte „Funktion“. Ein Tag ist Text „JJJJ-MM-TT“ (lokaler Kalendertag).
+// Laden: Dienst (Node) über kennzahlen/index.js, das genau diese Datei ausführt; App als Skript, das der Dienst unter /app/kennzahlen.js
+// ausliefert (Rückfall: in index.html eingebettete Kopie gleicher Version). Ergebnis: globalThis.Kennzahlen.
+// Reihen (Last je Tag, Nächte, Tageswerte) dürfen ein Objekt { tag: wert } oder eine Map sein. Fehlt ein Tag oder ist sein Wert null,
+// ist er eine Lücke: er zählt in keinem Durchschnitt (Basiswerte §7.1 „Lücke statt Ruhetag“).
+(function (wurzel) {
+  'use strict';
+
+  const VERSION = '1.1.0';   // 1.1.0 (Etappe 4 §2): ziele() — eine Ziel-Funktion je Gruppe und Tag für App und Dienst
+
+  // ── Feste Werte aus den Basiswerten (Fassung 7) ────────────────────────────────────────────────
+  const KONSTANTEN = Object.freeze({
+    acwr: Object.freeze({ akutTage: 7, chronischTage: 21, unter: 0.8, optimalBis: 1.3, erhoehtBis: 1.5, mindestAkut: 1, mindestChronisch: 7 }),   // §7.1
+    monotonie: Object.freeze({ tage: 7, gutUnter: 1.5, erhoehtUnter: 2, mindestTage: 4 }),                                                  // §7.1 (Foster)
+    dauerlastTage: 28, spitzenlastTage: 7,                                                                                                   // §7.1
+    schlaf: Object.freeze({ bedarfStd: 7, deckelStd: 30, naechte: 14 }),                                                                     // §2, §7.1
+    schaetzfaktorStandard: 1.4,                                                                                                              // §7.4
+    schnitt: Object.freeze({ gleicheWochentage: 2, maxWochenZurueck: 8 }),                                                                   // §6 Regeln
+    erholungWarnStd: 10,                                                                                                                     // §6.1
+  });
+
+  // ── Gruppen (Basiswerte §4) ─────────────────────────────────────────────────────────────────────
+  // familie: dfm · privat · schlaf (eigener Bereich, zählt nicht in Privat). Erholung zählt weiter in Privat.
+  // feld: Wert im Kartenfeld „Statistik-Gruppe“ (Privat_Karten).
+  const GRUPPEN = Object.freeze([
+    { id: 'dfmAufgaben', familie: 'dfm', ebene: 'Aufgaben', name: 'DFM-Aufgaben', feld: null },
+    { id: 'dfmRoutinen', familie: 'dfm', ebene: 'Routinen', name: 'DFM-Routinen', feld: null },
+    { id: 'privatAufgaben', familie: 'privat', ebene: 'Aufgaben', name: 'Privat-Aufgaben', feld: 'Aufgaben' },
+    { id: 'grundbedarf', familie: 'privat', ebene: 'Routinen', name: 'Grundbedarf', feld: 'Grundbedarf' },
+    { id: 'erholung', familie: 'privat', ebene: 'Routinen', name: 'Erholung', feld: 'Erholung' },
+    { id: 'blockiert', familie: 'privat', ebene: 'Routinen', name: 'Blockiert', feld: 'Blockiert' },
+    { id: 'koerperpflege', familie: 'privat', ebene: 'Routinen', name: 'Körperpflege', feld: 'Körperpflege' },
+    { id: 'haushalt', familie: 'privat', ebene: 'Routinen', name: 'Haushalt', feld: 'Haushalt' },
+    { id: 'tagesrahmen', familie: 'privat', ebene: 'Routinen', name: 'Tagesrahmen', feld: 'Tagesrahmen' },
+    { id: 'privatOhne', familie: 'privat', ebene: 'Routinen', name: 'Ohne Gruppe', feld: null },
+    { id: 'schlaf', familie: 'schlaf', ebene: null, name: 'Schlaf', feld: 'Schlaf' },
+  ].map((g) => Object.freeze(g)));
+  const GRUPPE_JE_FELD = new Map(GRUPPEN.filter((g) => g.feld).map((g) => [g.feld, g.id]));
+
+  // ── Hilfen ────────────────────────────────────────────────────────────────────────────────────
+  const num = (v, d = 0) => { const n = typeof v === 'number' ? v : Number(v); return Number.isFinite(n) ? n : d; };
+  const zahlOderNull = (v) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+  const rund = (v, stellen = 0) => { if (v === null || !Number.isFinite(v)) return null; const f = 10 ** stellen; return Math.round(v * f) / f; };
+  const wertVon = (reihe, tag) => (reihe && typeof reihe.get === 'function' ? reihe.get(tag) : reihe ? reihe[tag] : undefined);
+  const mittel = (a) => { const w = a.filter((x) => x !== null && x !== undefined && Number.isFinite(x)); return w.length ? w.reduce((s, x) => s + x, 0) / w.length : null; };
+  const median = (a) => {
+    const w = a.filter((x) => x !== null && x !== undefined && Number.isFinite(x)).sort((x, y) => x - y);
+    if (!w.length) return null;
+    const m = Math.floor(w.length / 2);
+    return w.length % 2 ? w[m] : (w[m - 1] + w[m]) / 2;
+  };
+  function datumPlus(tag, n) {
+    const d = new Date(`${tag}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  const wochentag = (tag) => new Date(`${tag}T12:00:00Z`).getUTCDay();   // 0 = Sonntag
+  const istWochenende = (tag) => { const w = wochentag(tag); return w === 0 || w === 6; };
+  const WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  // Werte eines Fensters von n Tagen, das am Tag „bis“ endet (einschließlich); Lücken fallen heraus
+  function fenster(reihe, bis, n) {
+    const w = [];
+    for (let i = n - 1; i >= 0; i -= 1) { const v = zahlOderNull(wertVon(reihe, datumPlus(bis, -i))); if (v !== null) w.push(v); }
+    return w;
+  }
+
+  // ── Format (Basiswerte §6, Formatregel) ─────────────────────────────────────────────────────────
+  const format = Object.freeze({
+    // bis 90 Min. „45 Min.“, darüber „2 Std. 25 Min.“
+    dauer(min) {
+      const m = Math.max(0, Math.round(num(min)));
+      if (m <= 90) return `${m} Min.`;
+      const h = Math.floor(m / 60), r = m % 60;
+      return `${h} Std.${r ? ` ${r} Min.` : ''}`;
+    },
+    // ganzzahlig mit Tausenderpunkt
+    punkte(v) {
+      const n = Math.round(num(v));
+      return `${n < 0 ? '−' : ''}${String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+    },
+    prozent(v) { return `${Math.round(num(v))} %`; },
+    zahl(v, stellen = 2) { return num(v).toFixed(stellen).replace('.', ','); },
+    // „08:44 Uhr“ aus Stunden und Minuten (die Umrechnung eines Zeitpunkts in die Ortszeit macht der Aufrufer)
+    uhr(stunde, minute) { return `${String(Math.trunc(num(stunde))).padStart(2, '0')}:${String(Math.trunc(num(minute))).padStart(2, '0')} Uhr`; },
+  });
+
+  // ── Gruppe einer Buchung (Basiswerte §4.2) ─────────────────────────────────────────────────────
+  // b: { familie: 'dfm'|'privat', kartenart, statistikGruppe, buchungsart }
+  // Schlaf → eigener Bereich · DFM: Kartenart Routine/System → Routinen, sonst Aufgaben · Privat: das Feld Statistik-Gruppe hat Vorrang
+  // (Wert „Aufgaben“ → Privat-Aufgaben, Migration 0040), ohne Feld Kartenart Aufgabe → Privat-Aufgaben, sonst „Ohne Gruppe“.
+  function gruppeVon(b) {
+    const x = b || {};
+    if (x.buchungsart === 'schlaf' || x.statistikGruppe === 'Schlaf') return 'schlaf';
+    if (x.familie === 'dfm') return x.kartenart === 'Routine' || x.kartenart === 'System' ? 'dfmRoutinen' : 'dfmAufgaben';
+    if (x.statistikGruppe && GRUPPE_JE_FELD.has(x.statistikGruppe)) return GRUPPE_JE_FELD.get(x.statistikGruppe);
+    if (x.kartenart === 'Aufgabe') return 'privatAufgaben';
+    return 'privatOhne';
+  }
+
+  // ── Tageswerte: Punkte und Minuten je Gruppe und Familie (Basiswerte §1, §2, §4) ────────────────
+  // buchungen: [{ familie, kartenart, statistikGruppe, buchungsart, punkte, minuten }]
+  // Ergebnis: gruppen { id: { punkte, minuten } }, dfm, privat (ohne Schlaf, mit Erholung), schlaf, erholung, gesamt (DFM + Privat, ohne Schlaf)
+  function tageswerte(buchungen) {
+    const leer = () => ({ punkte: 0, minuten: 0 });
+    const gruppen = {};
+    for (const g of GRUPPEN) gruppen[g.id] = leer();
+    for (const b of buchungen || []) {
+      const g = gruppen[gruppeVon(b)];
+      g.punkte += num(b.punkte);
+      g.minuten += num(b.minuten);
+    }
+    const summe = (ids) => ids.reduce((s, id) => ({ punkte: s.punkte + gruppen[id].punkte, minuten: s.minuten + gruppen[id].minuten }), leer());
+    const dfm = summe(GRUPPEN.filter((g) => g.familie === 'dfm').map((g) => g.id));
+    const privat = summe(GRUPPEN.filter((g) => g.familie === 'privat').map((g) => g.id));
+    return { gruppen, dfm, privat, schlaf: { ...gruppen.schlaf }, erholung: { ...gruppen.erholung },
+      gesamt: { punkte: dfm.punkte + privat.punkte, minuten: dfm.minuten + privat.minuten } };
+  }
+
+  // ── Ziele (Basiswerte §5) ───────────────────────────────────────────────────────────────────────
+  // Summenregel: Routinen-Ziel = Summe der Untergruppen; Familienziel = Aufgaben + Routinen. ziele: { gruppenId: { punkte, minuten } }
+  function zielSumme(ziele) {
+    const z = ziele || {};
+    const s = (ids) => ids.reduce((a, id) => ({ punkte: a.punkte + num(z[id] && z[id].punkte), minuten: a.minuten + num(z[id] && z[id].minuten) }), { punkte: 0, minuten: 0 });
+    const privatRoutinen = s(GRUPPEN.filter((g) => g.familie === 'privat' && g.ebene === 'Routinen').map((g) => g.id));
+    const dfm = s(['dfmAufgaben', 'dfmRoutinen']);
+    const pa = s(['privatAufgaben']);
+    return { dfm, privat: { punkte: pa.punkte + privatRoutinen.punkte, minuten: pa.minuten + privatRoutinen.minuten }, privatRoutinen };
+  }
+  // Startwerte Werktag (Basiswerte §5.1, Ø 17.–30.11.2026, gerundet); danach setzen die Agenten per Einstellungs-Paket (Einstellung ziele46)
+  const STARTZIELE_WERKTAG = Object.freeze({
+    dfmAufgaben: Object.freeze({ punkte: 4900, minuten: 300, art: 'ziel' }),
+    dfmRoutinen: Object.freeze({ punkte: 930, minuten: 70, art: 'deckel' }),
+    privatAufgaben: Object.freeze({ punkte: 270, minuten: 25, art: 'ziel' }),
+    grundbedarf: Object.freeze({ punkte: 1390, minuten: 150, art: 'deckel' }),
+    erholung: Object.freeze({ punkte: 400, minuten: 120, art: 'ziel' }),
+    blockiert: Object.freeze({ punkte: 0, minuten: 10, art: 'deckel' }),
+    koerperpflege: Object.freeze({ punkte: 230, minuten: 20, art: 'ziel' }),
+    haushalt: Object.freeze({ punkte: 180, minuten: 10, art: 'ziel' }),
+    tagesrahmen: Object.freeze({ punkte: 480, minuten: 30, art: 'deckel' }),
+  });
+  // Ziele eines Tags (Basiswerte §5): eine Funktion für App und Dienst. einstellungen.ziele46 = { werktag, samstag, sonntag } mit Gruppen-Zielen
+  // { gruppenId: { punkte, minuten, art } }. Werktag ohne Einstellung: Startwerte §5.1. Samstag/Sonntag ohne Gruppen-Ziele: nur Familienziele
+  // in Punkten aus dem Wochenend-Wert je Tag (zielWeDfm, zielWePrivat), ohne Zeitziel. Das dynamische Privat-Ziel entfällt.
+  // Ergebnis: { art: werktag|samstag|sonntag, gruppen (oder null), dfm: { punkte, minuten }, privat: { punkte, minuten }, quelle }
+  function ziele(einstellungen, tag) {
+    const e = einstellungen || {}, z46 = e.ziele46 && typeof e.ziele46 === 'object' ? e.ziele46 : {};
+    const w = wochentag(tag), art = w === 6 ? 'samstag' : w === 0 ? 'sonntag' : 'werktag';
+    const gesetzt = z46[art] && typeof z46[art] === 'object' && Object.keys(z46[art]).length ? z46[art] : null;
+    const gruppen = gesetzt || (art === 'werktag' ? STARTZIELE_WERKTAG : null);
+    if (gruppen) {
+      const s = zielSumme(gruppen);
+      return { art, gruppen, dfm: s.dfm, privat: s.privat, privatRoutinen: s.privatRoutinen, quelle: gesetzt ? 'einstellung' : 'start' };
+    }
+    return { art, gruppen: null, dfm: { punkte: num(e.zielWeDfm, 1800), minuten: null }, privat: { punkte: num(e.zielWePrivat, 1600), minuten: null },
+      privatRoutinen: null, quelle: 'wochenende' };
+  }
+  // Zielquote: Ist ÷ Ziel. art 'ziel' (🎯, füllt sich) oder 'deckel' (🧢, läuft ab, darüber rot). Punkte sind immer ein Ziel.
+  function zielquote(ist, ziel, art = 'ziel') {
+    const i = num(ist), z = zahlOderNull(ziel);
+    if (z === null || z <= 0) return { prozent: null, erreicht: null, rest: null, ueber: null };
+    if (art === 'deckel') return { prozent: (i / z) * 100, erreicht: null, rest: z - i, ueber: i > z };
+    return { prozent: (i / z) * 100, erreicht: i >= z, rest: Math.max(0, z - i), ueber: false };
+  }
+
+  // ── Tempo (Basiswerte §7, §6.3) ─────────────────────────────────────────────────────────────────
+  // P/h = Punkte ÷ Stunden
+  function ph(punkte, minuten) { const m = num(minuten); return m > 0 ? (num(punkte) * 60) / m : null; }
+  // Ziel-Tempo = Zielpunkte ÷ Zielzeit
+  function zielTempo(zielPunkte, zielMinuten) { return ph(zielPunkte, zielMinuten); }
+  // Nötiges Tempo = Punkte bis zum Ziel ÷ verbleibende Zielzeit (Claude Chat 01.12.2026). Ziel erreicht → 0; keine Zielzeit mehr übrig → null.
+  function noetigesTempo({ punkte, minuten, zielPunkte, zielMinuten } = {}) {
+    const rest = Math.max(0, num(zielPunkte) - num(punkte));
+    if (rest === 0) return 0;
+    const restMin = num(zielMinuten) - num(minuten);
+    return restMin > 0 ? (rest * 60) / restMin : null;
+  }
+  // Anteil geldnaher Zeit = geldnahe Zeit ÷ Zeit (eine Rechnung statt zwei)
+  function anteilGeldnah(geldnahMinuten, minuten) { const m = num(minuten); return m > 0 ? (num(geldnahMinuten) / m) * 100 : null; }
+
+  // ── Belastung (Basiswerte §7.1) ─────────────────────────────────────────────────────────────────
+  // Tageslast = Punkte aller Gruppen außer Erholung und Schlaf; nichts wird abgezogen, was nicht Erholung oder Schlaf ist.
+  // Ohne Tagesstart oder im Urlaub: null (Lücke, kein Ruhetag mit 0).
+  // tag: { tagesstart, urlaub, punkteGesamt (alle Punkte des Tags), punkteErholung, punkteSchlaf }
+  function tageslast(tag) {
+    const t = tag || {};
+    if (!t.tagesstart || t.urlaub) return null;
+    return Math.max(0, num(t.punkteGesamt) - num(t.punkteErholung) - num(t.punkteSchlaf));
+  }
+  function acwrZone(v) {
+    const z = KONSTANTEN.acwr;
+    if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+    return v < z.unter ? 'zu wenig' : v <= z.optimalBis ? 'optimal' : v <= z.erhoehtBis ? 'hoch' : 'Risiko';
+  }
+  // ACWR entkoppelt = Ø Last der letzten 7 Tage ÷ Ø Last der 21 Tage davor; immer für den genannten Tag (heute), nie für ein Filter-Ende.
+  // lasten: { tag: Last | null }
+  function acwrEntkoppelt(lasten, tag) {
+    const k = KONSTANTEN.acwr;
+    const akutW = fenster(lasten, tag, k.akutTage);
+    const chronW = fenster(lasten, datumPlus(tag, -k.akutTage), k.chronischTage);
+    const akut = mittel(akutW), chronisch = mittel(chronW);
+    const wert = akutW.length >= k.mindestAkut && chronW.length >= k.mindestChronisch && chronisch > 0 ? akut / chronisch : null;
+    return { wert, zone: acwrZone(wert), akut, chronisch, akutTage: akutW.length, chronischTage: chronW.length };
+  }
+  function monotonieStufe(v) {
+    const m = KONSTANTEN.monotonie;
+    if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+    return v < m.gutUnter ? 'gut' : v < m.erhoehtUnter ? 'erhöht' : 'hoch';
+  }
+  // Monotonie (Foster) = Ø ÷ Standardabweichung der Last der letzten 7 vollen Tage. laufend: der Tag selbst läuft noch → Fenster endet am Vortag.
+  function monotonie(lasten, tag, { laufend = false } = {}) {
+    const m = KONSTANTEN.monotonie;
+    const w = fenster(lasten, laufend ? datumPlus(tag, -1) : tag, m.tage);
+    const mw = mittel(w);
+    if (w.length < m.mindestTage || mw === null) return { wert: null, stufe: '—', tage: w.length, mittel: mw, sd: null };
+    const sd = Math.sqrt(w.reduce((s, x) => s + (x - mw) ** 2, 0) / w.length);
+    const wert = sd > 0 ? mw / sd : null;
+    return { wert, stufe: monotonieStufe(wert), tage: w.length, mittel: mw, sd };
+  }
+  // Dauerlast = Ø Last über 28 Tage · Spitzenlast = Ø Last über 7 Tage (je bis einschließlich Tag)
+  function dauerlast(lasten, tag) { return mittel(fenster(lasten, tag, KONSTANTEN.dauerlastTage)); }
+  function spitzenlast(lasten, tag) { return mittel(fenster(lasten, tag, KONSTANTEN.spitzenlastTage)); }
+
+  // ── Schlafschuld (Basiswerte §7.1) ──────────────────────────────────────────────────────────────
+  // Laufender Saldo über die 14 Nächte vor dem Tag (Einschlaf-Tag Tag−14 … Tag−1): je Nacht + Bedarf − Schlaf, begrenzt auf 0 … Deckel.
+  // naechte: { einschlafTag: { minuten, von } } · Nacht ohne Buchung = Lücke (zählt nicht, „n Nächte fehlen“).
+  // resets: [{ zeitpunkt (ISO), tag }] aus Zustand_Messungen (Quelle „Schlafschuld-Reset“). Ein Reset bis einschließlich Tag setzt den Saldo
+  // ab seinem Zeitpunkt auf 0: Nächte, die vor ihm begannen, zählen nicht mehr.
+  function schlafschuld(naechte, tag, { resets = [], bedarfStd = KONSTANTEN.schlaf.bedarfStd, deckelStd = KONSTANTEN.schlaf.deckelStd,
+    anzahl = KONSTANTEN.schlaf.naechte } = {}) {
+    let reset = null;
+    for (const r of resets || []) {
+      if (!r || !r.zeitpunkt) continue;
+      const rTag = r.tag || String(r.zeitpunkt).slice(0, 10);
+      if (rTag <= tag && (!reset || Date.parse(r.zeitpunkt) > Date.parse(reset.zeitpunkt))) reset = { zeitpunkt: r.zeitpunkt, tag: rTag };
+    }
+    const resetMs = reset ? Date.parse(reset.zeitpunkt) : null;
+    let saldo = 0, fehlend = 0, gezaehlt = 0;
+    for (let i = anzahl; i >= 1; i -= 1) {
+      const d = datumPlus(tag, -i);
+      const n = wertVon(naechte, d);
+      const min = n ? zahlOderNull(n.minuten) : null;
+      if (reset) {
+        if (n && n.von && Number.isFinite(Date.parse(n.von))) { if (Date.parse(n.von) < resetMs) continue; }   // Nacht begann vor dem Reset
+        else if (d < reset.tag) continue;                                                                      // ohne Beginn: Nacht vor dem Reset-Tag
+      }
+      if (min === null || min <= 0) { fehlend += 1; continue; }
+      gezaehlt += 1;
+      saldo = Math.max(0, Math.min(deckelStd, saldo + bedarfStd - min / 60));
+    }
+    return { stunden: rund(saldo, 2), fehlend, gezaehlt, reset: reset ? reset.zeitpunkt : null };
+  }
+
+  // ── Erholung Mikro und Makro (Basiswerte §7.1, Kriterium nur die Statistik-Gruppe Erholung) ─────
+  // Mikro = Erholung in den Arbeitsblöcken eines Werktags (Pausen im Arbeitstag): Ende der Erholung zwischen Beginn der ersten und Ende der
+  // letzten DFM-Sitzung des Tags (bisherige Regel der App, f6ErholungTage). Makro = alles andere (Abend, Wochenende). Schlaf ist nie Erholung.
+  // erholung: [{ bis (ISO), minuten }] · dfmSitzungen: [{ von, bis }]
+  function erholungTeile(erholung, { tag, dfmSitzungen = [] } = {}) {
+    let von = null, bis = null;
+    for (const s of dfmSitzungen || []) {
+      const a = Date.parse(s.von), b = Date.parse(s.bis);
+      if (Number.isFinite(a) && (von === null || a < von)) von = a;
+      if (Number.isFinite(b) && (bis === null || b > bis)) bis = b;
+    }
+    const werktag = tag ? !istWochenende(tag) : true;
+    let mikro = 0, makro = 0, mikroAnzahl = 0;
+    for (const e of erholung || []) {
+      const min = num(e.minuten);
+      if (min <= 0) continue;
+      const x = Date.parse(e.bis);
+      if (werktag && von !== null && bis !== null && Number.isFinite(x) && x >= von && x <= bis) { mikro += min; mikroAnzahl += 1; } else makro += min;
+    }
+    return { mikro, makro, gesamt: mikro + makro, mikroAnzahl };
+  }
+  function erholungMikro(erholung, opt) { return erholungTeile(erholung, opt).mikro; }
+  function erholungMakro(erholung, opt) { return erholungTeile(erholung, opt).makro; }
+
+  // ── Durchschnitte (Basiswerte §6 Regeln, §6.7) ──────────────────────────────────────────────────
+  // Ø der letzten beiden gleichen Wochentage ohne den Tag selbst; Urlaubstag oder Tag ohne Wert → nächstälterer gleicher Wochentag.
+  function schnittWochentage(werte, tag, { urlaub = [], anzahl = KONSTANTEN.schnitt.gleicheWochentage, maxWochen = KONSTANTEN.schnitt.maxWochenZurueck } = {}) {
+    const frei = new Set(urlaub || []);
+    const tage = [], w = [];
+    for (let k = 1; k <= maxWochen && tage.length < anzahl; k += 1) {
+      const d = datumPlus(tag, -7 * k);
+      if (frei.has(d)) continue;
+      const v = zahlOderNull(wertVon(werte, d));
+      if (v === null) continue;
+      tage.push(d); w.push(v);
+    }
+    return { wert: mittel(w), tage, n: tage.length };
+  }
+  // Ø des Zeitraums von … bis ohne heute (Verläufe über mehrere Tage)
+  function schnittZeitraum(werte, von, bis, { heute = null } = {}) {
+    const w = [];
+    for (let d = von; d <= bis; d = datumPlus(d, 1)) { if (d === heute) continue; const v = zahlOderNull(wertVon(werte, d)); if (v !== null) w.push(v); }
+    return { wert: mittel(w), n: w.length };
+  }
+
+  // ── Prognose Variante C (Basiswerte §6, §6.3) ───────────────────────────────────────────────────
+  // Hauptwert: Tempo von heute (P/h) und Anteil getrackter Zeit, hochgerechnet auf die restliche Blockzeit laut Tagesplan (ohne Overload).
+  // Vergleich: Ø der 2 gleichen Wochentage ab derselben Uhrzeit (Zuwachs ab jetzt, vom Aufrufer aus den Verläufen gebildet), gestrichelt.
+  function prognose({ punkte = 0, minutenGetrackt = 0, minutenSeitStart = 0, restBlockMinuten = 0, zielPunkte = null, zielMinuten = null,
+    schnittZuwachsPunkte = null, schnittZuwachsMinuten = null } = {}) {
+    const tempo = ph(punkte, minutenGetrackt);
+    const anteil = num(minutenSeitStart) > 0 ? Math.min(1, Math.max(0, num(minutenGetrackt) / num(minutenSeitStart))) : 0;
+    const zusatzMin = anteil * Math.max(0, num(restBlockMinuten));
+    const endePunkte = num(punkte) + (tempo === null ? 0 : (tempo * zusatzMin) / 60);
+    const endeMinuten = num(minutenGetrackt) + zusatzMin;
+    const zp = zahlOderNull(zielPunkte), zm = zahlOderNull(zielMinuten);
+    return {
+      punkte: endePunkte, minuten: endeMinuten, tempo, anteil,
+      prozentPunkte: zp ? (endePunkte / zp) * 100 : null, prozentZeit: zm ? (endeMinuten / zm) * 100 : null,
+      vergleichPunkte: schnittZuwachsPunkte === null ? null : num(punkte) + num(schnittZuwachsPunkte),
+      vergleichMinuten: schnittZuwachsMinuten === null ? null : num(minutenGetrackt) + num(schnittZuwachsMinuten),
+    };
+  }
+
+  // ── Auslastung (Basiswerte §7.4) ────────────────────────────────────────────────────────────────
+  // Plan: Σ geplante Minuten der Karten in den Blöcken (ohne Overload) × Schätzfaktor ÷ Σ Blockzeit der Blöcke (ohne Overload); über 100 % = überplant.
+  // bloecke: [{ minuten (Blockzeit), overload, karten: [{ minuten, faktor }] }]
+  function auslastungPlan(bloecke, { faktorStandard = KONSTANTEN.schaetzfaktorStandard } = {}) {
+    let plan = 0, block = 0;
+    for (const b of bloecke || []) {
+      if (!b || b.overload) continue;
+      block += Math.max(0, num(b.minuten));
+      for (const k of b.karten || []) plan += Math.max(0, num(k.minuten)) * (zahlOderNull(k.faktor) ?? faktorStandard);
+    }
+    return { prozent: block > 0 ? (plan / block) * 100 : null, planMinuten: plan, blockMinuten: block, ueberMinuten: plan - block };
+  }
+  // Ist: gebuchte Minuten ÷ Minuten seit Tagesstart
+  function auslastungIst(gebuchtMinuten, minutenSeitStart) {
+    const m = num(minutenSeitStart);
+    return { prozent: m > 0 ? (num(gebuchtMinuten) / m) * 100 : null, gebuchtMinuten: num(gebuchtMinuten), minutenSeitStart: m };
+  }
+
+  // ── Rhythmus (Basiswerte §2, §7) ────────────────────────────────────────────────────────────────
+  // Aufgaben-Flow: netto = Neue Karten − erledigte Karten
+  function aufgabenFlow(neu, erledigt, backlog = null) { return { neu: num(neu), erledigt: num(erledigt), netto: num(neu) - num(erledigt), backlog: zahlOderNull(backlog) }; }
+  // Routinen-Quote = erfüllt ÷ (erfüllt + verpasst); entschuldigt und geschoben ausgenommen (Claude Chat 01.12.2026)
+  function routinenQuote(erfuellt, verpasst) { const n = num(erfuellt) + num(verpasst); return n > 0 ? (num(erfuellt) / n) * 100 : null; }
+  // Konsistenz: Median und Streuung (mittlere absolute Abweichung vom Median ÷ Median) der Tagespunkte, ohne heute
+  function konsistenz(werte) {
+    const w = (werte || []).map(zahlOderNull).filter((x) => x !== null);
+    const md = median(w);
+    if (w.length < 3 || !md) return { median: md, streuung: null, n: w.length };
+    return { median: md, streuung: (median(w.map((x) => Math.abs(x - md))) / md) * 100, n: w.length };
+  }
+  // Readiness: x = letzte Akku-Messung vor dem Start (statt hochgerechnetem Akku), Schlaf aus Privat_Zeit, Erholung Vortag aus der Gruppe Erholung
+  function readiness({ akkuVorStart = null, schlafMinuten = null, erholungVortagMinuten = null } = {}) {
+    const x = zahlOderNull(akkuVorStart);
+    return { x, schlafStd: schlafMinuten === null ? null : num(schlafMinuten) / 60, erholungVortagMinuten: zahlOderNull(erholungVortagMinuten), vollstaendig: x !== null };
+  }
+
+  // ── Kurzfassung je Statistik-Modul (Basiswerte §6.7) ────────────────────────────────────────────
+  // Feste Satzregeln, kein KI-Text. Eingabe die Kennzahlen des Moduls, Ausgabe ein Satz. Fehlt der Hauptwert: „sammelt noch Daten“.
+  const SAMMELT = 'sammelt noch Daten';
+  const vergleich = (wert, schnitt, text) => {
+    if (schnitt === null || schnitt === undefined || !Number.isFinite(schnitt) || schnitt === 0) return null;
+    const p = Math.round(((wert - schnitt) / schnitt) * 100);
+    return p === 0 ? `wie ${text}` : `${Math.abs(p)} % ${p > 0 ? 'über' : 'unter'} ${text}`;
+  };
+  const teile = (a) => a.filter(Boolean).join(' · ');
+  const KURZ = {
+    // „961 P/h · 4 % über Ø Di · nötig 926“
+    leistung: (k) => (k.ph === null || k.ph === undefined ? null : teile([`${format.punkte(k.ph)} P/h`,
+      k.tag ? vergleich(k.ph, k.schnitt, `Ø ${WT[wochentag(k.tag)]}`) : null, k.noetig === null || k.noetig === undefined ? null : `nötig ${format.punkte(k.noetig)}`])),
+    // „3.283 P (56 %) · Ø Di 5.100 P“
+    gesamtpunkte: (k) => (k.punkte === null || k.punkte === undefined ? null : teile([`${format.punkte(k.punkte)} P${k.ziel ? ` (${format.prozent((k.punkte / k.ziel) * 100)})` : ''}`,
+      k.schnitt !== null && k.schnitt !== undefined && k.tag ? `Ø ${WT[wochentag(k.tag)]} ${format.punkte(k.schnitt)} P` : null])),
+    // „DFM 3.283 P (56 %) · Privat 1.704 P (57 %)“
+    tag: (k) => (!k.dfm || !k.privat ? null : teile([`DFM ${format.punkte(k.dfm.punkte)} P${k.dfm.prozent !== null && k.dfm.prozent !== undefined ? ` (${format.prozent(k.dfm.prozent)})` : ''}`,
+      `Privat ${format.punkte(k.privat.punkte)} P${k.privat.prozent !== null && k.privat.prozent !== undefined ? ` (${format.prozent(k.privat.prozent)})` : ''}`])),
+    // „ACWR 1,30 optimal · letzte 7 Tage 30 % über deinen 3 Wochen davor“
+    belastung: (k) => (!k.acwr || k.acwr.wert === null ? null : teile([`ACWR ${format.zahl(k.acwr.wert)} ${acwrZone(k.acwr.wert)}`,
+      vergleich(k.acwr.akut, k.acwr.chronisch, 'deinen 3 Wochen davor') ? `letzte 7 Tage ${vergleich(k.acwr.akut, k.acwr.chronisch, 'deinen 3 Wochen davor')}` : null])),
+    // „Monotonie 2,5 hoch“
+    monotonie: (k) => (!k.monotonie || k.monotonie.wert === null ? null : `Monotonie ${format.zahl(k.monotonie.wert, 1)} ${k.monotonie.stufe}`),
+    // „Erholung 37 Min. (31 %) · Ø Di 4 Std. 19 Min. · ⚠ 3 Tage über 10 Std.“
+    erholung: (k) => (k.minuten === null || k.minuten === undefined ? null : teile([`Erholung ${format.dauer(k.minuten)}${k.ziel ? ` (${format.prozent((k.minuten / k.ziel) * 100)})` : ''}`,
+      k.schnitt !== null && k.schnitt !== undefined && k.tag ? `Ø ${WT[wochentag(k.tag)]} ${format.dauer(k.schnitt)}` : null,
+      num(k.tageUeber) > 0 ? `⚠ ${num(k.tageUeber)} ${num(k.tageUeber) === 1 ? 'Tag' : 'Tage'} über ${num(k.warnStd, KONSTANTEN.erholungWarnStd)} Std.` : null])),
+    // „Schlafschuld 4 Std. 30 Min. · letzte Nacht 7 Std. 10 Min. · 2 Nächte fehlen“
+    schlaf: (k) => (!k.schuld || k.schuld.stunden === null ? null : teile([`Schlafschuld ${format.dauer(k.schuld.stunden * 60)}`,
+      k.letzteMinuten !== null && k.letzteMinuten !== undefined ? `letzte Nacht ${format.dauer(k.letzteMinuten)}` : null,
+      k.schuld.fehlend > 0 ? `${k.schuld.fehlend} ${k.schuld.fehlend === 1 ? 'Nacht fehlt' : 'Nächte fehlen'}` : null])),
+    // „Plan 112 % · überplant um 45 Min. · Ist 68 %“
+    auslastung: (k) => (!k.plan || k.plan.prozent === null ? null : teile([`Plan ${format.prozent(k.plan.prozent)}`,
+      k.plan.ueberMinuten > 0 ? `überplant um ${format.dauer(k.plan.ueberMinuten)}` : `frei ${format.dauer(-k.plan.ueberMinuten)}`,
+      k.ist && k.ist.prozent !== null ? `Ist ${format.prozent(k.ist.prozent)}` : null])),
+    // „Median 6.120 P · ± 18 %“
+    konsistenz: (k) => (!k.konsistenz || k.konsistenz.median === null || k.konsistenz.streuung === null ? null
+      : `Median ${format.punkte(k.konsistenz.median)} P · ± ${format.prozent(k.konsistenz.streuung)}`),
+    // „4 neu · 6 erledigt · netto −2“
+    flow: (k) => (!k.flow ? null : `${k.flow.neu} neu · ${k.flow.erledigt} erledigt · netto ${k.flow.netto > 0 ? '+' : k.flow.netto < 0 ? '−' : '±'}${Math.abs(k.flow.netto)}`),
+    // „Routinen-Quote 86 % · 12 erfüllt · 2 verpasst“
+    routinen: (k) => (k.quote === null || k.quote === undefined ? null : `Routinen-Quote ${format.prozent(k.quote)} · ${num(k.erfuellt)} erfüllt · ${num(k.verpasst)} verpasst`),
+  };
+  function kurzfassung(modul, kennzahlen) {
+    const regel = KURZ[modul];
+    if (!regel) return null;
+    const satz = regel(kennzahlen || {});
+    return satz || SAMMELT;
+  }
+
+  const K = Object.freeze({
+    VERSION, KONSTANTEN, GRUPPEN, format,
+    datumPlus, wochentag, istWochenende, mittel, median,
+    gruppeVon, tageswerte, zielSumme, zielquote, ziele, STARTZIELE_WERKTAG,
+    ph, zielTempo, noetigesTempo, anteilGeldnah,
+    tageslast, acwrEntkoppelt, acwrZone, monotonie, monotonieStufe, dauerlast, spitzenlast,
+    schlafschuld, erholungTeile, erholungMikro, erholungMakro,
+    schnittWochentage, schnittZeitraum, prognose, auslastungPlan, auslastungIst,
+    aufgabenFlow, routinenQuote, konsistenz, readiness, kurzfassung,
+    MODULE_KURZFASSUNG: Object.freeze(Object.keys(KURZ)),
+  });
+  wurzel.Kennzahlen = K;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+/* ══ kennzahlen.js · eingebettete Kopie · Ende ══ */
 /* ══════════════════════════════════════════════════════════════════════
    0 · Konstanten
    ══════════════════════════════════════════════════════════════════════ */
@@ -30198,6 +30618,222 @@ topfCountdown=function(){ const A=ausmalState(), D=ausmalDaten(A.kulisse), t=A.t
 { const _alt=hf32SucheListe; hf32SucheListe=function(q){ const out=_alt(q), tid=aktuelleTagId();
     out.forEach(o=>{ const k=o.k; if(o.opt && o.opt.erl && k && k.status==='erledigt' && k.tagId!==tid && hf32SucheArt(k)==='routine') o.opt=Object.assign({}, o.opt, { durch:true }); });
     return out; }; }
+/* ══════════════════════════════════════════════════════════════════════
+   4.6.0 · Etappe 4 · App-Grundlage (Zweig v4.6.0, Basiswerte Fassung 7) — Rechenkern
+   §1 Jede Kennzahl der App läuft über die Formel-Datei kennzahlen.js (globalThis.Kennzahlen, Zugriff nur über KZ()). Quelle: die Fassung des
+      Dienstes (/app/kennzahlen.js), Rückfall die eingebettete Kopie am Skriptanfang (gleiche Version, tools/kennzahlen_einbetten.py).
+      Vergangene Tage: Basiswerte aus FocusSystem (/api/app/basiswerte → S.meta.kz46Historie), ohne Kopplung aus dem Stunden-Log der App;
+      der laufende Tag aus dem Stunden-Log (Abbildung wie die Buchung des Dienstes, soll.js). Die alten Rechnungen stehen im Archiv-Block
+      ARCHIV_460_E4 („abgelöst durch 4.6.0, Etappe 4“). Ausnahme Spielwerte: e4RangLast behält seine Spielregel, Erholung aus der Gruppe.
+   §2 Ziele aus einer Quelle: KZ().ziele(S.settings, Tag) für zielTag, tagesZielDomain und den Dienst; privatZielDynamisch entfällt.
+   §3 Statistik-Gruppe: Feld statistikGruppe der Karte (aus FocusSystem); Erholung nur noch darüber, Schlaf zählt nie als Erholung.
+   §5 Tagesbilanz: die App schreibt sie nicht mehr (f11TagesbilanzSenden im Archiv); sie sendet nur den Spiegel, der Dienst schreibt.
+   ══════════════════════════════════════════════════════════════════════ */
+const ARCHIV_460_E4={};   // abgelöst durch 4.6.0, Etappe 4: die bisherigen Fassungen, nur noch hier erreichbar (No-delete)
+const KZ46_EINGEBETTET=globalThis.Kennzahlen;
+const KZ46={ quelle:'eingebettet', version:KZ46_EINGEBETTET ? KZ46_EINGEBETTET.VERSION : null, cache:{ key:null, je:{} }, holen:null };
+function KZ(){ return globalThis.Kennzahlen || KZ46_EINGEBETTET; }
+/* §1 · Fassung des Dienstes laden (nur gekoppelt, nur im Browser); gleiche Hauptversion, sonst bleibt die eingebettete Kopie */
+function kz46DienstLaden(){
+  try{ if(typeof document==='undefined' || !document.head || !document.createElement || !FSLive.gekoppelt()) return false; }catch(e){ return false; }
+  const s=document.createElement('script'); s.src=FSLive.adresse()+'/app/kennzahlen.js?t='+Date.now(); s.async=true;
+  s.onload=()=>{ const k=globalThis.Kennzahlen; const haupt=v=>String(v||'').split('.')[0];
+    if(k && k!==KZ46_EINGEBETTET && haupt(k.VERSION)===haupt(KZ46_EINGEBETTET.VERSION)){ KZ46.quelle='dienst'; KZ46.version=k.VERSION; }
+    else { globalThis.Kennzahlen=KZ46_EINGEBETTET; KZ46.quelle='eingebettet'; KZ46.version=KZ46_EINGEBETTET.VERSION; } };
+  s.onerror=()=>{ globalThis.Kennzahlen=KZ46_EINGEBETTET; KZ46.quelle='eingebettet'; KZ46.version=KZ46_EINGEBETTET.VERSION; };
+  document.head.appendChild(s); return true;
+}
+/* §1 · Statistik-Historie aus FocusSystem: 60 Tage bis gestern, höchstens alle 10 Minuten; ohne Kopplung bleibt der letzte Stand */
+function kz46HistorieHolen(erzwingen){
+  const h=S.meta.kz46Historie, jetzt=Date.now();
+  if(!erzwingen && h && h.geholt && jetzt-Date.parse(h.geholt)<600000 && h.bis===anVorTage(heuteApp(),1)) return Promise.resolve(h);
+  if(KZ46.holen) return KZ46.holen;
+  let gek=false; try{ gek=FSLive.gekoppelt(); }catch(e){}
+  if(!gek) return Promise.resolve(h||null);
+  const bis=anVorTage(heuteApp(),1), von=anVorTage(heuteApp(),60);
+  KZ46.holen=FSLive.appLesen('basiswerte?von='+von+'&bis='+bis).then(d=>{ if(d && Array.isArray(d.tage)){ S.meta.kz46Historie={ geholt:jetztIso(), von, bis, version:d.version||null, tage:d.tage, resets:d.resets||[] }; KZ46.cache.key=null; saveMeta(); } return S.meta.kz46Historie||null; })
+    .catch(()=>S.meta.kz46Historie||null).finally(()=>{ KZ46.holen=null; });
+  return KZ46.holen;
+}
+/* Kartenart wie im Dienst (Spalte kartenart: Aufgabe · Routine · System · Info aus k.art, sonst leer) */
+function kz46Kartenart(k){ return (k && KARTENART42_LABEL[k.art]) || null; }
+/* §3 · Statistik-Gruppe einer Karte (Feld aus FocusSystem) und Erholung nur darüber */
+function kz46Gruppe(k){ return (k && k.statistikGruppe) ? String(k.statistikGruppe) : null; }
+function kz46IstErholung(k){ return !!k && kz46Gruppe(k)==='Erholung' && k.rolle!=='schlafen'; }
+/* Buchungen eines App-Tags aus dem Stunden-Log, abgebildet wie die Buchung des Dienstes (dienst/buchung/soll.js): Sitzungen ab 0,5 Min., Ticks mit
+   Tick-Minuten, Abhaken/Boni ohne Minuten, Eck- und Sync-Punkte Privat an ihre Karte; DFM-Eck/Bonus ohne Karte, Schlafen-Einträge, Abzüge und
+   „Erledigt am …“ ohne Punkte zählen nicht. Die Nacht kommt aus der Schlafbuchung (kz46Naechte). laufend: die laufende Sitzung bis jetzt. */
+function kz46BuchungenTag(tagId, laufend){
+  const kVon=new Map((S.karten||[]).map(k=>[k.id,k])), rolle=r=>(S.karten||[]).find(k=>k.rolle===r)||null, out=[];
+  const b=(k, fam, art, p, min, ts)=>({ familie:fam, kartenart:kz46Kartenart(k), statistikGruppe:kz46Gruppe(k), buchungsart:art, punkte:num(p), minuten:num(min), bis:ts||null });
+  const ECK={ aufstehen:'aufstehen', abschluss:'tagesabschluss', uebergang:'tagesuebergang' };
+  (S.intraday||[]).forEach(e=>{ if(!e || e.tagId!==tagId) return;
+    if(!e.kartenId){ if(e.domaene==='dfm') return; if(e.eck) out.push(b(rolle(ECK[e.eck]||e.eck), 'privat', 'eck', e.punkte, 0, e.ts)); else if(e.sync) out.push(b(rolle('sync'), 'privat', 'sync', e.punkte, 0, e.ts)); return; }
+    const k=kVon.get(e.kartenId); if(k && k.rolle==='schlafen') return;
+    if(e.typ==='abzug' || e.typ==='schub') return;
+    if(e.typ==='abhaken' && e.quelle==='erledigtAm' && !num(e.punkte) && !num(e.minuten)) return;
+    const fam=((k ? k.domain : e.domaene)==='dfm') ? 'dfm' : 'privat';
+    const sitzung=SITZUNG_TYPEN.indexOf(e.typ)>=0 && num(e.minuten)>=0.5;
+    const min=sitzung ? num(e.minuten) : (e.typ==='tick' || e.typ==='unterzaehler') ? num(e.tickMin) : 0;
+    out.push(b(k, fam, sitzung ? 'sitzung' : (e.typ==='tick' || e.typ==='unterzaehler' || e.typ==='pflicht') ? 'ticks' : 'abhaken', e.punkte, min, e.ts)); });
+  if(laufend && S.fokus && S.fokus.laeuft && num(S.fokus.startMs)){ const k=kVon.get(S.fokus.karteId);
+    if(k && k.rolle!=='schlafen'){ const min=Math.max(0, (Date.now()-num(S.fokus.startMs))/60000); let p=0; try{ p=min/60*Math.max(0, num(leiterSatz(k))); }catch(e){ p=0; }
+      out.push(b(k, k.domain==='dfm' ? 'dfm' : 'privat', 'sitzung', p, min, jetztIso())); } }
+  return out;
+}
+/* Nächte je Einschlaf-Tag: aus FocusSystem (Historie), dazu die Schlafbuchungen der App (letzte Nacht und Korrektur-Nächte, Tag des Einschlafens) */
+function kz46Naechte(){
+  const m=new Map(), h=S.meta.kz46Historie;
+  ((h && h.tage)||[]).forEach(t=>{ if(t && t.schlaf && num(t.schlaf.minuten)>0) m.set(t.tag, { minuten:num(t.schlaf.minuten), von:t.schlaf.von||null }); });
+  const z=ARCHIV_460_E4.schlafZustand ? ARCHIV_460_E4.schlafZustand() : schlafZustand(), tagVon=n=>{ if(n && n.tagId){ const x=(S.historie||[]).find(y=>y && y.tagId===n.tagId); if(x && x.datum) return x.datum; if(S.tag && S.tag.tagId===n.tagId) return S.tag.datum; return String(n.tagId).slice(0,10); } return n && n.startTs ? belFensterDatum(n.startTs) : null; };
+  [z.letzte].concat(Array.isArray(z.korrekturNaechte) ? z.korrekturNaechte : []).forEach(n=>{ if(!n || !n.startTs || !n.endeTs) return; const d=tagVon(n); if(!d) return;
+    const min=num(n.dauerMin) || (Date.parse(n.endeTs)-Date.parse(n.startTs))/60000; if(min>0 && !m.has(d)) m.set(d, { minuten:min, von:n.startTs }); });
+  return m;
+}
+/* Schlafschuld-Resets: aus FocusSystem und die eigenen (§7, S.meta.schlafResets46, bis der Dienst sie gebucht hat) */
+function kz46Resets(){ const h=S.meta.kz46Historie, a=((h && h.resets)||[]).slice(); (S.meta.schlafResets46||[]).forEach(r=>{ if(r && r.zeitpunkt && !a.some(x=>x.zeitpunkt===r.zeitpunkt)) a.push({ zeitpunkt:r.zeitpunkt, tag:r.tag }); }); return a; }
+/* Basiswerte eines Tags: { tag, tagesstart, urlaub, tw (KZ().tageswerte), quelle } — heute aus dem Stunden-Log, sonst aus FocusSystem, sonst lokal */
+function kz46Tag(datum){
+  const d=datum||heuteApp(), heute=heuteApp(), K=KZ();
+  if(d===heute && S.tag){ return { tag:d, tagesstart:S.tag.startTs||null, urlaub:urlaubHeute(), tw:K.tageswerte(kz46BuchungenTag(S.tag.tagId, true)), quelle:'app', laufend:tagOffen() }; }
+  const key=(S.meta.kz46Historie && S.meta.kz46Historie.geholt)+'|'+(S.historie||[]).length+'|'+(S.intraday||[]).length;
+  if(KZ46.cache.key!==key){ KZ46.cache={ key, je:{} }; }
+  if(KZ46.cache.je[d]!==undefined) return KZ46.cache.je[d];
+  let r=null; const hs=S.meta.kz46Historie, ft=hs && hs.tage ? hs.tage.find(t=>t && t.tag===d) : null;
+  if(ft && ft.tagesbilanz){ const gr={}; Object.keys(ft.gruppen||{}).forEach(id=>{ gr[id]=ft.gruppen[id]; });
+    const liste=Object.keys(gr).map(id=>{ const g=K.GRUPPEN.find(x=>x.id===id)||{}; return { familie:g.familie==='dfm' ? 'dfm' : 'privat', kartenart:id==='dfmRoutinen' ? 'Routine' : id==='dfmAufgaben' || id==='privatAufgaben' ? 'Aufgabe' : null,
+      statistikGruppe:g.feld||null, buchungsart:id==='schlaf' ? 'schlaf' : null, punkte:num(gr[id].punkte), minuten:num(gr[id].minuten) }; });
+    r={ tag:d, tagesstart:ft.tagesstart, urlaub:!!ft.urlaub, tw:K.tageswerte(liste), quelle:'focussystem', kennzahlen:ft.kennzahlen||null }; }
+  else { const h=(S.historie||[]).find(x=>x && x.datum===d && !x.luecke);
+    if(h) r={ tag:d, tagesstart:h.startTs||null, urlaub:!!h.urlaub, tw:K.tageswerte(kz46BuchungenTag(h.tagId, false)), quelle:'app' }; }
+  KZ46.cache.je[d]=r; return r;
+}
+/* Tageslast je Tag (Lücke = null) für die Fenster der Belastung; bis einschließlich „bis“, n Tage */
+function kz46Tageslast(datum){ const t=kz46Tag(datum); if(!t) return null; const K=KZ(); return K.tageslast({ tagesstart:t.tagesstart, urlaub:t.urlaub, punkteGesamt:t.tw.gesamt.punkte+t.tw.schlaf.punkte, punkteErholung:t.tw.erholung.punkte, punkteSchlaf:t.tw.schlaf.punkte }); }
+function kz46Lasten(bis, n){ const m=new Map(), b=bis||heuteApp(); for(let i=0;i<(n||56);i++){ const d=anVorTage(b, i); m.set(d, kz46Tageslast(d)); } return m; }
+/* Kennzahlen von heute (bzw. eines Tags) aus der Formel-Datei */
+function kz46Acwr(datum){ const d=datum||heuteApp(); return KZ().acwrEntkoppelt(kz46Lasten(d, 28), d); }
+function kz46Monotonie(datum){ const d=datum||heuteApp(); return KZ().monotonie(kz46Lasten(d, 8), d, { laufend:d===heuteApp() && tagOffen() }); }
+function kz46Schlafschuld(datum){ return KZ().schlafschuld(kz46Naechte(), datum||heuteApp(), { resets:kz46Resets(), bedarfStd:num(S.settings.schlafBedarfStd,7), deckelStd:num(S.settings.schlafSchuldMaxStd,30) }); }
+/* §2 · Ziele aus einer Quelle (Familie: Punkte und Zeit; Gruppen) */
+function kz46Ziele(datum){ return KZ().ziele(S.settings, datum||heuteApp()); }
+/* Minuten heute je Familie (gebuchte Zeit, ohne Schlaf) und Minuten seit Tagesstart */
+function kz46Heute(){ const t=kz46Tag(heuteApp()); const start=(S.tag && S.tag.startTs) ? Date.parse(S.tag.startTs) : Date.now();
+  return { tw:t ? t.tw : KZ().tageswerte([]), seitStart:Math.max(0, (Date.now()-start)/60000) }; }
+
+/* ── §1 · Belastung: Tageslast, ACWR (immer heute), Monotonie, Dauer- und Spitzenlast ── */
+Object.assign(ARCHIV_460_E4, { anLast, e4Tageslast, acwrHeuteWert, acwrHeuteWerte, anAcwrReihe, f4Monotonie, e4Dauerlast, e4Spitzenlast, e4ErholungPunkteTag, f6TageslastVon, e4RangLast });
+anLast=function(e, dom){ if(!e || !e.datum) return 0; const t=kz46Tag(e.datum); if(!t) return 0;
+  if(dom==='dfm') return Math.max(0, t.tw.dfm.punkte); if(dom==='privat') return Math.max(0, t.tw.privat.punkte-t.tw.erholung.punkte);
+  return num(kz46Tageslast(e.datum)); };
+e4Tageslast=function(h){ return h && h.datum ? num(kz46Tageslast(h.datum)) : 0; };
+e4ErholungPunkteTag=function(tagId){ const tg=(S.tag && S.tag.tagId===tagId) ? heuteApp() : (((S.historie||[]).find(x=>x && x.tagId===tagId)||{}).datum); const t=tg ? kz46Tag(tg) : null; return t ? Math.max(0, t.tw.erholung.punkte) : 0; };   // §3: nur Gruppe Erholung, ohne Schlaf
+acwrHeuteWert=function(){ try{ return kz46Acwr(heuteApp()).wert; }catch(e){ return null; } };   // immer heute, nicht das Filter-Ende
+acwrHeuteWerte=function(){ try{ const a=kz46Acwr(heuteApp()), k=KZ().KONSTANTEN.acwr; if(a.akut==null && a.chronisch==null) return null;
+  return { v:a.wert, akut:a.akut==null ? null : a.akut*k.akutTage, chron:a.chronisch==null ? null : a.chronisch*k.akutTage, akT:k.akutTage, chT:k.chronischTage, akutTage:a.akutTage, chronischTage:a.chronischTage }; }catch(e){ return null; } };
+anAcwrReihe=function(alle, bis, span, dom, metric){ if(metric==='min') return ARCHIV_460_E4.anAcwrReihe(alle, bis, span, dom, metric);
+  const b=bis||heuteApp(), n=Math.max(1, num(span,28)), m=kz46Lasten(b, n+28), labels=[], vals=[];
+  for(let i=n-1;i>=0;i--){ const d=anVorTage(b, i); labels.push(d); vals.push(KZ().acwrEntkoppelt(m, d).wert); }
+  return { labels, vals, current:vals[vals.length-1] }; };
+f4Monotonie=function(){ const mo=kz46Monotonie(heuteApp()), w=mo.wert;
+  if(w==null) return { wert:null, stufe:'grau', text:'—' };
+  return { wert:w, stufe:mo.stufe==='gut' ? 'gruen' : mo.stufe==='erhöht' ? 'gelb' : 'rot', text:mo.stufe, farbe:mo.stufe==='gut' ? FARBE.GELBGRUEN : mo.stufe==='erhöht' ? FARBE.GELB : FARBE.ROT }; };
+e4Dauerlast=function(datum){ return num(KZ().dauerlast(kz46Lasten(datum||heuteApp(), 28), datum||heuteApp())); };
+e4Spitzenlast=function(datum){ return num(KZ().spitzenlast(kz46Lasten(datum||heuteApp(), 7), datum||heuteApp())); };
+f6TageslastVon=function(d){ return kz46Tageslast(d); };
+/* Ausnahme Spielwert: e4RangLast behält seine Spielregel, die Erholung kommt aus der Gruppe Erholung (Schlaf ist Arbeit, nie Erholung) */
+e4RangLast=function(h, zustand){ if(!h) return 0; const t=h.datum ? kz46Tag(h.datum) : null, erh=t ? Math.max(0, t.tw.erholung.punkte) : 0;
+  const arbeit=Math.max(0, num(h.punkteBilanz)-erh), z=zustand||e4LastZustand(h.datum); return arbeit+(z==='Unterlast' ? 0 : erh); };
+
+/* ── §1 · Schlafschuld: eine Quelle (Formel-Datei, 14 Nächte, Deckel, Reset); schuldStd, schuldNachStd und die Tagesbilanz-Zeile lesen sie ── */
+ARCHIV_460_E4.schlafZustand=schlafZustand; ARCHIV_460_E4.schlafPrognose=schlafPrognose;
+schlafZustand=function(){ const z=ARCHIV_460_E4.schlafZustand(); try{ const s=kz46Schlafschuld(heuteApp()); z.schuldStd=num(s.stunden); z.schuldFehlend=s.fehlend; if(z.letzte){ z.letzte.schuldNachStd=num(s.stunden); } }catch(e){} return z; };
+
+/* ── §1 · Tempo: P/h = Punkte ÷ gebuchte Stunden (eine Rechnung), nötiges Tempo = Punkte bis zum Ziel ÷ verbleibende Zielzeit ── */
+ARCHIV_460_E4.diaGroessen=diaGroessen; ARCHIV_460_E4.tagesRateDetail=tagesRateDetail; ARCHIV_460_E4.paceWerte=paceWerte;
+diaGroessen=function(){ const g=ARCHIV_460_E4.diaGroessen(), K=KZ();
+  try{ const h=kz46Heute(), z=kz46Ziele(heuteApp()), min=h.tw.gesamt.minuten, zielMin=num(z.dfm.minuten)+num(z.privat.minuten);
+    g.minutenHeute=min; g.zielMinuten=zielMin||null; g.tempoSchnitt=num(K.ph(g.punkteHeute, min));
+    g.tempoZiel=num(K.noetigesTempo({ punkte:g.punkteHeute, minuten:min, zielPunkte:g.zielHeute, zielMinuten:zielMin }));
+    g.zielTempo=K.zielTempo(num(z.dfm.punkte)+num(z.privat.punkte), zielMin); }catch(e){}
+  return g; };
+tagesRateDetail=function(d, dom){ const r=ARCHIV_460_E4.tagesRateDetail(d, dom); try{ const t=kz46Tag(d); if(t){ const f=dom==='dfm' ? t.tw.dfm : dom==='privat' ? t.tw.privat : t.tw.gesamt;
+    const v=KZ().ph(f.punkte, f.minuten); return Object.assign({}, r||{}, { p:f.punkte, min:f.minuten, rate:f.minuten>=1 ? v : null }); } }catch(e){} return r; };
+paceWerte=function(){ const p=ARCHIV_460_E4.paceWerte.apply(this, arguments); try{ const g=diaGroessen(); if(p && typeof p==='object'){ p.istRate=g.tempoSchnitt; p.restRate=g.tempoZiel; } }catch(e){} return p; };
+
+/* ── §1 · Prognose: ein Weg, Variante C (Tempo heute × Anteil getrackter Zeit × restliche Blockzeit laut Plan ohne Overload) ── */
+/* restliche Blockzeit von jetzt bis bisMs (Minuten), Blöcke von heute ohne Overload; ohne Blöcke: bis zum Ende des Tagesfensters (diaTagesEndeMs) */
+function kz46RestBlockMin(bisMs){
+  const jetzt=Date.now(), bl=hf29Bloecke().filter(c=>c.block!=='overload' && c.von), heute=heuteApp();
+  const ms=s=>{ const h=hf26Std(s); if(h==null) return null; const d=new Date(heute+'T00:00:00'); return d.getTime()+h*3600000; };
+  if(!bl.length){ const ende=Math.min(num(bisMs)||Infinity, diaTagesEndeMs()); return Math.max(0, (ende-jetzt)/60000); }
+  let m=0; bl.forEach(c=>{ const a=ms(c.von), b=ms(hf29BlockBis(c, bl)); if(a==null || b==null) return; const von=Math.max(a, jetzt), bis=Math.min(b, num(bisMs)||Infinity); if(bis>von) m+=(bis-von)/60000; });
+  return m;
+}
+function kz46Prognose(){
+  const K=KZ(), h=kz46Heute(), z=kz46Ziele(heuteApp()), rest=kz46RestBlockMin(), dfmP=Math.max(0, belIstDfm()), privP=Math.max(0, tagesPunkteDomain('privat'));
+  const p=(punkte, f, ziel)=>K.prognose({ punkte, minutenGetrackt:f.minuten, minutenSeitStart:h.seitStart, restBlockMinuten:rest, zielPunkte:ziel.punkte, zielMinuten:ziel.minuten });
+  const dfm=p(dfmP, h.tw.dfm, z.dfm), privat=p(privP, h.tw.privat, z.privat);
+  let schnitt=null; try{ schnitt=kz46SchnittZuwachs(); }catch(e){ schnitt=null; }
+  if(schnitt){ dfm.vergleichPunkte=dfmP+schnitt.dfm; privat.vergleichPunkte=privP+schnitt.privat; }
+  return { dfm, privat, restBlockMin:rest, seitStart:h.seitStart };
+}
+/* Vergleich: Ø der 2 gleichen Wochentage ab derselben Uhrzeit (Zuwachs von jetzt bis Tagesende je Familie, aus dem Stunden-Log jener Tage) */
+function kz46SchnittZuwachs(){
+  const heute=heuteApp(), jetzt=new Date(), std=jetzt.getHours()+jetzt.getMinutes()/60, urlaub=(S.historie||[]).filter(h=>h && h.urlaub).map(h=>h.datum);
+  const zuwachs={ dfm:{}, privat:{} };
+  for(let k=1;k<=8;k++){ const d=anVorTage(heute, 7*k), h=(S.historie||[]).find(x=>x && x.datum===d && !x.luecke); if(!h) continue;
+    const z={ dfm:0, privat:0 }; kz46BuchungenTag(h.tagId, false).forEach(b=>{ if(!b.bis) return; const t=new Date(b.bis), s=t.getHours()+t.getMinutes()/60+(t.getHours()<5 ? 24 : 0); if(s>std && b.familie) z[b.familie]+=num(b.punkte); });
+    zuwachs.dfm[d]=z.dfm; zuwachs.privat[d]=z.privat; }
+  const a=KZ().schnittWochentage(zuwachs.dfm, heute, { urlaub }), b=KZ().schnittWochentage(zuwachs.privat, heute, { urlaub });
+  return (a.n || b.n) ? { dfm:num(a.wert), privat:num(b.wert), tage:a.tage } : null;
+}
+ARCHIV_460_E4.tagesprognose43=tagesprognose43; ARCHIV_460_E4.planKurveInfo=planKurveInfo;
+tagesprognose43=function(){
+  const dfm=Math.max(0, belIstDfm()), privat=Math.max(0, tagesPunkteDomain('privat')), ist=dfm+privat;
+  const leer={ prognose:ist, endeDfm:dfm, endePrivat:privat, ist, dfm, privat, verlauf:[], restMin:0, karten:0, karteRest:0, karteFam:null, endeMs:Date.now(), variante:'C' };
+  if(!tagOffen()) return leer;
+  let p; try{ p=kz46Prognose(); }catch(e){ return leer; }
+  const endeDfm=Math.max(dfm, num(p.dfm.punkte)), endePrivat=Math.max(privat, num(p.privat.punkte));
+  return { prognose:endeDfm+endePrivat, endeDfm, endePrivat, ist, dfm, privat, verlauf:[], restMin:p.restBlockMin, karten:0, karteRest:0, karteFam:null,
+    endeMs:Date.now()+p.restBlockMin*60000, variante:'C', c:p }; };
+/* Plankurve („Prognose“ in Tempo und Blöcke): ab jetzt Tempo × Anteil über die restliche Blockzeit bis zur Uhrzeit x (Stunden im Tagesfenster) */
+planKurveInfo=function(datum){ const d=datum||heuteApp(); if(d!==heuteApp()) return ARCHIV_460_E4.planKurveInfo(datum);
+  let p=null; try{ p=kz46Prognose(); }catch(e){ p=null; } const jetztX=belX(jetztIso()), ist=Math.max(0, belIstDfm())+Math.max(0, tagesPunkteDomain('privat'));
+  const rate=p ? (num(p.dfm.tempo)*num(p.dfm.anteil)+num(p.privat.tempo)*num(p.privat.anteil))/60 : 0;   // Punkte je Blockminute
+  const heute=new Date(d+'T00:00:00').getTime();
+  return { quelle:'Prognose C', wert:x=>{ if(x<=jetztX) return ist; return ist+rate*kz46RestBlockMin(heute+x*3600000); } }; };
+
+/* ── §2 · Ziele aus einer Quelle ── */
+Object.assign(ARCHIV_460_E4, { zielTag, tagesZielDomain, privatZielDynamisch });
+zielTag=function(dom, datum){ const z=kz46Ziele(datum||heuteApp()); return num((dom==='dfm' ? z.dfm : z.privat).punkte); };
+tagesZielDomain=function(dom){ return zielTag(dom, heuteApp()); };
+privatZielDynamisch=function(datum){ return zielTag('privat', datum||heuteApp()); };   // entfällt: liest das Ziel der Gruppen
+
+/* ── §3 · Erholung nur über die Statistik-Gruppe: Kennzeichen erholung der Einträge und leiterArt sind kein Kriterium mehr ── */
+Object.assign(ARCHIV_460_E4, { f4ErholungMinHeute, erholungsKarte, f6ErholungTage });
+f4ErholungMinHeute=function(){ const t=kz46Tag(heuteApp()); return t ? Math.max(0, t.tw.erholung.minuten) : 0; };
+erholungsKarte=function(k){ return kz46IstErholung(k); };
+f6ErholungTage=function(n){
+  const heute=f6Heute(), tage=[], je={}; for(let i=n-1;i>=0;i--) tage.push(anVorTage(heute, i));
+  const kVon=new Map(S.karten.map(k=>[k.id,k]));
+  tage.forEach(d=>{ const h=d===heute ? S.tag : (S.historie||[]).find(x=>x && x.datum===d && !x.luecke); const q={ mikro:0, makro:0, mikroN:0, gesamt:0, frei:false, dfmMin:0 };
+    if(h){ const bu=kz46BuchungenTag(h.tagId, d===heute), sitz=[], erh=[];
+      (S.intraday||[]).forEach(e=>{ if(!e || e.tagId!==h.tagId || SITZUNG_TYPEN.indexOf(e.typ)<0) return; const k=kVon.get(e.kartenId); if(!k || k.domain!=='dfm') return; const bis=Date.parse(e.ts), min=num(e.minuten); sitz.push({ von:new Date(bis-min*60000).toISOString(), bis:e.ts }); q.dfmMin+=min; });
+      bu.forEach(b=>{ if(KZ().gruppeVon(b)==='erholung' && num(b.minuten)>0) erh.push({ bis:b.bis, minuten:b.minuten }); });
+      const t=KZ().erholungTeile(erh, { tag:d, dfmSitzungen:sitz }); q.mikro=t.mikro; q.makro=t.makro; q.mikroN=t.mikroAnzahl; q.gesamt=t.gesamt; }
+    else { const t=kz46Tag(d); if(t){ q.makro=Math.max(0, t.tw.erholung.minuten); q.gesamt=q.makro; } }
+    q.frei=anWochentag(d)===5 && q.dfmMin<1 && d<heute; je[d]=q; });
+  return { tage, je }; };
+
+HF44_LABELS.statistikGruppe='Statistik-Gruppe';   // §3: Feld aus FocusSystem (Postfach „Automatisch“ zeigt die Änderung mit Namen)
+
+/* ── §5 · Tagesbilanz: nur der Dienst schreibt sie; die App sendet nur den Spiegel ── */
+ARCHIV_460_E4.f11TagesbilanzSenden=f11TagesbilanzSenden;
+f11TagesbilanzSenden=function(h){ try{ f11Log('bilanz', 'nicht gesendet: die Tagesbilanz schreibt der Dienst (4.6.0)'+(h && h.datum ? ' · '+h.datum : '')); }catch(e){} };
+
+/* §1 · beim Start: Fassung des Dienstes laden und die Historie holen (beides still, ohne Kopplung nichts) */
+setTimeout(()=>{ try{ kz46DienstLaden(); }catch(e){} try{ kz46HistorieHolen(false); }catch(e){} }, 1500);
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
 DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
 
