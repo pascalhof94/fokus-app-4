@@ -5238,11 +5238,9 @@ const DEFAULT_SETTINGS = {
    Editor in den Einstellungen lesen dasselbe. */
 const FELDER4=['werkzeug','ziel','zustand','ablenkung'];
 /* §5 (v3.5.0): 13 Module in fuenf Gruppen — Heute · Leistung & Rhythmus · Aufgaben & Routinen · Belastung · Spiel & Shop */
-const STAT_MODULE=[['tag','Der Tag'],['matrixHeute','Matrix heute'],['heuteKurz','Flow und Belastung heute'],
-  ['leistung','Leistung'],['konsistenz','Konsistenz'],['matrixfaktor','Matrixfaktor'],['readiness','Readiness'],
-  ['flow','Aufgaben-Flow'],['routinen','Routinen-Flow'],['acwr','Belastungssteuerung'],['erholung','Erholung'],['heuteGeht','Was heute noch geht'],['spielShop','Spiel & Shop']];   // §5 (v3.7.2): erholung
+/* STAT_MODULE → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 const STAT_DETAIL=[];   // §5.5: die Detailanalyse ist in den Modulen aufgegangen
-const STAT_GRUPPE={ tag:1, matrixHeute:1, heuteKurz:1, leistung:2, konsistenz:2, matrixfaktor:2, readiness:2, flow:3, routinen:3, acwr:4, erholung:4, heuteGeht:5, spielShop:5 };
+/* STAT_GRUPPE → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 const STAT_GRUPPE_NAME={ 1:'Heute', 2:'Leistung & Rhythmus', 3:'Aufgaben & Routinen', 4:'Belastung', 5:'Spiel & Shop' };
 const Z=(p,o)=>Object.assign({p, t:'zahl'}, o||{});
 const EINST_SCHEMA={
@@ -23798,10 +23796,7 @@ function heuteGehtMehrHtml(){
     heuteGehtKachel('Kulisse '+A.kulisse, fmtProzent(st.anteil*100), '', kulSub, st.anteil*100, verlauf(FARBE.GOLD))+rang+o20+'</div>'+
     (akku ? '<div class="hg-satz">'+akku+'</div>' : '')+(kaufS ? '<div class="hg-satz">'+kaufS+'</div>' : '');
 }
-function stmHeuteGeht(F, dom){
-  let haupt=''; try{ haupt=heuteGehtKacheln(); }catch(e){ haupt='<div class="an-leer">nicht verfügbar</div>'; }
-  return statModul('heuteGeht', 'Was heute noch geht', haupt, null, ()=>heuteGehtMehrHtml(), {tipp:false});
-}
+/* stmHeuteGeht → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ §6 (v3.5.0) · AUSMALEN — Wohlstand wird Farbe ═════════════════════════
    Muenzen kaufen Shop-Objekte (unveraendert). Wohlstand W (Summe nicht-negativer Zufluesse seit
    Reset 3.5.0) treibt Farbe und Kulisse: er fliesst in den aktiven Topf (Fassung T = groesstes
@@ -24893,27 +24888,7 @@ function renderStatistik(){ renderStatistikBody(); }
    (rechnet Claude beim Sync) · Wochentagsprofil als eigenes Modul (geht in
    der Matrix-Spur auf).
    ══════════════════════════════════════════════════════════════════════ */
-function renderStatistikBodyAlt(){   // 4.0 · Paket 6: abgelöst durch renderStatistikBody im Modul F6 (bleibt lesbar)
-  const host=el('statistikBody'); if(!host) return;
-  // §5.1 (v3.5.0): fuenf Gruppen; Filter ueber Gruppe 2 (gilt fuer 2–5); Reihenfolge/Sichtbarkeit aus statistik.reihenfolge/.ausgeblendet
-  const bekannt=STAT_MODULE.map(x=>x[0]), aus=statParam('ausgeblendet')||[];
-  let folge=(statParam('reihenfolge')||[]).filter(id=>bekannt.indexOf(id)>=0);
-  bekannt.forEach(id=>{ if(folge.indexOf(id)<0) folge.push(id); });
-  const F=analyseFenster(), dom=S.ui.analyseDomain||'alle';
-  const BAU={ tag:()=>stmTag(F,dom), matrixHeute:()=>stmMatrixHeute(F,dom), heuteKurz:()=>stmHeuteKurz(F,dom),
-    leistung:()=>stmLeistung(F,dom), konsistenz:()=>stmKonsistenz(F,dom), matrixfaktor:()=>stmMatrixfaktor(F,dom), readiness:()=>stmReadiness(F,dom),
-    flow:()=>stmFlow(F,dom), routinen:()=>stmRoutinen(F,dom), acwr:()=>stmAcwr(F,dom), erholung:()=>stmErholung(F,dom), heuteGeht:()=>stmHeuteGeht(F,dom), spielShop:()=>stmSpielShop(F,dom) };
-  let h='';
-  for(let g=1; g<=5; g++){
-    const ids=folge.filter(id=>STAT_GRUPPE[id]===g && aus.indexOf(id)<0); if(!ids.length) continue;
-    h+='<div class="st-gruppe"><div class="st-gh">'+g+' · '+STAT_GRUPPE_NAME[g]+(g>=2 ? ' <small>· '+esc(anZeitraumLabel())+' · '+(dom==='alle'?'Alle':dom==='dfm'?'DFM':'Privat')+'</small>' : '')+'</div>';
-    if(g===2) h+='<div id="stDetailAnker"></div><div class="an-filter st-anfilter">'+anFilterHtml()+'</div>';
-    ids.forEach(id=>{ let m=''; try{ m=BAU[id](); }catch(e){ m=statModul(id, (STAT_MODULE.find(x=>x[0]===id)||[id,id])[1], '<div class="an-leer">nicht verfügbar</div>', null, null); }
-      h+=m; });
-    h+='</div>';
-  }
-  host.innerHTML=h;
-}
+/* renderStatistikBodyAlt → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 function anZeitraumLabel(){ const z=S.ui.analyseZeitraum||statParam('zeitfenster')||'7'; return z==='frei' ? 'frei' : z+' T'; }
 /* ══ §5 (v3.5.0) · MODUL-RAHMEN: Kopf (Titel, ▾/▴) · Hauptdiagramm · 3 KPI-Kacheln · Detail per Tipp ══ */
 function stKpi(w, l, c){ return '<div class="stm-kpi"><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+w+'</div><div class="l">'+l+'</div></div>'; }
@@ -25054,13 +25029,7 @@ function heatmapHtml(wert, wochen){
   return h;
 }
 /* ══ Gruppe 1 · Heute ══ */
-function stmTag(F,dom){
-  // §3 (v3.5.3): dieselben drei Zeilen wie in der Fokusansicht (derTagHtml) — hier mit Familien-Filter und Tagesauswahl am
-  // Tagesverlauf; aufgeklappt „Tempo und Blöcke" und die Verhaltens-Kennzahlen
-  const k=angezeigteKarte();
-  let haupt=''; try{ haupt=derTagHtml(k, {roh:true, bedienung:true, ringe:true}); }catch(e){ haupt='<div class="an-leer">nicht verfügbar</div>'; }
-  return statModul('tag','Der Tag', haupt, null, ()=>tempoBlockHtml('tts', true)+anModVerhalten(F,dom,{nurKpis:true}), {tipp:false});
-}
+/* stmTag → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* §4 Nr. 2 (v3.5.1): Phasen des Tages in der Matrix — dieselbe Zerlegung wie matrixZeitFelder: jede Messung gilt bis zur
    naechsten; aufeinanderfolgende Messungen im selben Feld bilden EINE zusammenhaengende Phase. Unbekannt aufgeschluesselt:
    vor der ersten Messung · nach der letzten · uebersprungene Abfragen (mit Anzahl) · Rest ueber der Gueltigkeitsdauer */
@@ -25104,69 +25073,17 @@ function matrixHeuteDetailHtml(){
     (P.rest>=0.5 ? '<tr><td>über der Gültigkeitsdauer einer Messung</td><td class="r">'+hMin(P.rest)+'</td></tr>' : '')+'</table>';
   return h;
 }
-function stmMatrixHeute(F,dom){
-  const m=matrixHeuteHtml({klick:true});
-  return statModul('matrixHeute','Matrix heute', m.svg+m.leiste, null, ()=>{ let d='',a='',b=''; try{ d=matrixHeuteDetailHtml(); }catch(e){} try{ b=stBelastung(); }catch(e){} try{ a=stMatrixSpur(); }catch(e){}
-    return d+b+a; }, {tipp:false});
-}
-function stmHeuteKurz(F,dom){
-  // §4 Nr. 3 (v3.5.1): die zwei Leisten der Fokusansicht, ohne KPI-Kacheln; die Bubbles entfallen
-  return statModul('heuteKurz','Flow und Belastung heute', flowBelastungHtml({roh:true, ohneKpi:true}), null, null, {tipp:false});
-}
+/* stmMatrixHeute → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
+/* stmHeuteKurz → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ Gruppe 2 · Leistung & Rhythmus ══ */
-function stmLeistung(F,dom){
-  const labels=F.cur.map(e=>e.datum), ph=labels.map(d=>tagesRateDetail(d, dom).rate), rm=rangMass();
-  const schwelle=leistungsSchwelle(rm.rang||1), med=medianVon(ph.filter(x=>x!=null)), prevMed=medianVon(F.prev.map(e=>tagesRateDetail(e.datum,dom).rate).filter(x=>x!=null));
-  const best=Math.max.apply(null, ph.filter(x=>x!=null).concat([0]));
-  let haupt=F.cur.length<3 ? anSammelt(F.cur.length,3) : tagesKurveSvg({ labels, roh:ph, einheit:'P/h', farbe:v=>diaAmpel(v, schwelle), flaeche:true,
-    linien:[{y:schwelle, farbe:FARBE.WEISS, label:'R'+(rm.rang||1)}] });
-  const r=(prevMed>0 && med!=null) ? med/prevMed : null, dp=anDeltaPct(med, prevMed);
-  const kpis=[ stKpi(anFmt(med||0),'Median P/h'), stKpi((r!=null?tempopfeilSvg(r,12)+' ':'')+(dp!=null?(dp>=0?'+':'')+fmtProzent(dp):'—'),'vs. Vorperiode', r!=null?tempopfeilStufe(r).c:null), stKpi(anFmt(best),'Bestwert') ];
-  return statModul('leistung','Leistung · P/h je Tag', haupt, kpis, ()=>{
-    // §4 Nr. 4 (v3.5.1): Tagespunkte als Ampel-Saeulen gegen das Tagesziel · Zielerreichung: Gesamt WEISS, DFM und Privat gestrichelt
-    let h='<div class="stm-dh">Tagespunkte · Ampel gegen Tagesziel</div>'+tagesAmpelSaeulen(labels, F.cur.map(e=>anPunkte(e,dom)), F.cur.map(e=>anZiel(dom,e.datum)));
-    const quote=d=>F.cur.map(e=>{ const z=anZiel(d,e.datum); return z>0 ? Math.max(0, num(anPunkte(e,d)))/z : null; });
-    const top=Math.max(1.2, Math.min(3, Math.max.apply(null, quote('alle').concat(quote('dfm'), quote('privat')).map(v=>v||0))*1.08));
-    h+='<div class="stm-dh">Zielerreichung je Domäne</div>'+linienSvg({ labels, einheit:'% Ziel', yMax:top, fmt:v=>fmtProzent(v*100), linien:[{y:1, farbe:FARBE.WEISS, label:'100 %'}],
-      serien:[{vals:quote('alle'), farbe:FARBE.WEISS},{vals:quote('dfm'), farbe:FARBE.BLAU, w:1.5, dash:'4 3'},{vals:quote('privat'), farbe:FARBE.LILA, w:1.5, dash:'4 3'}] })+
-      '<div class="legende"><span><i style="background:'+FARBE.WEISS+';height:3px"></i>Gesamt</span><span><i style="border-top:2px dashed '+FARBE.BLAU+';height:0"></i>DFM</span>'+
-      '<span><i style="border-top:2px dashed '+FARBE.LILA+';height:0"></i>Privat</span><span><i style="border-top:1px dotted '+FARBE.WEISS+';height:0"></i>100 %</span></div>';
-    return h; });
-}
+/* stmLeistung → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* Anzahl Tage im Zeitraum mit Tagespunkte ≥ 0,8 × Tagesziel */
 function tageAb80Ziel(tage, dom){
   let n=0; (tage||[]).forEach(e=>{ const z=anZiel(dom, e.datum); if(z>0 && num(anPunkte(e,dom))>=0.8*z) n++; });
   return { n, von:(tage||[]).length };
 }
-function stmKonsistenz(F,dom){
-  const labels=F.cur.map(e=>e.datum), pk=F.cur.map(e=>anPunkte(e,dom)), ziele=F.cur.map(e=>anZiel(dom,e.datum));
-  const med=medianVon(pk.filter(x=>x!=null)), zielM=anMean(ziele)||1;
-  const r=(v,i)=>v/Math.max(1, ziele[i]);
-  let haupt=F.cur.length<3 ? anSammelt(F.cur.length,3) : tagesKurveSvg({ labels, roh:pk, einheit:'P', linie:FARBE.WEISS, punkte:(v,i)=>bewertungDiskret(r(v,i)),
-    linien:[{y:med, farbe:FARBE.GRAU, dash:'5 4', label:'Median'},{y:zielM, farbe:FARBE.WEISS, label:'Ziel'}],
-    baender:[{von:zielM, bis:1e12, farbe:FARBE.GRUEN, alpha:.13},{von:zielM*0.75, bis:zielM, farbe:FARBE.GELB, alpha:.12},{von:-1e12, bis:zielM*0.75, farbe:FARBE.ROT, alpha:.13}] });
-  const wk=F.cur.filter(e=>anWochentag(e.datum)<5), wkIm=wk.filter(e=>anPunkte(e,dom)>=anZiel(dom,e.datum)).length;
-  const mad=med!=null ? medianVon(pk.map(v=>Math.abs(v-med))) : null, streu=(mad!=null && med>0) ? Math.round(mad/med*100) : null;
-  // §4 Nr. 5 (v3.5.1): „Tage ≥ 80 % Ziel" ersetzt die laengste Serie — Format „9 / 14", Farbe = diskrete Ampel des Anteils
-  const t80=tageAb80Ziel(F.cur, dom);
-  const kpis=[ stKpi(wkIm+'/'+wk.length,'Werktage im Ziel', wk.length?bewertungDiskret(wkIm/wk.length):null), stKpi(streu!=null?'±'+streu+' %':'—','Streuung'),
-    stKpi(t80.n+' / '+t80.von,'Tage ≥ 80 % Ziel', t80.von ? bewertungDiskret(t80.n/t80.von) : null) ];
-  return statModul('konsistenz','Konsistenz · Tagespunkte um den Median', haupt, kpis, ()=>{
-    const wert=d=>{ const sn=tagSnapshot(d); if(!sn) return null; const z=anZiel(dom,d); const v=dom==='dfm'?num(sn.punkteDfm!=null?sn.punkteDfm:sn.punkteBilanz):dom==='privat'?num(sn.punktePrivat!=null?sn.punktePrivat:sn.punkteBilanz):num(sn.punkteBilanz); return z>0 ? Math.max(0,v)/z : null; };
-    let h='<div class="stm-dh">Heatmap · 4 Wochen</div>'+heatmapHtml(wert, 4);
-    const byWt=[[],[],[],[],[],[],[]]; F.alle.forEach(e=>byWt[anWochentag(e.datum)].push(anPunkte(e,dom)/Math.max(1,anZiel(dom,e.datum))));
-    const avgs=byWt.map(a=>anMean(a));
-    h+='<div class="stm-dh">Wochentagsprofil · Ø gegen Ziel</div><div class="wtp">'+avgs.map((v,i)=>'<div class="wtp-c"><i style="height:'+(v!=null?Math.min(100, v*100*0.8):0).toFixed(0)+'%;background:'+(v!=null?bewertungDiskret(v):FARBE.LEER)+'"></i><span>'+AN_WT[i]+'</span></div>').join('')+'</div>';
-    const rE=anSum(F.cur.map(e=>e.routErledigt)), rV=anSum(F.cur.map(e=>e.routVerpasst)), rEn=anSum(F.cur.map(e=>num(e.routEnt&&e.routEnt.dfm)+num(e.routEnt&&e.routEnt.privat))), rG=Math.max(1,rE+rV+rEn);
-    h+='<div class="stm-dh">Routinenquote</div><div class="stapel"><i style="width:'+(rE/rG*100).toFixed(1)+'%;background:'+FARBE.GRUEN+'"></i><i style="width:'+(rV/rG*100).toFixed(1)+'%;background:'+FARBE.ROT+'"></i><i style="width:'+(rEn/rG*100).toFixed(1)+'%;background:'+FARBE.GRAU+';opacity:.5"></i></div>'+
-      '<div class="an-legend"><span><i style="background:'+FARBE.GRUEN+'"></i>erfüllt '+rE+'</span><span><i style="background:'+FARBE.ROT+'"></i>verpasst '+rV+'</span><span><i style="background:'+FARBE.GRAU+'"></i>entschuldigt '+rEn+'</span></div>';
-    const rm=rangMass(); h+='<div class="stm-dh">Rang · Tages-P/h auf Rang-Bändern + Prognose</div>'+rangDiagrammHtml(rm)+rangHistorieHtml(rm);
-    return h; });
-}
-function stmMatrixfaktor(F,dom){
-  if(typeof anModMatrixfaktor!=='function') return statModul('matrixfaktor','Matrixfaktor','<div class="an-leer">folgt</div>', null, null);
-  return anModMatrixfaktor(F,dom);
-}
+/* stmKonsistenz → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
+/* stmMatrixfaktor → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* §4 Nr. 6 (v3.5.1): Optimalbereich = diagonales Band von (15 %, 15 %) bis in die Ecke oben rechts; x = Akku am Start (0…1),
    y = Tagesscore im Verhaeltnis zur Skala (0…1) */
 /* ── Hotfix 9 · Abschnitt 7: Zustand des heutigen Punkts im Readiness-Diagramm (live, x-Größe nach S.ui.f6ReadX, y = Punkte bis jetzt).
@@ -25208,73 +25125,12 @@ function readinessSvg(pts, yMax){
     '<text x="'+P+'" y="'+(Q-P+12)+'" fill="'+FARBE.GRAU+'" font-size="9" text-anchor="middle">0 %</text><text x="'+(Q-6)+'" y="'+(Q-P+12)+'" fill="'+FARBE.GRAU+'" font-size="9" text-anchor="end">100 %</text>';
   return '<svg class="an-svg rd-svg" viewBox="0 0 '+Q+' '+Q+'" aria-hidden="true">'+g+'</svg>';
 }
-function stmReadiness(F,dom){
-  const pts=F.cur.filter(e=>e.akku!=null).map(e=>({x:e.akku, y:Math.max(0, num(anPunkte(e,dom))), d:e.datum}));
-  let haupt, kpis=null;
-  if(pts.length<4){ haupt=anSammelt(pts.length,4); }
-  else {
-    const yMax=Math.max.apply(null, pts.map(q=>q.y).concat([1]))*1.08;
-    const mx=anMean(pts.map(q=>q.x)), my=anMean(pts.map(q=>q.y));
-    let sxy=0,sxx=0,syy=0; pts.forEach(q=>{ sxy+=(q.x-mx)*(q.y-my); sxx+=(q.x-mx)*(q.x-mx); syy+=(q.y-my)*(q.y-my); });
-    const r=(sxx>0&&syy>0)?sxy/Math.sqrt(sxx*syy):0, ar=Math.abs(r);
-    const opt=pts.filter(q=>readinessOptimal(q.x/100, q.y/yMax)).length;
-    const schuld=num(S.meta && S.meta.schlaf && S.meta.schlaf.schuldStd);
-    haupt=readinessSvg(pts, yMax);
-    kpis=[ stKpi((Math.round(r*100)/100).toFixed(2).replace('.',','),'Zusammenhang (r)', ar>=0.6?FARBE.GRUEN:ar>=0.3?FARBE.GELB:null),
-      stKpi(opt+' / '+pts.length,'Tage im Optimalbereich', FARBE.GRUEN),
-      stKpi(fbZahl(schuld,1)+' Std','Schlafmangel', schuld>0 ? FARBE.ORANGE : FARBE.GRUEN) ];
-  }
-  return statModul('readiness','Readiness · Akku am Start gegen Tagesscore', haupt, kpis, ()=>{
-    const b=[[0,30],[30,50],[50,70],[70,101]], vals=b.map(q=>anMean(pts.filter(p=>p.x>=q[0]&&p.x<q[1]).map(p=>p.y))), mx=Math.max.apply(null, vals.map(v=>v||0).concat([1]));
-    return '<div class="stm-dh">Score je Akku-Band</div><div class="an-bars">'+b.map((q,i)=>'<div class="an-bar"><span class="nm">'+q[0]+'–'+(q[1]>100?100:q[1])+' %</span><span class="track"><i style="width:'+((vals[i]||0)/mx*100).toFixed(0)+'%;background:'+verlauf(FARBE.WEISS)+'"></i></span><span class="vv">'+(vals[i]!=null?anFmt(vals[i]):'—')+'</span></div>').join('')+'</div>'; });
-}
+/* stmReadiness → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ Gruppe 3 · Aufgaben & Routinen ══ */
-function stmFlow(F,dom){
-  const fl=anFlowReihe('dfm', {routinen:true}), labels=F.cur.map(e=>e.datum), rr=labels.map(d=>reinRausTag(fl,d));
-  const rausAvg=anMean(rr.map(x=>x.raus))||0;
-  const haupt=labels.length ? saeulenSvg({ labels, einheit:'', saeulen:rr.map(x=>[{v:x.rein, farbe:FARBE.GRAU, alpha:.55},{v:-x.raus, farbe:bewertungDiskret(rausAvg>0?x.raus/rausAvg:1)}]),
-    linie:rr.map(x=>x.rein-x.raus), wert:i=>(rr[i].rein-rr[i].raus>0?'+':'')+(rr[i].rein-rr[i].raus) }) : anLeer('keine Daten');
-  const netto=anSum(rr.map(x=>x.rein-x.raus)), backlog=S.karten.filter(k=>k.status==='offen' && k.domain==='dfm' && istAufgabeKarte(k)).length;
-  const kpis=[ stKpi((netto>0?'+':'')+netto,'Netto '+anZeitraumLabel(), netto<=0?FARBE.GRUEN:FARBE.ROT), stKpi((Math.round(rausAvg*10)/10).toString().replace('.',','),'Ø raus je Tag'), stKpi(String(backlog),'Backlog offen') ];
-  return statModul('flow','Aufgaben-Flow (DFM) · rein oben, raus unten', haupt+'<div class="an-legend"><span><i style="background:'+FARBE.GRAU+';opacity:.55"></i>rein</span><span><i style="background:'+FARBE.GRUEN+'"></i>raus (Ampel gegen Ø)</span><span><i class="linie" style="border-color:'+FARBE.WEISS+'"></i>Netto</span></div>', kpis,
-    ()=>{ let a='',b=''; try{ a=anModAufgabenFlow(F,'dfm'); }catch(e){} try{ b=stReinRaus(); }catch(e){} return a+b; });
-}
-function stmRoutinen(F,dom){
-  const labels=F.cur.map(e=>e.datum), ds=o=> dom==='alle' ? num(o&&o.dfm)+num(o&&o.privat) : num(o&&o[dom]);
-  const rows=F.cur.map(e=>({erf:ds(e.routErf), verp:ds(e.routVerp), ent:ds(e.routEnt)}));
-  const haupt=labels.length ? saeulenSvg({ labels, einheit:'', saeulen:rows.map(r=>[{v:r.erf, farbe:FARBE.GRUEN},{v:r.verp, farbe:FARBE.ROT},{v:r.ent, farbe:FARBE.GRAU, alpha:.5}]) }) : anLeer('keine Daten');
-  const E=anSum(rows.map(r=>r.erf)), V=anSum(rows.map(r=>r.verp)), quote=(E+V)>0?Math.round(E/(E+V)*100):null;
-  let serie=0; for(let i=rows.length-1;i>=0;i--){ if(rows[i].verp===0 && rows[i].erf>0) serie++; else break; }
-  // schwaechste Routine: Erfuellungen (Log art Routine) gegen verpasste (routinenBilanz) je Karte im Zeitraum
-  const je={}; (S.historie||[]).filter(h=>!h.luecke && h.datum>=F.von && h.datum<=F.bis).forEach(h=>{ (h.log||[]).forEach(l=>{ if(l.art==='Routine' && num(l.punkte)>0 && l.itemId){ (je[l.itemId]=je[l.itemId]||{e:0,v:0}).e++; } }); (h.routinenBilanz||[]).forEach(r=>{ if(r.verpasst && r.id){ (je[r.id]=je[r.id]||{e:0,v:0}).v++; } }); });
-  let schw=null; Object.keys(je).forEach(id=>{ const q=je[id], k=S.karten.find(x=>x.id===id); if(!k || (dom!=='alle' && k.domain!==dom) || q.e+q.v<3) return; const qu=q.e/(q.e+q.v); if(!schw || qu<schw.qu) schw={k, qu}; });
-  const kpis=[ stKpi(quote!=null?quote+' %':'—','erfüllt', quote!=null?bewertungDiskret(quote/100):null), stKpi(serie+' T','Serie'), stKpi(schw?esc(String(schw.k.titel||'').slice(0,14)):'—','schwächste') ];
-  return statModul('routinen','Routinen-Flow <span class="fam-pille p">Privat</span>', haupt, kpis, ()=>{   // §4 Nr. 7 (v3.5.1)
-    const liste=Object.keys(je).map(id=>({k:S.karten.find(x=>x.id===id), q:je[id]})).filter(x=>x.k && (dom==='alle'||x.k.domain===dom) && x.q.e+x.q.v>0).map(x=>({t:x.k.titel, qu:x.q.e/(x.q.e+x.q.v)})).sort((a,b)=>a.qu-b.qu);
-    let h='<div class="stm-dh">Je Routine · Quote aufsteigend</div><div class="an-bars">'+liste.map(x=>'<div class="an-bar"><span class="nm">'+esc(String(x.t||'?').slice(0,18))+'</span><span class="track"><i style="width:'+(x.qu*100).toFixed(0)+'%;background:'+bewertungDiskret(x.qu)+'"></i></span><span class="vv">'+Math.round(x.qu*100)+' %</span></div>').join('')+'</div>';
-    try{ h+=anModRoutinenFlow(F,dom); }catch(e){} return h; });
-}
+/* stmFlow → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
+/* stmRoutinen → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ Gruppe 4 · Belastung ══ */
-function stmAcwr(F,dom){
-  let haupt, kpis=null;
-  if(F.alle.length<8){ haupt=anSammelt(F.alle.length,8); }
-  else {
-    const P=anAcwrReihe(F.alle, F.bis, 28, dom, 'punkte'), labels=P.labels;
-    const reihe=anTagesReihe(F.alle, labels[0], F.bis), load=reihe.map(x=>x.e?anLast(x.e,dom):0), ch=anMean(load)||1;   // §9a (v3.7.0)
-    const wolke=load.map(v=>Math.min(2, v/ch));
-    haupt=tagesKurveSvg({ labels, roh:P.vals.map((v,i)=>v!=null?Math.min(2,v):null), glatt:false, einheit:'ACWR', yMin:0, yMax:2, linie:FARBE.WEISS, pR:30,
-      baender:[{von:1.5,bis:2,farbe:FARBE.ROT},{von:1.3,bis:1.5,farbe:FARBE.GELB},{von:0.8,bis:1.3,farbe:FARBE.GRUEN},{von:0,bis:0.8,farbe:FARBE.ORANGE}],
-      linien:[{y:1.5,farbe:FARBE.GRAU,label:'1,5'},{y:1.3,farbe:FARBE.GRAU,label:'1,3'},{y:0.8,farbe:FARBE.GRAU,label:'0,8'}] })
-      .replace('</svg>', wolke.map((v,i)=>'<circle cx="'+(30+(labels.length===1?128:i/(labels.length-1)*(320-60))).toFixed(1)+'" cy="'+(16+(1-v/2)*(140-34)).toFixed(1)+'" r="1.5" fill="'+FARBE.GRAU+'" fill-opacity=".45"/>').join('')+'</svg>');
-    const l7=anSum(load.slice(-7)), m28=anMean(load.slice(-28))*7, c=(AMPEL_FARBE[acwrStufe(P.current)]||AMPEL_FARBE.grau)[0];
-    // §4 Nr. 8 (v3.5.1): KPIs mit Erklaerung, was akut und chronisch sind
-    kpis=[ stKpi(P.current!=null?(Math.round(P.current*100)/100).toFixed(2).replace('.',','):'—','ACWR = 7 Tage ÷ Ø 28 Tage', c), stKpi(fmtP(l7),'Punkte der letzten 7 Tage (akut)'), stKpi(fmtP(m28),'Ø je 7 Tage über 28 Tage (chronisch)') ];
-  }
-  return statModul('acwr','Belastungssteuerung ACWR · 28 Tage', haupt, kpis, ()=>{
-    const l=[]; for(let i=27;i>=0;i--) l.push(anVorTage(heuteApp(), i)); const by={}; F.alle.forEach(e=>by[e.datum]=e);
-    let h='<div class="stm-dh">Last je Tag · Ampel gegen Tagesziel</div>'+tagesAmpelSaeulen(l, l.map(d=>by[d]?anPunkte(by[d],dom):0), l.map(d=>anZiel(dom,d)));
-    try{ h+=anModACWR(F,dom); }catch(e){} return h; });
-}
+/* stmAcwr → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ §5 (v3.7.2) · Modul „Erholung" ══
    Kopf: Erholungsminuten heute / Ziel (erholungZeitzielMin) als Ring · 14-Tage-Balken je Tag gestapelt nach Karte (Schlafen zählt
    nicht mit) mit Linie beim Ziel · darunter je Tag Erholungspunkte (DFM/Privat) und die ACWR-Entlastung (Punkte × 0,5). */
@@ -25289,26 +25145,7 @@ function erholungTage(n){
     if(num(e.punkte)>0) je[d][e.domaene==='dfm'?'dfm':'privat']+=num(e.punkte); });
   return { tage, je };
 }
-function stmErholung(F,dom){
-  const ziel=Math.max(1, num(S.settings.erholungZeitzielMin,120)), E=erholungTage(14), heute=heuteApp(), h0=E.je[heute]||{min:{}, dfm:0, privat:0};
-  const minHeute=Object.keys(h0.min).reduce((a,k)=>a+h0.min[k],0), pHeute=h0.dfm+h0.privat;
-  const karten={}; E.tage.forEach(d=>{ Object.keys(E.je[d].min).forEach(id=>{ karten[id]=(karten[id]||0)+E.je[d].min[id]; }); });
-  const ids=Object.keys(karten).sort((a,b)=>karten[b]-karten[a]).slice(0,6), by={}; S.karten.forEach(k=>by[k.id]=k);
-  const farbe=id=>ERH_FARBEN[Math.max(0, ids.indexOf(id))%ERH_FARBEN.length], name=id=>by[id] ? String(by[id].titel||'?').slice(0,22) : 'andere';
-  const pct=Math.max(0, Math.min(100, minHeute/ziel*100));
-  const maxMin=Math.max(ziel, ...E.tage.map(d=>Object.keys(E.je[d].min).reduce((a,k)=>a+E.je[d].min[k],0)));
-  let haupt='<div class="erh-kopf"><div class="erh-ring" style="background:conic-gradient('+FARBE.GRUEN+' 0 '+pct.toFixed(1)+'%,#23262d '+pct.toFixed(1)+'% 100%)"><b>'+Math.round(minHeute)+'/'+ziel+'</b></div>'+
-    '<div><b>🌿 Erholung heute</b><div class="dia-zeile" style="margin:2px 0 0">'+Math.round(minHeute)+' Min · '+fmtP(Math.round(pHeute))+' P · entlastet ACWR um '+fmtP(Math.round(pHeute*0.5))+'</div></div></div>';
-  haupt+='<div class="erh-bars"><i class="z" style="bottom:'+(ziel/maxMin*90).toFixed(1)+'px"></i>'+E.tage.map(d=>{ const m=E.je[d].min;
-    return '<div class="col" title="'+d+'">'+Object.keys(m).map(id=>'<i style="height:'+(m[id]/maxMin*90).toFixed(1)+'px;background:'+farbe(id)+'"></i>').join('')+'</div>'; }).join('')+'</div>';
-  haupt+='<div class="an-legend erh-leg">'+ids.map(id=>'<span><i style="background:'+farbe(id)+'"></i>'+esc(name(id))+'</span>').join('')+'<span>– – '+ziel+' Min</span></div>';
-  const kpis=[ stKpi(fmtDauer(minHeute),'Erholung heute', FARBE.GRUEN), stKpi(fmtP(Math.round(pHeute)),'Erholungspunkte heute'), stKpi('−'+fmtP(Math.round(pHeute*0.5)),'ACWR-Entlastung heute') ];
-  return statModul('erholung','🌿 Erholung · 14 Tage', haupt, kpis, ()=>{
-    let h='<div class="stm-dh">Je Tag · Erholungspunkte DFM / Privat · ACWR-Entlastung (× 0,5)</div><div class="erh-tab">';
-    E.tage.slice().reverse().forEach(d=>{ const x=E.je[d], mn=Object.keys(x.min).reduce((a,k)=>a+x.min[k],0); if(!mn && !x.dfm && !x.privat) return;
-      h+='<div class="erh-tz"><span>'+esc(fmtDatum(d))+'</span><span>'+Math.round(mn)+' Min</span><span style="color:'+FARBE.BLAU+'">'+fmtP(Math.round(x.dfm))+'</span><span style="color:'+FARBE.LILA+'">'+fmtP(Math.round(x.privat))+'</span><span>−'+fmtP(Math.round((x.dfm+x.privat)*0.5))+'</span></div>'; });
-    return h+'</div>'; });
-}
+/* stmErholung → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ Gruppe 5 · Spiel & Shop ══ */
 /* §4 Nr. 9 (v3.5.1): Rang ueber 8 Wochen — Linie WEISS, jeder Wochenpunkt gefuellt nach Wochentrend
    (gestiegen GRUEN · gehalten GELB · gefallen ROT) */
@@ -25335,32 +25172,7 @@ function rangTrendSeitMontag(rm){
   if(!vor) return '';
   return ' · '+(rm.rang>vor.rang ? '↗' : rm.rang<vor.rang ? '↘' : '→')+' seit Montag';
 }
-function stmSpielShop(F,dom){
-  const rm=rangMass(), k=konto(), ks=kaufStand(), kMgl=!!(ks && ks.hinweis), nk=ks ? ks.ziel : null;   // §4 (v3.5.4): Ziel der Kauf-Grafiken = naechster noch nicht bezahlbarer Kauf
-  // §4 Nr. 9 (v3.5.1): der Meilenstein-Zeitstrahl bleibt; darunter Konto und Rang als Kacheln mit Segmentleiste und
-  // „Bis zum nächsten Kauf" als sich fuellender Balken im GOLD-Verlauf
-  let haupt=meilensteinHtml();
-  haupt+='<div class="kach" style="margin-top:8px">'+
-    '<div class="kch flach"><div class="h">Konto</div><div class="w" style="color:'+FARBE.GOLD+'">'+fmtP(k)+'</div><div class="s">Münzen</div><div class="unten">'+segLeisteHtml(nk && nk.preis>0 ? k/nk.preis : 0, 5, FARBE.GOLD, FARBE.GOLD_DUNKEL)+'</div></div>'+
-    '<div class="kch flach"><div class="h">Rang</div><div class="w">'+(rm.rang!=null ? rm.rang : '–')+'</div><div class="s">von '+RANG_MAX+rangTrendSeitMontag(rm)+'</div><div class="unten">'+segLeisteHtml(rm.rang!=null ? rm.rang/RANG_MAX : 0, 5, FARBE.GRUEN, FARBE.GELBGRUEN)+'</div></div></div>';
-  if(kMgl && !nk) haupt+='<div class="kch" style="margin-top:8px;min-height:0"><div class="h">Bis zum nächsten Kauf</div><div class="w klein kauf-w" style="color:'+FARBE.GOLD+'">'+esc(ks.hinweis)+'</div></div>';
-  if(nk){ const fehlt=Math.max(0, nk.preis-k), name=(BELOHNUNG[nk.kat] && BELOHNUNG[nk.kat].name) || '';
-    haupt+='<div class="kch" style="margin-top:8px;min-height:0"><div class="h">Bis zum nächsten Kauf</div>'+
-      (kMgl ? '<div class="w klein kauf-w" style="color:'+FARBE.GOLD+'">'+esc(ks.hinweis)+'</div><div class="s">'+esc(ks.text)+'</div>'
-            : '<div class="w" style="color:'+FARBE.GOLD+'">'+(fehlt>0 ? 'fehlen '+fmtP(fehlt) : 'jetzt möglich')+'</div><div class="s">'+esc(name)+' · Stufe '+nk.stufe+' für '+fmtP(nk.preis)+' Münzen</div>')+
-      '<div class="lbar" style="height:12px;border-radius:6px"><i style="left:0;width:'+Math.max(0, Math.min(100, k/Math.max(1,nk.preis)*100)).toFixed(1)+'%;background:'+verlauf(FARBE.GOLD)+'"></i></div>'+
-      '<div class="skala"><span>'+fmtP(k)+'</span><span>'+fmtP(nk.preis)+'</span></div></div>'; }
-  return statModul('spielShop','Meilensteine · ab jetzt', haupt, null, ()=>{
-    let h='<div class="stm-dh">Rang · Tages-P/h auf Rang-Bändern + Prognose</div>'+rangDiagrammHtml(rm)+rangHistorieHtml(rm);
-    try{ h+='<div class="stm-dh">Rang · 8 Wochen</div>'+rang8WochenSvg(belVerlaufDaten().wochen); }catch(e){}
-    try{ const g=diaGroessen(), m=Math.max(0, spielLiveZufluss()), ziel=Math.max(1, zielUndIstHeute().ziel*streakFaktor()), prog=m+Math.max(0, num((g.prognose43||tagesprognose43()).prognose)-num(g.punkteHeute))*streakFaktor(), pz=v=>Math.max(0,Math.min(100,v/ziel*100));   // Hotfix 25 §3.3: (Prognose − Punkte bisher) × streakFaktor + bisherige Münzen (vorher m/stundenBisher × stundenRest)
-      h+='<div class="stm-dh">Münzen heute</div><div class="fbk-bar mitmarke"><i style="width:'+pz(m).toFixed(1)+'%;background:'+verlauf(FARBE.GOLD)+'"></i><i style="left:'+pz(m).toFixed(1)+'%;width:'+Math.max(0,pz(prog)-pz(m)).toFixed(1)+'%;background:'+FARBE.GOLD+';opacity:.3"></i><u style="left:100%"></u></div><div class="dt-s" style="color:'+FARBE.GOLD+'">'+Math.round(m)+' '+MZ+' · Prognose '+Math.round(prog)+' · Ziel '+Math.round(ziel)+'</div>'; }catch(e){}
-    try{ h+='<div class="stm-dh">Kulisse</div>'+kulisseKachelHtml(); }catch(e){}
-    try{ h+='<div class="stm-dh">Outfit-Sammlung · erstes oben</div>'+outfitSammlungHtml(); }catch(e){}
-    try{ h+='<div class="stm-dh">Shop-Stand je Kategorie</div><div class="an-bars breit">'+KAT_KEYS.map(kk=>{ const n=Math.max(0, num(S.belohnung.stufen[kk])), max=BELOHNUNG[kk].stufen.length;
-      return '<div class="an-bar"><span class="nm">'+BELOHNUNG[kk].icon+' '+esc(BELOHNUNG[kk].name)+'</span><span class="track"><i style="width:'+(n/max*100).toFixed(0)+'%;background:'+verlauf(FARBE.GOLD)+'"></i></span><span class="vv">'+n+'/'+max+'</span></div>'; }).join('')+'</div>'; }catch(e){}
-    return h; });
-}
+/* stmSpielShop → ARCHIV am Skriptende (abgelöst durch F6, 4.6.0 Etappe 4 §9) */
 /* ══ §8 (v3.5.0) · MATRIXFAKTOR — Modul und Bearbeiten ═══════════════════════
    Punkte/h = Basisrate × Matrixfaktor × Geld-Faktor; der Faktor haengt nur am Matrixfeld.
    „Punkte ohne Faktor" = gebuchte Punkte ÷ Faktor (Faktor 0: Minuten × Basisrate × Geld-Faktor). */
@@ -30997,6 +30809,216 @@ async function updateCheck(){
 }
 addEventListener('load', ()=>{ setTimeout(updateCheck, 1500); });
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') updateCheck(); });
+/* ══════════════════════════════════════════════════════════════════════
+   ARCHIV · abgelöst durch F6, 4.6.0 (Etappe 4 §9, Basiswerte §0): das alte Statistik-Gerüst — STAT_MODULE, STAT_GRUPPE, alle stm* und
+   renderStatistikBodyAlt. Unverändert hierher verschoben (nichts gelöscht). Lebender Aufrufer: nur die Prüfung der Einstellung „statistik.module“
+   (STAT_MODULE, zur Laufzeit). Die Statistik baut F6_GRUPPEN / renderStatistikBody.
+   ══════════════════════════════════════════════════════════════════════ */
+const STAT_MODULE=[['tag','Der Tag'],['matrixHeute','Matrix heute'],['heuteKurz','Flow und Belastung heute'],
+  ['leistung','Leistung'],['konsistenz','Konsistenz'],['matrixfaktor','Matrixfaktor'],['readiness','Readiness'],
+  ['flow','Aufgaben-Flow'],['routinen','Routinen-Flow'],['acwr','Belastungssteuerung'],['erholung','Erholung'],['heuteGeht','Was heute noch geht'],['spielShop','Spiel & Shop']];   // §5 (v3.7.2): erholung
+const STAT_GRUPPE={ tag:1, matrixHeute:1, heuteKurz:1, leistung:2, konsistenz:2, matrixfaktor:2, readiness:2, flow:3, routinen:3, acwr:4, erholung:4, heuteGeht:5, spielShop:5 };
+function stmHeuteGeht(F, dom){
+  let haupt=''; try{ haupt=heuteGehtKacheln(); }catch(e){ haupt='<div class="an-leer">nicht verfügbar</div>'; }
+  return statModul('heuteGeht', 'Was heute noch geht', haupt, null, ()=>heuteGehtMehrHtml(), {tipp:false});
+}
+function renderStatistikBodyAlt(){   // 4.0 · Paket 6: abgelöst durch renderStatistikBody im Modul F6 (bleibt lesbar)
+  const host=el('statistikBody'); if(!host) return;
+  // §5.1 (v3.5.0): fuenf Gruppen; Filter ueber Gruppe 2 (gilt fuer 2–5); Reihenfolge/Sichtbarkeit aus statistik.reihenfolge/.ausgeblendet
+  const bekannt=STAT_MODULE.map(x=>x[0]), aus=statParam('ausgeblendet')||[];
+  let folge=(statParam('reihenfolge')||[]).filter(id=>bekannt.indexOf(id)>=0);
+  bekannt.forEach(id=>{ if(folge.indexOf(id)<0) folge.push(id); });
+  const F=analyseFenster(), dom=S.ui.analyseDomain||'alle';
+  const BAU={ tag:()=>stmTag(F,dom), matrixHeute:()=>stmMatrixHeute(F,dom), heuteKurz:()=>stmHeuteKurz(F,dom),
+    leistung:()=>stmLeistung(F,dom), konsistenz:()=>stmKonsistenz(F,dom), matrixfaktor:()=>stmMatrixfaktor(F,dom), readiness:()=>stmReadiness(F,dom),
+    flow:()=>stmFlow(F,dom), routinen:()=>stmRoutinen(F,dom), acwr:()=>stmAcwr(F,dom), erholung:()=>stmErholung(F,dom), heuteGeht:()=>stmHeuteGeht(F,dom), spielShop:()=>stmSpielShop(F,dom) };
+  let h='';
+  for(let g=1; g<=5; g++){
+    const ids=folge.filter(id=>STAT_GRUPPE[id]===g && aus.indexOf(id)<0); if(!ids.length) continue;
+    h+='<div class="st-gruppe"><div class="st-gh">'+g+' · '+STAT_GRUPPE_NAME[g]+(g>=2 ? ' <small>· '+esc(anZeitraumLabel())+' · '+(dom==='alle'?'Alle':dom==='dfm'?'DFM':'Privat')+'</small>' : '')+'</div>';
+    if(g===2) h+='<div id="stDetailAnker"></div><div class="an-filter st-anfilter">'+anFilterHtml()+'</div>';
+    ids.forEach(id=>{ let m=''; try{ m=BAU[id](); }catch(e){ m=statModul(id, (STAT_MODULE.find(x=>x[0]===id)||[id,id])[1], '<div class="an-leer">nicht verfügbar</div>', null, null); }
+      h+=m; });
+    h+='</div>';
+  }
+  host.innerHTML=h;
+}
+function stmTag(F,dom){
+  // §3 (v3.5.3): dieselben drei Zeilen wie in der Fokusansicht (derTagHtml) — hier mit Familien-Filter und Tagesauswahl am
+  // Tagesverlauf; aufgeklappt „Tempo und Blöcke" und die Verhaltens-Kennzahlen
+  const k=angezeigteKarte();
+  let haupt=''; try{ haupt=derTagHtml(k, {roh:true, bedienung:true, ringe:true}); }catch(e){ haupt='<div class="an-leer">nicht verfügbar</div>'; }
+  return statModul('tag','Der Tag', haupt, null, ()=>tempoBlockHtml('tts', true)+anModVerhalten(F,dom,{nurKpis:true}), {tipp:false});
+}
+function stmMatrixHeute(F,dom){
+  const m=matrixHeuteHtml({klick:true});
+  return statModul('matrixHeute','Matrix heute', m.svg+m.leiste, null, ()=>{ let d='',a='',b=''; try{ d=matrixHeuteDetailHtml(); }catch(e){} try{ b=stBelastung(); }catch(e){} try{ a=stMatrixSpur(); }catch(e){}
+    return d+b+a; }, {tipp:false});
+}
+function stmHeuteKurz(F,dom){
+  // §4 Nr. 3 (v3.5.1): die zwei Leisten der Fokusansicht, ohne KPI-Kacheln; die Bubbles entfallen
+  return statModul('heuteKurz','Flow und Belastung heute', flowBelastungHtml({roh:true, ohneKpi:true}), null, null, {tipp:false});
+}
+function stmLeistung(F,dom){
+  const labels=F.cur.map(e=>e.datum), ph=labels.map(d=>tagesRateDetail(d, dom).rate), rm=rangMass();
+  const schwelle=leistungsSchwelle(rm.rang||1), med=medianVon(ph.filter(x=>x!=null)), prevMed=medianVon(F.prev.map(e=>tagesRateDetail(e.datum,dom).rate).filter(x=>x!=null));
+  const best=Math.max.apply(null, ph.filter(x=>x!=null).concat([0]));
+  let haupt=F.cur.length<3 ? anSammelt(F.cur.length,3) : tagesKurveSvg({ labels, roh:ph, einheit:'P/h', farbe:v=>diaAmpel(v, schwelle), flaeche:true,
+    linien:[{y:schwelle, farbe:FARBE.WEISS, label:'R'+(rm.rang||1)}] });
+  const r=(prevMed>0 && med!=null) ? med/prevMed : null, dp=anDeltaPct(med, prevMed);
+  const kpis=[ stKpi(anFmt(med||0),'Median P/h'), stKpi((r!=null?tempopfeilSvg(r,12)+' ':'')+(dp!=null?(dp>=0?'+':'')+fmtProzent(dp):'—'),'vs. Vorperiode', r!=null?tempopfeilStufe(r).c:null), stKpi(anFmt(best),'Bestwert') ];
+  return statModul('leistung','Leistung · P/h je Tag', haupt, kpis, ()=>{
+    // §4 Nr. 4 (v3.5.1): Tagespunkte als Ampel-Saeulen gegen das Tagesziel · Zielerreichung: Gesamt WEISS, DFM und Privat gestrichelt
+    let h='<div class="stm-dh">Tagespunkte · Ampel gegen Tagesziel</div>'+tagesAmpelSaeulen(labels, F.cur.map(e=>anPunkte(e,dom)), F.cur.map(e=>anZiel(dom,e.datum)));
+    const quote=d=>F.cur.map(e=>{ const z=anZiel(d,e.datum); return z>0 ? Math.max(0, num(anPunkte(e,d)))/z : null; });
+    const top=Math.max(1.2, Math.min(3, Math.max.apply(null, quote('alle').concat(quote('dfm'), quote('privat')).map(v=>v||0))*1.08));
+    h+='<div class="stm-dh">Zielerreichung je Domäne</div>'+linienSvg({ labels, einheit:'% Ziel', yMax:top, fmt:v=>fmtProzent(v*100), linien:[{y:1, farbe:FARBE.WEISS, label:'100 %'}],
+      serien:[{vals:quote('alle'), farbe:FARBE.WEISS},{vals:quote('dfm'), farbe:FARBE.BLAU, w:1.5, dash:'4 3'},{vals:quote('privat'), farbe:FARBE.LILA, w:1.5, dash:'4 3'}] })+
+      '<div class="legende"><span><i style="background:'+FARBE.WEISS+';height:3px"></i>Gesamt</span><span><i style="border-top:2px dashed '+FARBE.BLAU+';height:0"></i>DFM</span>'+
+      '<span><i style="border-top:2px dashed '+FARBE.LILA+';height:0"></i>Privat</span><span><i style="border-top:1px dotted '+FARBE.WEISS+';height:0"></i>100 %</span></div>';
+    return h; });
+}
+function stmKonsistenz(F,dom){
+  const labels=F.cur.map(e=>e.datum), pk=F.cur.map(e=>anPunkte(e,dom)), ziele=F.cur.map(e=>anZiel(dom,e.datum));
+  const med=medianVon(pk.filter(x=>x!=null)), zielM=anMean(ziele)||1;
+  const r=(v,i)=>v/Math.max(1, ziele[i]);
+  let haupt=F.cur.length<3 ? anSammelt(F.cur.length,3) : tagesKurveSvg({ labels, roh:pk, einheit:'P', linie:FARBE.WEISS, punkte:(v,i)=>bewertungDiskret(r(v,i)),
+    linien:[{y:med, farbe:FARBE.GRAU, dash:'5 4', label:'Median'},{y:zielM, farbe:FARBE.WEISS, label:'Ziel'}],
+    baender:[{von:zielM, bis:1e12, farbe:FARBE.GRUEN, alpha:.13},{von:zielM*0.75, bis:zielM, farbe:FARBE.GELB, alpha:.12},{von:-1e12, bis:zielM*0.75, farbe:FARBE.ROT, alpha:.13}] });
+  const wk=F.cur.filter(e=>anWochentag(e.datum)<5), wkIm=wk.filter(e=>anPunkte(e,dom)>=anZiel(dom,e.datum)).length;
+  const mad=med!=null ? medianVon(pk.map(v=>Math.abs(v-med))) : null, streu=(mad!=null && med>0) ? Math.round(mad/med*100) : null;
+  // §4 Nr. 5 (v3.5.1): „Tage ≥ 80 % Ziel" ersetzt die laengste Serie — Format „9 / 14", Farbe = diskrete Ampel des Anteils
+  const t80=tageAb80Ziel(F.cur, dom);
+  const kpis=[ stKpi(wkIm+'/'+wk.length,'Werktage im Ziel', wk.length?bewertungDiskret(wkIm/wk.length):null), stKpi(streu!=null?'±'+streu+' %':'—','Streuung'),
+    stKpi(t80.n+' / '+t80.von,'Tage ≥ 80 % Ziel', t80.von ? bewertungDiskret(t80.n/t80.von) : null) ];
+  return statModul('konsistenz','Konsistenz · Tagespunkte um den Median', haupt, kpis, ()=>{
+    const wert=d=>{ const sn=tagSnapshot(d); if(!sn) return null; const z=anZiel(dom,d); const v=dom==='dfm'?num(sn.punkteDfm!=null?sn.punkteDfm:sn.punkteBilanz):dom==='privat'?num(sn.punktePrivat!=null?sn.punktePrivat:sn.punkteBilanz):num(sn.punkteBilanz); return z>0 ? Math.max(0,v)/z : null; };
+    let h='<div class="stm-dh">Heatmap · 4 Wochen</div>'+heatmapHtml(wert, 4);
+    const byWt=[[],[],[],[],[],[],[]]; F.alle.forEach(e=>byWt[anWochentag(e.datum)].push(anPunkte(e,dom)/Math.max(1,anZiel(dom,e.datum))));
+    const avgs=byWt.map(a=>anMean(a));
+    h+='<div class="stm-dh">Wochentagsprofil · Ø gegen Ziel</div><div class="wtp">'+avgs.map((v,i)=>'<div class="wtp-c"><i style="height:'+(v!=null?Math.min(100, v*100*0.8):0).toFixed(0)+'%;background:'+(v!=null?bewertungDiskret(v):FARBE.LEER)+'"></i><span>'+AN_WT[i]+'</span></div>').join('')+'</div>';
+    const rE=anSum(F.cur.map(e=>e.routErledigt)), rV=anSum(F.cur.map(e=>e.routVerpasst)), rEn=anSum(F.cur.map(e=>num(e.routEnt&&e.routEnt.dfm)+num(e.routEnt&&e.routEnt.privat))), rG=Math.max(1,rE+rV+rEn);
+    h+='<div class="stm-dh">Routinenquote</div><div class="stapel"><i style="width:'+(rE/rG*100).toFixed(1)+'%;background:'+FARBE.GRUEN+'"></i><i style="width:'+(rV/rG*100).toFixed(1)+'%;background:'+FARBE.ROT+'"></i><i style="width:'+(rEn/rG*100).toFixed(1)+'%;background:'+FARBE.GRAU+';opacity:.5"></i></div>'+
+      '<div class="an-legend"><span><i style="background:'+FARBE.GRUEN+'"></i>erfüllt '+rE+'</span><span><i style="background:'+FARBE.ROT+'"></i>verpasst '+rV+'</span><span><i style="background:'+FARBE.GRAU+'"></i>entschuldigt '+rEn+'</span></div>';
+    const rm=rangMass(); h+='<div class="stm-dh">Rang · Tages-P/h auf Rang-Bändern + Prognose</div>'+rangDiagrammHtml(rm)+rangHistorieHtml(rm);
+    return h; });
+}
+function stmMatrixfaktor(F,dom){
+  if(typeof anModMatrixfaktor!=='function') return statModul('matrixfaktor','Matrixfaktor','<div class="an-leer">folgt</div>', null, null);
+  return anModMatrixfaktor(F,dom);
+}
+function stmReadiness(F,dom){
+  const pts=F.cur.filter(e=>e.akku!=null).map(e=>({x:e.akku, y:Math.max(0, num(anPunkte(e,dom))), d:e.datum}));
+  let haupt, kpis=null;
+  if(pts.length<4){ haupt=anSammelt(pts.length,4); }
+  else {
+    const yMax=Math.max.apply(null, pts.map(q=>q.y).concat([1]))*1.08;
+    const mx=anMean(pts.map(q=>q.x)), my=anMean(pts.map(q=>q.y));
+    let sxy=0,sxx=0,syy=0; pts.forEach(q=>{ sxy+=(q.x-mx)*(q.y-my); sxx+=(q.x-mx)*(q.x-mx); syy+=(q.y-my)*(q.y-my); });
+    const r=(sxx>0&&syy>0)?sxy/Math.sqrt(sxx*syy):0, ar=Math.abs(r);
+    const opt=pts.filter(q=>readinessOptimal(q.x/100, q.y/yMax)).length;
+    const schuld=num(S.meta && S.meta.schlaf && S.meta.schlaf.schuldStd);
+    haupt=readinessSvg(pts, yMax);
+    kpis=[ stKpi((Math.round(r*100)/100).toFixed(2).replace('.',','),'Zusammenhang (r)', ar>=0.6?FARBE.GRUEN:ar>=0.3?FARBE.GELB:null),
+      stKpi(opt+' / '+pts.length,'Tage im Optimalbereich', FARBE.GRUEN),
+      stKpi(fbZahl(schuld,1)+' Std','Schlafmangel', schuld>0 ? FARBE.ORANGE : FARBE.GRUEN) ];
+  }
+  return statModul('readiness','Readiness · Akku am Start gegen Tagesscore', haupt, kpis, ()=>{
+    const b=[[0,30],[30,50],[50,70],[70,101]], vals=b.map(q=>anMean(pts.filter(p=>p.x>=q[0]&&p.x<q[1]).map(p=>p.y))), mx=Math.max.apply(null, vals.map(v=>v||0).concat([1]));
+    return '<div class="stm-dh">Score je Akku-Band</div><div class="an-bars">'+b.map((q,i)=>'<div class="an-bar"><span class="nm">'+q[0]+'–'+(q[1]>100?100:q[1])+' %</span><span class="track"><i style="width:'+((vals[i]||0)/mx*100).toFixed(0)+'%;background:'+verlauf(FARBE.WEISS)+'"></i></span><span class="vv">'+(vals[i]!=null?anFmt(vals[i]):'—')+'</span></div>').join('')+'</div>'; });
+}
+function stmFlow(F,dom){
+  const fl=anFlowReihe('dfm', {routinen:true}), labels=F.cur.map(e=>e.datum), rr=labels.map(d=>reinRausTag(fl,d));
+  const rausAvg=anMean(rr.map(x=>x.raus))||0;
+  const haupt=labels.length ? saeulenSvg({ labels, einheit:'', saeulen:rr.map(x=>[{v:x.rein, farbe:FARBE.GRAU, alpha:.55},{v:-x.raus, farbe:bewertungDiskret(rausAvg>0?x.raus/rausAvg:1)}]),
+    linie:rr.map(x=>x.rein-x.raus), wert:i=>(rr[i].rein-rr[i].raus>0?'+':'')+(rr[i].rein-rr[i].raus) }) : anLeer('keine Daten');
+  const netto=anSum(rr.map(x=>x.rein-x.raus)), backlog=S.karten.filter(k=>k.status==='offen' && k.domain==='dfm' && istAufgabeKarte(k)).length;
+  const kpis=[ stKpi((netto>0?'+':'')+netto,'Netto '+anZeitraumLabel(), netto<=0?FARBE.GRUEN:FARBE.ROT), stKpi((Math.round(rausAvg*10)/10).toString().replace('.',','),'Ø raus je Tag'), stKpi(String(backlog),'Backlog offen') ];
+  return statModul('flow','Aufgaben-Flow (DFM) · rein oben, raus unten', haupt+'<div class="an-legend"><span><i style="background:'+FARBE.GRAU+';opacity:.55"></i>rein</span><span><i style="background:'+FARBE.GRUEN+'"></i>raus (Ampel gegen Ø)</span><span><i class="linie" style="border-color:'+FARBE.WEISS+'"></i>Netto</span></div>', kpis,
+    ()=>{ let a='',b=''; try{ a=anModAufgabenFlow(F,'dfm'); }catch(e){} try{ b=stReinRaus(); }catch(e){} return a+b; });
+}
+function stmRoutinen(F,dom){
+  const labels=F.cur.map(e=>e.datum), ds=o=> dom==='alle' ? num(o&&o.dfm)+num(o&&o.privat) : num(o&&o[dom]);
+  const rows=F.cur.map(e=>({erf:ds(e.routErf), verp:ds(e.routVerp), ent:ds(e.routEnt)}));
+  const haupt=labels.length ? saeulenSvg({ labels, einheit:'', saeulen:rows.map(r=>[{v:r.erf, farbe:FARBE.GRUEN},{v:r.verp, farbe:FARBE.ROT},{v:r.ent, farbe:FARBE.GRAU, alpha:.5}]) }) : anLeer('keine Daten');
+  const E=anSum(rows.map(r=>r.erf)), V=anSum(rows.map(r=>r.verp)), quote=(E+V)>0?Math.round(E/(E+V)*100):null;
+  let serie=0; for(let i=rows.length-1;i>=0;i--){ if(rows[i].verp===0 && rows[i].erf>0) serie++; else break; }
+  // schwaechste Routine: Erfuellungen (Log art Routine) gegen verpasste (routinenBilanz) je Karte im Zeitraum
+  const je={}; (S.historie||[]).filter(h=>!h.luecke && h.datum>=F.von && h.datum<=F.bis).forEach(h=>{ (h.log||[]).forEach(l=>{ if(l.art==='Routine' && num(l.punkte)>0 && l.itemId){ (je[l.itemId]=je[l.itemId]||{e:0,v:0}).e++; } }); (h.routinenBilanz||[]).forEach(r=>{ if(r.verpasst && r.id){ (je[r.id]=je[r.id]||{e:0,v:0}).v++; } }); });
+  let schw=null; Object.keys(je).forEach(id=>{ const q=je[id], k=S.karten.find(x=>x.id===id); if(!k || (dom!=='alle' && k.domain!==dom) || q.e+q.v<3) return; const qu=q.e/(q.e+q.v); if(!schw || qu<schw.qu) schw={k, qu}; });
+  const kpis=[ stKpi(quote!=null?quote+' %':'—','erfüllt', quote!=null?bewertungDiskret(quote/100):null), stKpi(serie+' T','Serie'), stKpi(schw?esc(String(schw.k.titel||'').slice(0,14)):'—','schwächste') ];
+  return statModul('routinen','Routinen-Flow <span class="fam-pille p">Privat</span>', haupt, kpis, ()=>{   // §4 Nr. 7 (v3.5.1)
+    const liste=Object.keys(je).map(id=>({k:S.karten.find(x=>x.id===id), q:je[id]})).filter(x=>x.k && (dom==='alle'||x.k.domain===dom) && x.q.e+x.q.v>0).map(x=>({t:x.k.titel, qu:x.q.e/(x.q.e+x.q.v)})).sort((a,b)=>a.qu-b.qu);
+    let h='<div class="stm-dh">Je Routine · Quote aufsteigend</div><div class="an-bars">'+liste.map(x=>'<div class="an-bar"><span class="nm">'+esc(String(x.t||'?').slice(0,18))+'</span><span class="track"><i style="width:'+(x.qu*100).toFixed(0)+'%;background:'+bewertungDiskret(x.qu)+'"></i></span><span class="vv">'+Math.round(x.qu*100)+' %</span></div>').join('')+'</div>';
+    try{ h+=anModRoutinenFlow(F,dom); }catch(e){} return h; });
+}
+function stmAcwr(F,dom){
+  let haupt, kpis=null;
+  if(F.alle.length<8){ haupt=anSammelt(F.alle.length,8); }
+  else {
+    const P=anAcwrReihe(F.alle, F.bis, 28, dom, 'punkte'), labels=P.labels;
+    const reihe=anTagesReihe(F.alle, labels[0], F.bis), load=reihe.map(x=>x.e?anLast(x.e,dom):0), ch=anMean(load)||1;   // §9a (v3.7.0)
+    const wolke=load.map(v=>Math.min(2, v/ch));
+    haupt=tagesKurveSvg({ labels, roh:P.vals.map((v,i)=>v!=null?Math.min(2,v):null), glatt:false, einheit:'ACWR', yMin:0, yMax:2, linie:FARBE.WEISS, pR:30,
+      baender:[{von:1.5,bis:2,farbe:FARBE.ROT},{von:1.3,bis:1.5,farbe:FARBE.GELB},{von:0.8,bis:1.3,farbe:FARBE.GRUEN},{von:0,bis:0.8,farbe:FARBE.ORANGE}],
+      linien:[{y:1.5,farbe:FARBE.GRAU,label:'1,5'},{y:1.3,farbe:FARBE.GRAU,label:'1,3'},{y:0.8,farbe:FARBE.GRAU,label:'0,8'}] })
+      .replace('</svg>', wolke.map((v,i)=>'<circle cx="'+(30+(labels.length===1?128:i/(labels.length-1)*(320-60))).toFixed(1)+'" cy="'+(16+(1-v/2)*(140-34)).toFixed(1)+'" r="1.5" fill="'+FARBE.GRAU+'" fill-opacity=".45"/>').join('')+'</svg>');
+    const l7=anSum(load.slice(-7)), m28=anMean(load.slice(-28))*7, c=(AMPEL_FARBE[acwrStufe(P.current)]||AMPEL_FARBE.grau)[0];
+    // §4 Nr. 8 (v3.5.1): KPIs mit Erklaerung, was akut und chronisch sind
+    kpis=[ stKpi(P.current!=null?(Math.round(P.current*100)/100).toFixed(2).replace('.',','):'—','ACWR = 7 Tage ÷ Ø 28 Tage', c), stKpi(fmtP(l7),'Punkte der letzten 7 Tage (akut)'), stKpi(fmtP(m28),'Ø je 7 Tage über 28 Tage (chronisch)') ];
+  }
+  return statModul('acwr','Belastungssteuerung ACWR · 28 Tage', haupt, kpis, ()=>{
+    const l=[]; for(let i=27;i>=0;i--) l.push(anVorTage(heuteApp(), i)); const by={}; F.alle.forEach(e=>by[e.datum]=e);
+    let h='<div class="stm-dh">Last je Tag · Ampel gegen Tagesziel</div>'+tagesAmpelSaeulen(l, l.map(d=>by[d]?anPunkte(by[d],dom):0), l.map(d=>anZiel(dom,d)));
+    try{ h+=anModACWR(F,dom); }catch(e){} return h; });
+}
+function stmErholung(F,dom){
+  const ziel=Math.max(1, num(S.settings.erholungZeitzielMin,120)), E=erholungTage(14), heute=heuteApp(), h0=E.je[heute]||{min:{}, dfm:0, privat:0};
+  const minHeute=Object.keys(h0.min).reduce((a,k)=>a+h0.min[k],0), pHeute=h0.dfm+h0.privat;
+  const karten={}; E.tage.forEach(d=>{ Object.keys(E.je[d].min).forEach(id=>{ karten[id]=(karten[id]||0)+E.je[d].min[id]; }); });
+  const ids=Object.keys(karten).sort((a,b)=>karten[b]-karten[a]).slice(0,6), by={}; S.karten.forEach(k=>by[k.id]=k);
+  const farbe=id=>ERH_FARBEN[Math.max(0, ids.indexOf(id))%ERH_FARBEN.length], name=id=>by[id] ? String(by[id].titel||'?').slice(0,22) : 'andere';
+  const pct=Math.max(0, Math.min(100, minHeute/ziel*100));
+  const maxMin=Math.max(ziel, ...E.tage.map(d=>Object.keys(E.je[d].min).reduce((a,k)=>a+E.je[d].min[k],0)));
+  let haupt='<div class="erh-kopf"><div class="erh-ring" style="background:conic-gradient('+FARBE.GRUEN+' 0 '+pct.toFixed(1)+'%,#23262d '+pct.toFixed(1)+'% 100%)"><b>'+Math.round(minHeute)+'/'+ziel+'</b></div>'+
+    '<div><b>🌿 Erholung heute</b><div class="dia-zeile" style="margin:2px 0 0">'+Math.round(minHeute)+' Min · '+fmtP(Math.round(pHeute))+' P · entlastet ACWR um '+fmtP(Math.round(pHeute*0.5))+'</div></div></div>';
+  haupt+='<div class="erh-bars"><i class="z" style="bottom:'+(ziel/maxMin*90).toFixed(1)+'px"></i>'+E.tage.map(d=>{ const m=E.je[d].min;
+    return '<div class="col" title="'+d+'">'+Object.keys(m).map(id=>'<i style="height:'+(m[id]/maxMin*90).toFixed(1)+'px;background:'+farbe(id)+'"></i>').join('')+'</div>'; }).join('')+'</div>';
+  haupt+='<div class="an-legend erh-leg">'+ids.map(id=>'<span><i style="background:'+farbe(id)+'"></i>'+esc(name(id))+'</span>').join('')+'<span>– – '+ziel+' Min</span></div>';
+  const kpis=[ stKpi(fmtDauer(minHeute),'Erholung heute', FARBE.GRUEN), stKpi(fmtP(Math.round(pHeute)),'Erholungspunkte heute'), stKpi('−'+fmtP(Math.round(pHeute*0.5)),'ACWR-Entlastung heute') ];
+  return statModul('erholung','🌿 Erholung · 14 Tage', haupt, kpis, ()=>{
+    let h='<div class="stm-dh">Je Tag · Erholungspunkte DFM / Privat · ACWR-Entlastung (× 0,5)</div><div class="erh-tab">';
+    E.tage.slice().reverse().forEach(d=>{ const x=E.je[d], mn=Object.keys(x.min).reduce((a,k)=>a+x.min[k],0); if(!mn && !x.dfm && !x.privat) return;
+      h+='<div class="erh-tz"><span>'+esc(fmtDatum(d))+'</span><span>'+Math.round(mn)+' Min</span><span style="color:'+FARBE.BLAU+'">'+fmtP(Math.round(x.dfm))+'</span><span style="color:'+FARBE.LILA+'">'+fmtP(Math.round(x.privat))+'</span><span>−'+fmtP(Math.round((x.dfm+x.privat)*0.5))+'</span></div>'; });
+    return h+'</div>'; });
+}
+function stmSpielShop(F,dom){
+  const rm=rangMass(), k=konto(), ks=kaufStand(), kMgl=!!(ks && ks.hinweis), nk=ks ? ks.ziel : null;   // §4 (v3.5.4): Ziel der Kauf-Grafiken = naechster noch nicht bezahlbarer Kauf
+  // §4 Nr. 9 (v3.5.1): der Meilenstein-Zeitstrahl bleibt; darunter Konto und Rang als Kacheln mit Segmentleiste und
+  // „Bis zum nächsten Kauf" als sich fuellender Balken im GOLD-Verlauf
+  let haupt=meilensteinHtml();
+  haupt+='<div class="kach" style="margin-top:8px">'+
+    '<div class="kch flach"><div class="h">Konto</div><div class="w" style="color:'+FARBE.GOLD+'">'+fmtP(k)+'</div><div class="s">Münzen</div><div class="unten">'+segLeisteHtml(nk && nk.preis>0 ? k/nk.preis : 0, 5, FARBE.GOLD, FARBE.GOLD_DUNKEL)+'</div></div>'+
+    '<div class="kch flach"><div class="h">Rang</div><div class="w">'+(rm.rang!=null ? rm.rang : '–')+'</div><div class="s">von '+RANG_MAX+rangTrendSeitMontag(rm)+'</div><div class="unten">'+segLeisteHtml(rm.rang!=null ? rm.rang/RANG_MAX : 0, 5, FARBE.GRUEN, FARBE.GELBGRUEN)+'</div></div></div>';
+  if(kMgl && !nk) haupt+='<div class="kch" style="margin-top:8px;min-height:0"><div class="h">Bis zum nächsten Kauf</div><div class="w klein kauf-w" style="color:'+FARBE.GOLD+'">'+esc(ks.hinweis)+'</div></div>';
+  if(nk){ const fehlt=Math.max(0, nk.preis-k), name=(BELOHNUNG[nk.kat] && BELOHNUNG[nk.kat].name) || '';
+    haupt+='<div class="kch" style="margin-top:8px;min-height:0"><div class="h">Bis zum nächsten Kauf</div>'+
+      (kMgl ? '<div class="w klein kauf-w" style="color:'+FARBE.GOLD+'">'+esc(ks.hinweis)+'</div><div class="s">'+esc(ks.text)+'</div>'
+            : '<div class="w" style="color:'+FARBE.GOLD+'">'+(fehlt>0 ? 'fehlen '+fmtP(fehlt) : 'jetzt möglich')+'</div><div class="s">'+esc(name)+' · Stufe '+nk.stufe+' für '+fmtP(nk.preis)+' Münzen</div>')+
+      '<div class="lbar" style="height:12px;border-radius:6px"><i style="left:0;width:'+Math.max(0, Math.min(100, k/Math.max(1,nk.preis)*100)).toFixed(1)+'%;background:'+verlauf(FARBE.GOLD)+'"></i></div>'+
+      '<div class="skala"><span>'+fmtP(k)+'</span><span>'+fmtP(nk.preis)+'</span></div></div>'; }
+  return statModul('spielShop','Meilensteine · ab jetzt', haupt, null, ()=>{
+    let h='<div class="stm-dh">Rang · Tages-P/h auf Rang-Bändern + Prognose</div>'+rangDiagrammHtml(rm)+rangHistorieHtml(rm);
+    try{ h+='<div class="stm-dh">Rang · 8 Wochen</div>'+rang8WochenSvg(belVerlaufDaten().wochen); }catch(e){}
+    try{ const g=diaGroessen(), m=Math.max(0, spielLiveZufluss()), ziel=Math.max(1, zielUndIstHeute().ziel*streakFaktor()), prog=m+Math.max(0, num((g.prognose43||tagesprognose43()).prognose)-num(g.punkteHeute))*streakFaktor(), pz=v=>Math.max(0,Math.min(100,v/ziel*100));   // Hotfix 25 §3.3: (Prognose − Punkte bisher) × streakFaktor + bisherige Münzen (vorher m/stundenBisher × stundenRest)
+      h+='<div class="stm-dh">Münzen heute</div><div class="fbk-bar mitmarke"><i style="width:'+pz(m).toFixed(1)+'%;background:'+verlauf(FARBE.GOLD)+'"></i><i style="left:'+pz(m).toFixed(1)+'%;width:'+Math.max(0,pz(prog)-pz(m)).toFixed(1)+'%;background:'+FARBE.GOLD+';opacity:.3"></i><u style="left:100%"></u></div><div class="dt-s" style="color:'+FARBE.GOLD+'">'+Math.round(m)+' '+MZ+' · Prognose '+Math.round(prog)+' · Ziel '+Math.round(ziel)+'</div>'; }catch(e){}
+    try{ h+='<div class="stm-dh">Kulisse</div>'+kulisseKachelHtml(); }catch(e){}
+    try{ h+='<div class="stm-dh">Outfit-Sammlung · erstes oben</div>'+outfitSammlungHtml(); }catch(e){}
+    try{ h+='<div class="stm-dh">Shop-Stand je Kategorie</div><div class="an-bars breit">'+KAT_KEYS.map(kk=>{ const n=Math.max(0, num(S.belohnung.stufen[kk])), max=BELOHNUNG[kk].stufen.length;
+      return '<div class="an-bar"><span class="nm">'+BELOHNUNG[kk].icon+' '+esc(BELOHNUNG[kk].name)+'</span><span class="track"><i style="width:'+(n/max*100).toFixed(0)+'%;background:'+verlauf(FARBE.GOLD)+'"></i></span><span class="vv">'+n+'/'+max+'</span></div>'; }).join('')+'</div>'; }catch(e){}
+    return h; });
+}
+/* ══ Ende ARCHIV abgelöst durch F6, 4.6.0 ══ */
 </script>
 </body>
 </html>
