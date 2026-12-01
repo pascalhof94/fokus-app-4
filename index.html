@@ -31087,14 +31087,14 @@ function kz6Kurz(id, F, dom){ const K=KZ(), heute=heuteApp(), wt=(fn, n)=>{ cons
   try{
     if(id==='tag'){ const a=kz5Fam('dfm'), b=kz5Fam('privat'); return K.kurzfassung('tag', { dfm:{ punkte:a.p, prozent:a.zielP ? a.p/a.zielP*100 : null }, privat:{ punkte:b.p, prozent:b.zielP ? b.p/b.zielP*100 : null } }); }
     if(id==='matrixHeute'){ const sp=((S.tag && S.tag.matrixSpur)||[]).filter(e=>e && e.ts && !e.uebersprungen); let feld=null; try{ const z=matrixZeitFelder().felder; feld=Object.keys(z).sort((x,y)=>z[y]-z[x])[0]; }catch(e){}
-      return K.kurzfassung('matrix', { positionen:S.tag ? sp.length : null, ueberwiegend:feld && typeof MX_FELD_NAME!=='undefined' ? MX_FELD_NAME[feld] : feld }); }
+      return K.kurzfassung('matrix', { positionen:S.tag ? sp.length : null, ueberwiegend:sp.length && feld ? (typeof MX_FELD_NAME!=='undefined' ? MX_FELD_NAME[feld] : feld) : null }); }
     if(id==='leistung'){ const g=diaGroessen(); return K.kurzfassung('leistung', { ph:S.tag && g.minutenHeute>0 ? g.tempoSchnitt : null, schnitt:wt(t=>K.ph(t.tw.gesamt.punkte, t.tw.gesamt.minuten)), tag:heute, noetig:g.tempoZiel }); }
     if(id==='gesamtpunkte'){ const a=kz5Fam('dfm'), b=kz5Fam('privat'); return K.kurzfassung('gesamtpunkte', { punkte:a.p+b.p, ziel:a.zielP+b.zielP, schnitt:wt(t=>t.tw.gesamt.punkte), tag:heute }); }
     if(id==='stundenleiter'){ const r=kz6Geldnah(F); return K.kurzfassung('stundenleiter', { anteilGeldnah:r.anteil, minuten:r.dfm }); }
     if(id==='konsistenz'){ const w=kz6Tage(F).filter(d=>d!==heute).map(d=>{ const t=kz46Tag(d); return t ? t.tw.gesamt.punkte : null; }).filter(x=>x!==null); return K.kurzfassung('konsistenz', { konsistenz:K.konsistenz(w) }); }
     if(id==='belastung'){ return K.kurzfassung('belastung', { acwr:kz46Acwr(heute) })+' · '+K.kurzfassung('monotonie', { monotonie:kz46Monotonie(heute) }); }
     if(id==='erholung'){ const e=kz5Erholung(heute); let ue=0; kz6Tage(F).forEach(d=>{ const t=kz46Tag(d); if(t && t.tw.erholung.minuten>K.KONSTANTEN.erholungWarnStd*60) ue++; });
-      return K.kurzfassung('erholung', { minuten:e.min, ziel:e.ziel, schnitt:wt(t=>t.tw.erholung.minuten), tag:heute, tageUeber:ue })+' · '+K.kurzfassung('schlaf', { schuld:kz46Schlafschuld(heute), letzteMinuten:(kz46Naechte().get(anVorTage(heute,1))||{}).minuten }); }
+      return K.kurzfassung('erholung', { minuten:e.min, ziel:e.ziel, schnitt:wt(t=>t.tw.erholung.minuten), tag:heute, tageUeber:ue })+(function(){ const sch=kz46Schlafschuld(heute), l=(kz46Naechte().get(anVorTage(heute,1))||{}).minuten; return (sch.gezaehlt || sch.reset || l) ? ' · '+K.kurzfassung('schlaf', { schuld:sch, letzteMinuten:l }) : ''; })(); }
     if(id==='auslastung'){ const a=kz6Auslastung(); return K.kurzfassung('auslastung', { plan:a.plan, ist:a.ist }); }
     if(id==='readiness'){ return K.kurzfassung('readiness', { readiness:kz6Readiness() }); }
     if(id==='flow'){ return K.kurzfassung('flow', { flow:K.aufgabenFlow(kz6NeueKarten(heute), S.tag ? num(S.tag.erledigtHeute) : 0) }); }
@@ -31161,7 +31161,8 @@ function kz6SpielHtml(F, dom){ let st=null, rm=null; try{ st=S.tag ? kz46TempoSt
   if(mehr){ try{ h+=ARCHIV_460_E5.f6Spiel(F, dom); }catch(e){} }
   return h; }
 /* ── P/h mit Ziel-Tempo (Zielpunkte ÷ Zielzeit) statt der Linie „nötig“; Prognose heute aus Variante C ── */
-f6Leistung=function(F, dom){ const _d=diaGroessen; let h; diaGroessen=function(){ const g=_d(); if(g.zielTempo!=null) g.tempoZiel=g.zielTempo; return g; };
+f6Leistung=function(F, dom){ const _d=diaGroessen, z=kz46Ziele(heuteApp()), zf=dom==='dfm' ? z.dfm : dom==='privat' ? z.privat : { punkte:num(z.dfm.punkte)+num(z.privat.punkte), minuten:num(z.dfm.minuten)+num(z.privat.minuten) }, zt=KZ().zielTempo(zf.punkte, zf.minuten); let h;
+  diaGroessen=function(){ const g=_d(); if(zt!=null) g.tempoZiel=zt; return g; };   // Ziel-Tempo der gewählten Familie (DFM 945 P/h)
   try{ h=ARCHIV_460_E6.f6Leistung(F, dom); } finally{ diaGroessen=_d; }
   return String(h).replace(/nötig ≈/g, 'Ziel-Tempo').replace(/nötig /g, 'Ziel-Tempo '); };
 /* ── Erholung: Ziel der Gruppe Erholung statt fester 120 Min. ── */
