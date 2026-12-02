@@ -167,4 +167,13 @@ pruef('Logbuch auch an Karten anderer Art (Info)', li.indexOf('data-pmlog="'+PI.
 FSLive.lesen=function(){ return Promise.resolve({ id:'x' }); }; PM.log={}; PM.logAuf[EID]=true; f15KarteOeffnen(EID); f15KarteHtml(); warten();
 pruef('Dienst ohne Logbuch: klarer Hinweis statt Laden ohne Ende', f15KarteHtml().indexOf('Der Dienst liefert noch kein Logbuch.')>=0);
 FSLive.lesen=_lesenL; FSLive.gekoppelt=_gek; F15.karte=null;
+// ── Auftrag Marketing-Leitung §5.4: Unteraufgabe der Rolle sitzung-marketing kommt über den Abgleich (🔄 Automatisch), Bonus nach Karten-Standard 4.2 ──
+var uaK=Object.assign(neueKarte({ titel:'TEST Marketing-Karte UA', domain:'dfm' }), { id:'k-pm-ua', status:'offen', std42:true, art:'aufgabe', abteilung:'Marketing', matrixFeld:'werkzeug', sollMin:60, prio:4 }); S.karten.push(uaK);
+var nUa=(S.unteraufgaben||[]).length, nAuto=(S.meta.automatisch||[]).length;
+hf44Anwenden([{ bereich:'dfm', tabelle:'unteraufgaben', art:'unteraufgabe', familie:'dfm', dbId:'ua-pm-1', appId:'ua-pm-1', zeitpunkt:new Date().toISOString(), akteur:'Sitzung Marketing', quelle:'agent',
+  felder:[{ feld:'eltern', neu:'k-pm-ua' }], karte:{ id:'ua-pm-1', titel:'TEST Schritt der Marketing-Leitung', sollMin:20, bonusPunkte:null, optional:false, entfernt:false, eltern:'k-pm-ua' } }]);
+var uaN=(S.unteraufgaben||[]).find(function(u){ return u.id==='ua-pm-1'; });
+pruef('§5.4 Unteraufgabe der Sitzung übernommen (App-ID = id, Minuten aus FocusSystem)', (S.unteraufgaben||[]).length===nUa+1 && !!uaN && uaN.parentId==='k-pm-ua' && uaN.sollMin===20);
+pruef('§5.4 Bonus setzt die App mit hf27UaVorschlagPunkte (Karten-Standard 4.2: e42Bonus der Karte), markiert ungeprüft', uaN && uaN.bonusPunkte===hf27UaVorschlagPunkte(uaK) && uaN.bonusPunkte===e42Bonus(uaK) && uaN.ungeprueft===true);
+pruef('§5.4 Eintrag „erstellt“ unter 🔄 Automatisch mit Akteur Sitzung Marketing (Rückgängig möglich)', (S.meta.automatisch||[]).length===nAuto+1 && S.meta.automatisch.some(function(e){ return e.appId==='ua-pm-1' && e.art==='erstellt' && e.unteraufgabe===true && e.akteur==='Sitzung Marketing' && e.quelle==='agent'; }));
 suiteEnde('v70 · 4.6.2 Pilot Marketing Etappe 5 und 6');
