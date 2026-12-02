@@ -144,4 +144,25 @@ var _args=null, _lesen=FSLive.lesen; FSLive.lesen=function(w, a){ if(w==='datens
 f7LagerLeeren('postfach'); f7Postfach(); warten();
 pruef('Postfach-Liste liest Geld-Score', _args && _args.felder.indexOf('Geld-Score')>=0 && _args.felder.indexOf('Kanal')<0);
 FSLive.lesen=_lesen;
-suiteEnde('v70 · 4.6.1 Pilot Marketing Etappe 5');
+
+// 4.6.2 · Etappe 6 · Logbuch an jeder Postfach-Karte (Pascal 02.12.2026)
+postfachSetzen();
+var _lesenL=FSLive.lesen, _logArgs=null, _gek=FSLive.gekoppelt; FSLive.gekoppelt=function(){ return true; };
+FSLive.lesen=function(w, a){ if(w==='datensatz_lesen' && a && a.logbuch) _logArgs=a; return Promise.resolve({ id:a.id, logbuch:[
+  { zeit:'2026-12-02T08:00:00Z', wer:'Sitzung Marketing', aktion:'angelegt' },
+  { zeit:'2026-12-02T09:00:00Z', wer:'Dienst Postfach · weitere Nachricht vor der Entscheidung', aktion:'geändert', feld:'Wortlaut', vorher:'erste <Nachricht>', nachher:'zweite Nachricht' },
+  { zeit:'2026-12-02T09:05:00Z', wer:'Pascal (Fokus App)', aktion:'geändert', feld:'Dringlichkeit', nachher:80 } ] }); };
+f15KarteOeffnen(EID);
+var lz=f15KarteHtml();
+pruef('Logbuch zugeklappt an der Entscheidungskarte, vor der Knopfleiste, ohne Laden', lz.indexOf('data-pmlog="'+EID+'"')>=0 && lz.indexOf('data-pmlog')<lz.indexOf('f15-knoepfe') && !_logArgs);
+klick({ 'data-pmlog':EID }); warten();
+var la=f15KarteHtml();
+pruef('Aufklappen lädt datensatz_lesen mit logbuch:true', _logArgs && _logArgs.tabelle==='Postfach' && _logArgs.id===EID && _logArgs.logbuch===true);
+pruef('Logbuch zeigt Zahl, jüngste zuerst, Wer und Feld', la.indexOf('Logbuch · 3')>=0 && la.indexOf('Pascal (Fokus App)')<la.indexOf('Sitzung Marketing') && la.indexOf('<b>Dringlichkeit</b>')>=0);
+pruef('Textfeld mit altem Wert (maskiert), Zahlfeld ohne', la.indexOf('erste &lt;Nachricht&gt;')>=0 && (la.match(/pm-logv/g)||[]).length===1);
+var PI=PF[3]; f15KarteOeffnen(PI.id); var li=f15KarteHtml();
+pruef('Logbuch auch an Karten anderer Art (Info)', li.indexOf('data-pmlog="'+PI.id+'"')>=0);
+FSLive.lesen=function(){ return Promise.resolve({ id:'x' }); }; PM.log={}; PM.logAuf[EID]=true; f15KarteOeffnen(EID); f15KarteHtml(); warten();
+pruef('Dienst ohne Logbuch: klarer Hinweis statt Laden ohne Ende', f15KarteHtml().indexOf('Der Dienst liefert noch kein Logbuch.')>=0);
+FSLive.lesen=_lesenL; FSLive.gekoppelt=_gek; F15.karte=null;
+suiteEnde('v70 · 4.6.2 Pilot Marketing Etappe 5 und 6');
