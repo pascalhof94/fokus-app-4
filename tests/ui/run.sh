@@ -40,7 +40,7 @@ echo "Server: http://127.0.0.1:$PORT (PID $SERVER_PID)"
 rm -rf "$SCREENS"; mkdir -p "$SCREENS"
 
 # view name | fensterhoehe (375er-Basis; leiste klein, damit sie GROSS wirkt)
-VIEWS_ALLE="fokus:932 fokusOhne:932 postfach:932 ketten:932 planen:1400 zuordnen:932 tagesplanPf:1200 statistik:1600 shop:1400 einst:1400 suche:932 durchsuchen:932 erfassen:932 chatRaum:932 chatRaumLeer:932 chatAgent:932 chatGespraech:932 chatEingabe8:932 kontextwahl:932 chatDatei:932 chatMarken:932 plan:932 routinen:932 pause:932 abhaken:932 schieben:932 ausstellung:1200 reflexion:932 geschafft:932 uebergang:932 sbA:932 sbB:932 sbC:932 sbD:932"
+VIEWS_ALLE="fokus:932 fokusOhne:932 postfach:932 ketten:932 planen:1400 zuordnen:932 tagesplanPf:1200 statistik:1600 shop:1400 einst:1400 suche:932 durchsuchen:932 erfassen:932 chatRaum:932 chatRaumLeer:932 chatAgent:932 chatGespraech:932 chatEingabe8:932 kontextwahl:932 chatDatei:932 chatMarken:932 plan:932 routinen:932 pause:932 abhaken:932 schieben:932 ausstellung:1200 reflexion:932 geschafft:932 uebergang:932 sbA:932 sbB:932 sbC:932 sbD:932 pmKanalOn:932 pmKanalOff:932 pmEingang:932 pmEingangOff:932 pmWegSpeichern:932 pmWegEgal:932 pmWegAnlegen:932 pmPostfach:932"
 STORAGE_LAUF=0   # Betriebsbereit 4.2: die Sequenzen storage, echt und diag gehören zu 3.x (setTab, sucheOeffnen) und sind ausgesetzt
 ECHT_LAUF=0
 DIAG_LAUF=0
@@ -127,6 +127,33 @@ if os.environ.get('UI_VERBOSE')=='1' and (fat or fnd):
   CHECKS=$((CHECKS+n))
   hoehe="$(printf '%s' "$json" | sed -n 's/.*"leiste":\([0-9][0-9]*\).*/\1/p')"
   printf '%-11s %s (%s Pruefpunkte)%s\n' "$view" "$status" "$n" "${hoehe:+ · Leiste $hoehe px}"
+  printf '%s\n' "$auswertung" | tail -n +2 | tee -a "$LOG"
+  [ "$status" = "FATAL" ] && FEHLER=$((FEHLER+1))
+done
+
+# Pilot Marketing · Etappe 5 (4.6.1): Ansichten pm* zusätzlich quer (812 × 375) — Screenshot und Prüfung
+for eintrag in $VIEWS; do
+  view="${eintrag%%:*}"; case "$view" in pm*) ;; *) continue;; esac
+  url="http://127.0.0.1:$PORT/tests/ui/harness.html?view=$view&w=812&h=375"
+  chrome_lauf "$url" 812 375 "$SCREENS/${view}-quer.png" >/dev/null; SHOTS=$((SHOTS+1))
+  dom="$(chrome_lauf "$url" 812 375 "")"
+  auswertung="$(printf '%s' "$dom" | python3 -c "
+import sys,html,re,json
+d=sys.stdin.read()
+m=re.search(r'UIRESULT:(.*?):ENDRESULT', d, re.S)
+try: r=json.loads(html.unescape(m.group(1))) if m else {}
+except Exception: r={}
+if not r or not r.get('fertig'):
+    print('FATAL|0|Harness wurde nicht fertig (view ${view} quer)'); sys.exit()
+fat=r.get('fatal',[]); fnd=r.get('findings',[])
+print(('FATAL' if fat else 'OK')+'|'+str(r.get('checks',0)+r.get('geprueft',0)))
+for f in fat: print('  FEHLER ['+r.get('view','?')+' quer] '+f)
+for f in fnd: print('  finding ['+r.get('view','?')+' quer] '+f)
+")"
+  status="$(printf '%s' "$auswertung" | head -1 | cut -d'|' -f1)"; n="$(printf '%s' "$auswertung" | head -1 | cut -d'|' -f2)"
+  case "$n" in ''|*[!0-9]*) n=0;; esac
+  CHECKS=$((CHECKS+n))
+  printf '%-11s %s (%s Pruefpunkte)\n' "$view quer" "$status" "$n"
   printf '%s\n' "$auswertung" | tail -n +2 | tee -a "$LOG"
   [ "$status" = "FATAL" ] && FEHLER=$((FEHLER+1))
 done
