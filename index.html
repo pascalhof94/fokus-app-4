@@ -3377,6 +3377,8 @@ body.hf27-tastatur #nav{visibility:hidden}
 .kz6-kurz{font-size:12px;color:#c7c9ce;margin-top:4px;line-height:1.35}.kz6-offen{margin-bottom:6px}
 .kz6-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 12px 2px}.kz6-kopf .kz6-kurz{margin-top:0}
 .kz6-sub{font-size:12px;color:#9a9ca2;padding:8px 0 4px;cursor:pointer}
+/* Pilot Marketing · Etappe 5 (4.6.1): Knopf zur Sitzung, Entscheidungskarte Eingang, Postfach-Filter und Durcharbeiten */
+.pm-kanal .pm-hin{display:block;font-size:11px;margin-top:2px;color:#93c5fd}.pm-kanal.aus .pm-hin{color:#9a9ca2}.pm-kanal.aus .av{filter:grayscale(1);opacity:.6}
 </style>
 </head>
 <body>
@@ -31241,6 +31243,54 @@ async function updateCheck(){
 }
 addEventListener('load', ()=>{ setTimeout(updateCheck, 1500); });
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') updateCheck(); });
+/* ══════════════════════════════════════════════════════════════════════
+   Pilot Marketing · Etappe 5 (4.6.1, 02.12.2026) · Knopf zur Abteilungs-Sitzung, Entscheidungskarte Art „Eingang“, Postfach-Filter und Durcharbeiten.
+   Keine neue Ansicht, kein zweiter Chat, kein zweites Postfach: nur Hüllen um bestehende Funktionen —
+     §5.1 (a) f12KanalZeileHtml (Kanal Marketing-Agent in der Kanal-Liste) · (b) f12KartenChat und hf26ChatLabel (💬 an einer Karte der Abteilung
+          Marketing, Weg über k43KarteOeffnen) · (c) Knopf „💬 In Sitzung Marketing besprechen“ in der Entscheidungskarte.
+     §5.2 f15KarteHtml für Art „Eingang“ (Details über datensatz_lesen, weil die Liste f7Postfach die Felder aus Migration 0042 nicht anfragt:
+          der Betrieb hat sie bis Etappe 8 nicht). Knöpfe: Karte anlegen = data-f15ent="freigegeben" (bestehende Freigabe, bei Kartenentwurf
+          über hf29Zuordnen) · Nur speichern · Egal ▾ (Blatt mit Schnellgrund und „Absender-Regel anlegen“; die Lernnotiz schreibt der Dienst).
+     §5.3 f15KetteKarten (Sortierung: Art „Dringend“ · Geld-Score · Dringlichkeit), f16FreigabenHtml (Filter je Abteilung und Kanal mit Zähler,
+          Knopf „▶ Durcharbeiten“), f15NachEntscheidung (im Durcharbeiten die nächste Karte des Filters).
+   Stand der Sitzung: GET /api/app/sitzung → { bereit, online, link, sitzung, agenten:[{ name, abteilung }] } (Lager 60 s). Ohne Route (Betriebsdienst
+   vor Etappe 8) gilt „nicht bereit“: Knopf und Hinweise fehlen, alles bleibt wie bisher. Die Abteilung eines Agenten kommt aus dem Katalog des Dienstes
+   (agenten), sonst aus seinem Chat-Kanal.
+   ══════════════════════════════════════════════════════════════════════ */
+const PM={ pf:{}, lade:{}, wortAuf:{}, egal:null, filter:'alle', kanal:null, durch:false };
+const PM_OFFLINE='Sitzung offline – Chat in der App';
+const PM_GRUENDE=['Werbung','kein Bedarf','schon erledigt'];
+function pmStandRoh(){ return f7Lager('pmSitzung', 60000, ()=>FSLive.appLesen('sitzung')); }
+function pmStand(){ const d=pmStandRoh(); return (d && d.bereit) ? d : null; }
+function pmOnline(){ const s=pmStand(); return !!(s && s.online && s.link); }
+function pmIstMarketing(name){ return /marketing/i.test(String(name||'')); }
+function pmAbteilungVon(agent){ const a=String(agent||''), s=pmStandRoh(), x=(s && Array.isArray(s.agenten)) ? s.agenten.find(y=>y && y.name===a) : null;
+  if(x && x.abteilung) return String(x.abteilung);
+  const k=f12KanalVon(a); return (k && f12Raum(k)) || 'ohne Abteilung'; }
+/* §5.1 · erst die Meldung an den Dienst (§4.3 „[Pascal kommt]“, wie Gelesen-Meldungen ohne Führungsregel), dann im selben Tipp den Link öffnen */
+function pmZurSitzung(ziel){ const s=pmStand(); if(!s || !s.online || !s.link) return false;
+  if(ziel && (ziel.karte || ziel.postfach)){ try{ FSLive.senden('app:sitzung', ziel, { sofort:true }).catch(()=>{}); }catch(e){} }
+  try{ if(typeof window!=='undefined' && window.open) window.open(s.link, '_blank'); }catch(e){}
+  haptik(8); return true; }
+/* (a) Kanal Marketing-Agent: online „↗ Sitzung Marketing“ (Tipp öffnet die Sitzung), offline grau mit Hinweis (Tipp öffnet den App-Chat wie bisher); Ungelesen-Punkt bleibt */
+function pmIstSitzungsKanal(k){ return !!k && String(k.Agent||'')==='Marketing-Agent'; }
+{ const _alt=f12KanalZeileHtml; f12KanalZeileHtml=function(k, raum){ let h=_alt(k, raum);
+    try{ if(pmIstSitzungsKanal(k) && pmStand()){ const on=pmOnline();
+      h=h.replace('<div data-f12kanal="', '<div class="pm-kanal '+(on?'on':'aus')+'"'+(on ? ' data-pmsitzung="kanal"' : '')+' data-f12kanal="');
+      h=h.replace('</small></div>', '</small><span class="pm-hin">'+(on ? '↗ Sitzung Marketing' : PM_OFFLINE)+'</span></div>'); } }catch(e){ console.warn('Pilot Marketing Kanal', e); }
+    return h; }; }
+/* (b) 💬 an einer Karte der Abteilung Marketing (Abteilung der Karte oder Kanal über ihr Projekt): online → Sitzung, offline → Hinweis und App-Chat */
+function pmKarteMarketing(k){ if(!k || k.rolle || k.domain==='privat') return false; if(pmIstMarketing(k.abteilung)) return true;
+  try{ const kan=f12KartenKanal(k); return !!(kan && pmIstMarketing(f12Raum(kan))); }catch(e){ return false; } }
+{ const _alt=f12KartenChat; f12KartenChat=function(karteId){ try{ const k=(S.karten||[]).find(x=>x.id===karteId); if(pmKarteMarketing(k) && pmStand()){ if(pmZurSitzung({ karte:String(k.airtableId||k.id) })) return; toast(PM_OFFLINE); } }catch(e){ console.warn('Pilot Marketing Karten-Chat', e); } return _alt(karteId); }; }
+{ const _alt=hf26ChatLabel; hf26ChatLabel=function(k){ try{ if(pmKarteMarketing(k) && pmStand()) return pmOnline() ? '↗ In Sitzung Marketing' : PM_OFFLINE; }catch(e){} return _alt(k); }; }
+/* §5.1 Klicks (äußerste Hülle um f7Klick): online öffnet die Sitzung; offline weiter zum App-Chat (data-f12kanal bzw. data-f16kchat am selben Element) */
+function pmKlickSitzung(e){ const t=e.target; if(!t || !t.closest) return false; const z=t.closest('[data-pmsitzung]'); if(!z) return false;
+  const ziel=z.dataset.pmsitzung==='pf' ? { postfach:z.dataset.pmid } : {};
+  if(pmZurSitzung(ziel)){ try{ e.stopImmediatePropagation(); }catch(x){} return true; }
+  if(z.dataset.pmsitzung==='pf') toast(PM_OFFLINE); return false; }
+{ const _alt=f7Klick; f7Klick=function(e){ try{ if(pmKlickSitzung(e)) return true; }catch(x){ console.warn('Pilot Marketing Klick Sitzung', x); } return _alt(e); }; }
+/* ══ Ende Pilot Marketing · Etappe 5 ══ */
 /* ══════════════════════════════════════════════════════════════════════
    ARCHIV · abgelöst durch F6, 4.6.0 (Etappe 4 §9, Basiswerte §0): das alte Statistik-Gerüst — STAT_MODULE, STAT_GRUPPE, alle stm* und
    renderStatistikBodyAlt. Unverändert hierher verschoben (nichts gelöscht). Lebender Aufrufer: nur die Prüfung der Einstellung „statistik.module“
