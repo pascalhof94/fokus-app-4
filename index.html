@@ -3379,6 +3379,11 @@ body.hf27-tastatur #nav{visibility:hidden}
 .kz6-sub{font-size:12px;color:#9a9ca2;padding:8px 0 4px;cursor:pointer}
 /* Pilot Marketing · Etappe 5 (4.6.1): Knopf zur Sitzung, Entscheidungskarte Eingang, Postfach-Filter und Durcharbeiten */
 .pm-kanal .pm-hin{display:block;font-size:11px;margin-top:2px;color:#93c5fd}.pm-kanal.aus .pm-hin{color:#9a9ca2}.pm-kanal.aus .av{filter:grayscale(1);opacity:.6}
+.pm-ek .k43-kbfelder code{font-size:11px;color:#9a9ca2}.pm-ek [data-pmentwurf]{cursor:pointer}.pm-wort{cursor:pointer}
+.pm-kopie{margin-top:8px;border:1px solid rgba(255,255,255,.12);background:#0d1420;color:#e8e9ec;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;min-height:40px;cursor:pointer}
+.f15-knoepfe.pm-kn{flex-wrap:wrap}.pm-kn .pm-sb{flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:2px;background:#1e293b;color:#93c5fd}.pm-kn .pm-sb.grau{color:#9a9ca2;background:#1a1d22}.pm-kn .pm-sb small{font-size:11px;font-weight:500}
+.pm-gruende{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.pm-gr{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1a1d22;color:#e8e9ec;font:inherit;font-size:14px;cursor:pointer}.pm-gr.an{background:rgba(59,130,246,.22);border:2px solid #3b82f6;font-weight:700}
+.pm-regel{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
 </style>
 </head>
 <body>
@@ -31290,6 +31295,68 @@ function pmKlickSitzung(e){ const t=e.target; if(!t || !t.closest) return false;
   if(pmZurSitzung(ziel)){ try{ e.stopImmediatePropagation(); }catch(x){} return true; }
   if(z.dataset.pmsitzung==='pf') toast(PM_OFFLINE); return false; }
 { const _alt=f7Klick; f7Klick=function(e){ try{ if(pmKlickSitzung(e)) return true; }catch(x){ console.warn('Pilot Marketing Klick Sitzung', x); } return _alt(e); }; }
+/* ── §5.2 · Entscheidungskarte Art „Eingang“ ── */
+function pmIstEingang(r){ return !!r && String(r.Art||'')==='Eingang'; }
+function pmPfDetail(id){ const P=PM.pf[id]; if(P && Date.now()-P.ts<60000) return P.r;
+  if(!PM.lade[id] && FSLive.gekoppelt()){ PM.lade[id]=true;
+    FSLive.lesen('datensatz_lesen', { tabelle:'Postfach', id }).then(d=>{ const r=d && (d.datensatz||d); if(r && r.id){ PM.pf[id]={ ts:Date.now(), r }; if(e1Art()==='agentenkarte') f15KarteRendern(); } }).catch(()=>{}).then(()=>{ PM.lade[id]=false; }); }
+  return P ? P.r : null; }
+function pmFeld(l, v){ return (v==null || v==='') ? '' : '<span><small>'+esc(l)+'</small>'+v+'</span>'; }
+function pmZeit(ts){ return ts ? esc(anKurzDatum(String(ts).slice(0,10))+'. '+f12Uhrzeit(ts)) : ''; }
+function pmEingangHtml(K, r0){
+  const id=String(K.id), d=pmPfDetail(id), r=Object.assign({}, r0, d||{}), erledigt=String(r.Status||'').toLowerCase()==='erledigt', s=r['Sicherheit %'];
+  let h='<div class="f15-kopf"><b>Eingang</b><span class="meta">'+esc(r.Agent||'')+(s!=null ? ' · '+fmtProzent(num(s)) : '')+'</span><button class="f16-kchat" data-f16kchat="'+esc(id)+'">💬 Chat zur Karte</button><button class="f15-zu" data-e1zu="1">Schließen</button></div>';
+  h+='<div class="f15-ak pm-ek">';
+  // Kopf: Kanal, Absender, Eingang am, Dringlichkeit, ID, erstellt
+  h+='<div class="f15-block"><div class="titel">'+esc(r.Titel||'')+'</div><div class="k43-kbfelder pm-kopfz">'+[pmFeld('Kanal', esc(r.Kanal||'')), pmFeld('Absender', esc(r.Absender||'')), pmFeld('Eingang am', pmZeit(r['Eingang am'])), pmFeld('Dringlichkeit', r.Dringlichkeit!=null ? esc(String(r.Dringlichkeit)) : ''), pmFeld('ID', '<code>'+esc(id.slice(0,8))+'</code>'), pmFeld('erstellt', pmZeit(r.erstellt_am))].join('')+'</div>'+(d ? '' : '<div class="why">Details laden aus FocusSystem …</div>')+'</div>';
+  // Einordnung mit Sicherheit %
+  h+='<div class="f15-block"><h4>Einordnung'+(s!=null ? ' · Sicherheit '+fmtProzent(num(s)) : '')+'</h4><div class="out">'+esc(r['Begründung']||'—')+'</div>'+(erledigt ? '<div class="why">Entschieden: '+esc(r.Entscheidung||'')+(r['Egal-Grund'] ? ' · '+esc(r['Egal-Grund']) : '')+'</div>' : '')+'</div>';
+  // Wortlaut aufklappbar
+  const wort=String(r.Wortlaut||''), auf=!!PM.wortAuf[id];
+  h+='<div class="f15-block pm-wort" data-pmwort="'+esc(id)+'" role="button" aria-expanded="'+(auf?'true':'false')+'"><h4>Wortlaut '+(auf ? '▴' : '▾')+'</h4>'+(auf ? '<div class="out">'+(wort ? esc(wort) : '—')+'</div>' : '<div class="why">'+(wort ? esc(wort.replace(/\s+/g,' ').trim().slice(0,90))+(wort.length>90 ? ' …' : '') : '—')+'</div>')+'</div>';
+  // schon gespeichert
+  h+='<div class="f15-block"><h4>Schon gespeichert</h4><div class="out">'+esc(r['Schon gespeichert']||'nichts')+'</div></div>';
+  // Kartenentwurf: Block, Minuten, Prio — Tipp öffnet dieselbe Bearbeitung wie bei „Neu: …“ (f12PfDetail)
+  const kk=f7PfKarteLesen(r), fest=erledigt || K.nurLesen;
+  if(kk){ const fl=[pmFeld('Titel', esc(kk.titel)), pmFeld('Block', kk.block ? esc(k43BlockName(kk.block)+(kk.blockZeit ? ' '+kk.blockZeit : '')) : ''), pmFeld('Minuten', kk.sollMin ? esc(String(kk.sollMin)) : ''), pmFeld('Prio', (kk.felder42 && kk.felder42.prio!=null) ? esc(String(kk.felder42.prio)) : ''), pmFeld('Projekt / Abteilung', esc(kk.projekt||kk.abteilung||'')), pmFeld('Unteraufgaben', (kk.unteraufgaben && kk.unteraufgaben.length) ? String(kk.unteraufgaben.length) : '')];
+    h+='<div class="f15-block"><h4>Kartenentwurf</h4><div class="k43-kbfelder"'+(fest ? '' : ' data-pmentwurf="'+esc(id)+'" role="button"')+' style="--fam:'+famFarbe({ domain:kk.domain })+'">'+fl.join('')+'</div>'+(fest ? '' : '<div class="why">Tippen: Block, Minuten und Prio ändern (wie bei „Neu: …“)</div>')+'</div>'; }
+  else if(String(r['Output/Entwurf']||'').trim()) h+='<div class="f15-block"><h4>Kartenentwurf</h4><div class="out">'+f12TextHtml(r['Output/Entwurf'])+'</div></div>';
+  // Antwortentwurf mit 📋 Kopieren (wird nie gesendet)
+  const aw=String(r.Antwortentwurf||'');
+  if(aw.trim()) h+='<div class="f15-block"><h4>Antwortentwurf · wird nie gesendet</h4><div class="out">'+esc(aw)+'</div><button type="button" class="pm-kopie" data-pmkopie="'+esc(id)+'">📋 Kopieren</button></div>';
+  h+='</div>';
+  if(K.nurLesen) return h+'<div class="f15-knoepfe"></div>';
+  const aus=erledigt ? ' aus' : '', on=pmOnline();
+  h+='<div class="f15-knoepfe pm-kn"><button type="button" class="k f'+aus+'" data-f15ent="freigegeben">Karte anlegen</button><button type="button" class="k s'+aus+'" data-pment="nur gespeichert">Nur speichern</button><button type="button" class="k'+aus+'" data-pmegal="'+esc(id)+'">Egal ▾</button>'+
+    (on ? '<button type="button" class="k pm-sb" data-pmsitzung="pf" data-pmid="'+esc(id)+'" data-f16kchat="'+esc(id)+'">💬 In Sitzung Marketing besprechen ↗</button>'
+        : '<button type="button" class="k pm-sb grau" data-f16kchat="'+esc(id)+'">💬 In Sitzung Marketing besprechen<small>'+esc(PM_OFFLINE)+'</small></button>')+'</div>';
+  return h; }
+{ const _alt=f15KarteHtml; f15KarteHtml=function(){ try{ const K=F15.karte, r=K ? f15PfRecord(K.id) : null; if(pmIstEingang(r)) return pmEingangHtml(K, r); }catch(e){ console.warn('Pilot Marketing Entscheidungskarte', e); } return _alt(); }; }
+/* Nur speichern und Egal: Entscheidung an der Karte, keine Aufgabe; danach wie jede Entscheidung (f7PfEntscheiden → f15NachEntscheidung) */
+function pmPfRecord(id){ const r=f15PfRecord(id), d=PM.pf[id] && PM.pf[id].r; return (r || d) ? Object.assign({}, r||{}, d||{}) : null; }
+function pmEntscheiden(id, ent, felder){ const r=pmPfRecord(id); if(!r){ toast('Karte lädt noch …'); return false; } f7PfEntscheiden(id, ent, { datensatz:r, keineKarte:true, felder:felder||{} }); return true; }
+function pmEgalHtml(){ const E=PM.egal||{}; return '<p class="d">Kurzgrund</p><div class="pm-gruende">'+PM_GRUENDE.map(g=>'<button type="button" class="pm-gr'+(E.grund===g?' an':'')+'" data-pmgrund="'+esc(g)+'">'+esc(g)+'</button>').join('')+'</div><label class="pm-regel"><input type="checkbox" id="pmRegel"'+(E.regel?' checked':'')+'> Absender-Regel anlegen</label>'; }
+function pmEgalOeffnen(id){ PM.egal={ id:String(id), grund:null, regel:false }; haptik(6); openSheet('Egal', pmEgalHtml(), '<button class="btn ghost sm" data-close="1">Abbrechen</button><button class="btn prim" data-pmegalgo="1">Egal</button>'); }
+function pmEgalGrund(g){ const E=PM.egal; if(!E) return; E.grund=E.grund===g ? null : g; haptik(4);
+  try{ document.querySelectorAll('[data-pmgrund]').forEach(b=>b.classList.toggle('an', b.dataset.pmgrund===E.grund)); }catch(e){} }
+function pmEgalGo(){ const E=PM.egal; if(!E) return; const c=el('pmRegel'); E.regel=!!(c && c.checked); PM.egal=null; try{ closeSheet(); }catch(e){}
+  const felder={ 'Absender-Regel anlegen':E.regel }; if(E.grund) felder['Egal-Grund']=E.grund;
+  pmEntscheiden(E.id, 'egal', felder); }
+function pmKopierenAlt(t, ok){ try{ const a=document.createElement('textarea'); a.value=t; a.setAttribute('readonly',''); a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); const g=document.execCommand('copy'); a.remove(); if(g) ok(); else toast('Kopieren nicht möglich'); }catch(e){ toast('Kopieren nicht möglich'); } }
+function pmKopieren(id){ const r=pmPfRecord(id)||{}, t=String(r.Antwortentwurf||''); if(!t) return; const ok=()=>toast('📋 Antwortentwurf kopiert', 1200); haptik(6);
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok, ()=>pmKopierenAlt(t, ok)); return; } }catch(e){}
+  pmKopierenAlt(t, ok); }
+/* §5.2 Klicks der Entscheidungskarte und des Blatts „Egal“ */
+function pmKlickEingang(e){ const t=e.target; if(!t || !t.closest) return false; const d=x=>t.closest('['+x+']'); let z;
+  if((z=d('data-pmwort'))){ const id=z.dataset.pmwort; PM.wortAuf[id]=!PM.wortAuf[id]; haptik(4); f15KarteRendern(); return true; }
+  if((z=d('data-pmentwurf'))){ const id=z.dataset.pmentwurf, r=pmPfRecord(id); if(!r) return true; F12.pf[id]={ ts:Date.now(), r }; f12PfDetail(id); return true; }
+  if((z=d('data-pmkopie'))){ pmKopieren(z.dataset.pmkopie); return true; }
+  if((z=d('data-pment'))){ if(z.classList.contains('aus')) return true; const K=F15.karte; if(K){ haptik(8); pmEntscheiden(K.id, z.dataset.pment); } return true; }
+  if((z=d('data-pmegal'))){ if(!z.classList.contains('aus')) pmEgalOeffnen(z.dataset.pmegal); return true; }
+  if((z=d('data-pmgrund'))){ pmEgalGrund(z.dataset.pmgrund); return true; }
+  if(d('data-pmegalgo')){ pmEgalGo(); return true; }
+  return false; }
+{ const _alt=f7Klick; f7Klick=function(e){ try{ if(pmKlickEingang(e)) return true; }catch(x){ console.warn('Pilot Marketing Klick Eingang', x); } return _alt(e); }; }
 /* ══ Ende Pilot Marketing · Etappe 5 ══ */
 /* ══════════════════════════════════════════════════════════════════════
    ARCHIV · abgelöst durch F6, 4.6.0 (Etappe 4 §9, Basiswerte §0): das alte Statistik-Gerüst — STAT_MODULE, STAT_GRUPPE, alle stm* und
