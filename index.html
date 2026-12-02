@@ -3381,6 +3381,7 @@ body.hf27-tastatur #nav{visibility:hidden}
 .pm-kanal .pm-hin{display:block;font-size:11px;margin-top:2px;color:#93c5fd}.pm-kanal.aus .pm-hin{color:#9a9ca2}.pm-kanal.aus .av{filter:grayscale(1);opacity:.6}
 .pm-ek .k43-kbfelder code{font-size:11px;color:#9a9ca2}.pm-ek [data-pmentwurf]{cursor:pointer}.pm-wort{cursor:pointer}
 .pm-kopie{margin-top:8px;border:1px solid rgba(255,255,255,.12);background:#0d1420;color:#e8e9ec;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;min-height:44px;cursor:pointer}
+.pm-log h4{cursor:pointer;min-height:44px;display:flex;align-items:center;margin:0}.pm-logl{list-style:none;margin:6px 0 0;padding:0;max-height:50vh;overflow:auto}.pm-logl li{padding:8px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;line-height:1.4}.pm-logk{color:#9a9ca2;font-size:12px}.pm-logv,.pm-logn{white-space:pre-wrap;word-break:break-word;margin-top:4px;padding:6px 8px;border-radius:8px;background:#0d1420}.pm-logv{color:#c9a9a9}.pm-logv small,.pm-logn small{display:block;color:#9a9ca2;font-size:11px}
 .f15-kopf.pm-kopf b{flex:none}.f15-kopf.pm-kopf .meta{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .f15-knoepfe.pm-kn{flex-wrap:wrap}.pm-kn .pm-sb{flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:2px;background:#1e293b;color:#93c5fd}.pm-kn .pm-sb.grau{color:#9a9ca2;background:#1a1d22}.pm-kn .pm-sb small{font-size:11px;font-weight:500}
 .pm-gruende{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.pm-gr{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1a1d22;color:#e8e9ec;font:inherit;font-size:14px;cursor:pointer}.pm-gr.an{background:rgba(59,130,246,.22);border:2px solid #3b82f6;font-weight:700}
@@ -31363,6 +31364,33 @@ function pmKlickEingang(e){ const t=e.target; if(!t || !t.closest) return false;
   if(d('data-pmegalgo')){ pmEgalGo(); return true; }
   return false; }
 { const _alt=f7Klick; f7Klick=function(e){ try{ if(pmKlickEingang(e)) return true; }catch(x){ console.warn('Pilot Marketing Klick Eingang', x); } return _alt(e); }; }
+/* ── Etappe 6 · Logbuch an jeder Postfach-Karte (Pascal 02.12.2026): wann wer welches Feld geändert hat, bei Textfeldern mit altem Wert.
+   Quelle: datensatz_lesen mit logbuch:true (Protokoll von FocusSystem). Zugeklappt; erst beim Aufklappen geladen (Lager 30 s). Gilt für alle Postfach-Karten. ── */
+PM.log={}; PM.logAuf={}; PM.logLade={};
+function pmLog(id){ const L=PM.log[id]; if(L && Date.now()-L.ts<30000) return L;
+  if(!PM.logLade[id] && FSLive.gekoppelt()){ PM.logLade[id]=true;
+    FSLive.lesen('datensatz_lesen', { tabelle:'Postfach', id, logbuch:true }).then(d=>{ const r=d && (d.datensatz||d); PM.log[id]={ ts:Date.now(), e:(r && Array.isArray(r.logbuch)) ? r.logbuch : null, fehlt:!(r && Array.isArray(r.logbuch)) }; })
+      .catch(()=>{ PM.log[id]={ ts:Date.now(), e:null, fehler:true }; }).then(()=>{ PM.logLade[id]=false; if(PM.logAuf[id] && e1Art()==='agentenkarte') f15KarteRendern(); }); }
+  return L || null; }
+function pmLogWert(v){ return (v==null || v==='') ? '—' : String(v); }
+function pmLogHtml(id){
+  const auf=!!PM.logAuf[id], L=auf ? pmLog(id) : PM.log[id], e=L && L.e;
+  let h='<div class="f15-block pm-log"><h4 data-pmlog="'+esc(id)+'" role="button" aria-expanded="'+(auf?'true':'false')+'">🧾 Logbuch'+(e ? ' · '+e.length : '')+' '+(auf ? '▴' : '▾')+'</h4>';
+  if(auf){
+    if(!FSLive.gekoppelt()) h+='<div class="why">Nur mit FocusSystem verbunden.</div>';
+    else if(!L) h+='<div class="why">lädt …</div>';
+    else if(L.fehlt) h+='<div class="why">Der Dienst liefert noch kein Logbuch.</div>';
+    else if(!e) h+='<div class="why">Logbuch nicht erreichbar.</div>';
+    else if(!e.length) h+='<div class="why">Noch keine Einträge.</div>';
+    else h+='<ol class="pm-logl">'+e.slice().reverse().map(x=>'<li><div class="pm-logk">'+pmZeit(x.zeit)+' · '+esc(x.wer||'')+'</div><div>'+esc(x.aktion||'')+(x.feld ? ' · <b>'+esc(x.feld)+'</b>' : '')+'</div>'+
+        (x.vorher!==undefined ? '<div class="pm-logv"><small>vorher</small>'+esc(pmLogWert(x.vorher))+'</div>' : '')+
+        ((x.nachher!==undefined && x.aktion!=='angelegt') ? '<div class="pm-logn"><small>'+(x.vorher!==undefined ? 'nachher' : 'neu')+'</small>'+esc(pmLogWert(x.nachher))+'</div>' : '')+'</li>').join('')+'</ol>';
+  }
+  return h+'</div>'; }
+// in die Inhaltsfläche der Karten-Ansicht, vor der Knopfleiste (alle Postfach-Karten: Eingang und die übrigen Arten)
+{ const _alt=f15KarteHtml; f15KarteHtml=function(){ const h=_alt(); try{ const K=F15.karte, r=K ? f15PfRecord(K.id) : null; if(!r) return h; const i=h.indexOf('<div class="f15-knoepfe'); if(i<6 || h.slice(i-6,i)!=='</div>') return h;
+  return h.slice(0,i-6)+pmLogHtml(String(K.id))+h.slice(i-6); }catch(e){ console.warn('Logbuch', e); return h; } }; }
+{ const _alt=f7Klick; f7Klick=function(e){ try{ const t=e.target, z=t && t.closest && t.closest('[data-pmlog]'); if(z){ const id=z.dataset.pmlog; PM.logAuf[id]=!PM.logAuf[id]; haptik(4); f15KarteRendern(); return true; } }catch(x){ console.warn('Logbuch Klick', x); } return _alt(e); }; }
 /* ── §5.3 · Sortierung, Filter, Durcharbeiten ── */
 function pmRang(a, b){ const dr=x=>String(x.Art||'')==='Dringend' ? 1 : 0, gs=x=>num(x['Geld-Score']), dz=x=>num(x.Dringlichkeit), ea=String(a.erstellt_am||''), eb=String(b.erstellt_am||'');
   return (dr(b)-dr(a)) || (gs(b)-gs(a)) || (dz(b)-dz(a)) || (ea<eb ? -1 : ea>eb ? 1 : 0); }
