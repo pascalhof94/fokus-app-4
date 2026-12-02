@@ -31258,7 +31258,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState=
 /* ══════════════════════════════════════════════════════════════════════
    Pilot Marketing · Etappe 5 (4.6.1, 02.12.2026) · Knopf zur Abteilungs-Sitzung, Entscheidungskarte Art „Eingang“, Postfach-Filter und Durcharbeiten.
    Keine neue Ansicht, kein zweiter Chat, kein zweites Postfach: nur Hüllen um bestehende Funktionen —
-     §5.1 (a) f12KanalZeileHtml (Kanal Marketing-Agent in der Kanal-Liste) · (b) f12KartenChat und hf26ChatLabel (💬 an einer Karte der Abteilung
+     §5.1 (a) f12KanalZeileHtml (Kanal Marketing-Leitung, vorher Marketing-Agent, in der Kanal-Liste) · (b) f12KartenChat und hf26ChatLabel (💬 an einer Karte der Abteilung
           Marketing, Weg über k43KarteOeffnen) · (c) Knopf „💬 In Sitzung Marketing besprechen“ in der Entscheidungskarte.
      §5.2 f15KarteHtml für Art „Eingang“ (Details über datensatz_lesen, weil die Liste f7Postfach die Felder aus Migration 0042 nicht anfragt:
           der Betrieb hat sie bis Etappe 8 nicht). Knöpfe: Karte anlegen = data-f15ent="freigegeben" (bestehende Freigabe, bei Kartenentwurf
@@ -31284,8 +31284,9 @@ function pmZurSitzung(ziel){ const s=pmStand(); if(!s || !s.online || !s.link) r
   if(ziel && (ziel.karte || ziel.postfach)){ try{ FSLive.senden('app:sitzung', ziel, { sofort:true }).catch(()=>{}); }catch(e){} }
   try{ if(typeof window!=='undefined' && window.open) window.open(s.link, '_blank'); }catch(e){}
   haptik(8); return true; }
-/* (a) Kanal Marketing-Agent: online „↗ Sitzung Marketing“ (Tipp öffnet die Sitzung), offline grau mit Hinweis (Tipp öffnet den App-Chat wie bisher); Ungelesen-Punkt bleibt */
-function pmIstSitzungsKanal(k){ return !!k && String(k.Agent||'')==='Marketing-Agent'; }
+/* (a) Kanal Marketing-Leitung (vorher Marketing-Agent): online „↗ Sitzung Marketing“ (Tipp öffnet die Sitzung), offline grau mit Hinweis (Tipp öffnet den App-Chat wie bisher); Ungelesen-Punkt bleibt */
+/* Auftrag Marketing-Leitung §3.6 (02.12.2026): die Leitung heißt „Marketing-Leitung“; der alte Name gilt weiter, bis der Betrieb umgeschaltet ist */
+function pmIstSitzungsKanal(k){ return !!k && ['Marketing-Leitung','Marketing-Agent'].indexOf(String(k.Agent||''))>=0; }
 { const _alt=f12KanalZeileHtml; f12KanalZeileHtml=function(k, raum){ let h=_alt(k, raum);
     try{ if(pmIstSitzungsKanal(k) && pmStand()){ const on=pmOnline();
       h=h.replace('<div data-f12kanal="', '<div class="pm-kanal '+(on?'on':'aus')+'"'+(on ? ' data-pmsitzung="kanal"' : '')+' data-f12kanal="');

@@ -6,15 +6,15 @@ fsliveStumm(); var K=testTag();
 var _offen=[]; window.open=function(u){ _offen.push(String(u)); return null; };
 var LINK='https://claude.ai/code/session_TESTpm';
 function stand(online, bereit){ F7.lager.pmSitzung={ ts:Date.now(), fehler:'', daten:{ bereit:bereit!==false, online:!!online, link:online ? LINK : null, sitzung:'📣 Marketing TEST',
-  agenten:[{ name:'Marketing-Agent', abteilung:'Marketing' },{ name:'Kanal-Wächter LinkedIn', abteilung:'Marketing' },{ name:'Kanal-Wächter Nextcloud', abteilung:'Marketing' },{ name:'Pipeline-Agent', abteilung:'Sales' }] } }; }
+  agenten:[{ name:'Marketing-Leitung', abteilung:'Marketing' },{ name:'Kanal-Wächter LinkedIn', abteilung:'Marketing' },{ name:'Kanal-Wächter Nextcloud', abteilung:'Marketing' },{ name:'Pipeline-Agent', abteilung:'Sales' }] } }; }
 function ohneRoute(){ F7.lager.pmSitzung={ ts:Date.now(), fehler:'404', daten:null }; }
 function knoten(attrs){ var n={ dataset:{}, classList:{ contains:function(){ return false; } } }; Object.keys(attrs).forEach(function(a){ n.dataset[a.replace(/^data-/,'').replace(/-([a-z])/g,function(x,c){ return c.toUpperCase(); })]=attrs[a]; });
   n.closest=function(sel){ var a=String(sel).replace(/^\[|\]$/g,''); return attrs.hasOwnProperty(a) ? n : null; }; return n; }
 function klick(attrs){ var e={ target:knoten(attrs), stopPropagation:function(){}, stopImmediatePropagation:function(){}, preventDefault:function(){} }; return f7Klick(e); }
 function gesendet(w){ return _gesendet.filter(function(x){ return x.werkzeug===w; }); }
 
-// Daten: Chat-Kanal Marketing-Agent, vier offene Postfach-Karten
-var KAN={ id:'kan-mkt', Kanal:'Marketing-Agent', Agent:'Marketing-Agent', Abteilung:[{ id:'abt-mkt', anzeige:'Marketing' }], Rolle:'Abteilungs-Agent Marketing' };
+// Daten: Chat-Kanal Marketing-Leitung (vorher Marketing-Agent), vier offene Postfach-Karten
+var KAN={ id:'kan-mkt', Kanal:'Marketing-Leitung', Agent:'Marketing-Leitung', Abteilung:[{ id:'abt-mkt', anzeige:'Marketing' }], Rolle:'Abteilungs-Agent Marketing' };
 F7.lager.chatKanaele={ ts:Date.now(), fehler:'', daten:[KAN] };
 var EID='a0000000-0000-4000-8000-000000000e01';
 var PF=[
@@ -33,7 +33,7 @@ F7.lager.ueberarbeiten={ ts:Date.now(), fehler:'', daten:[] };
 pruef('Einstellung engine43.kanalwaechter: Standard 30 Min. bis 20:00', DEFAULT_SETTINGS.engine43.kanalwaechter.taktMin===30 && DEFAULT_SETTINGS.engine43.kanalwaechter.bis==='20:00');
 pruef('Einstellung im Schema als flache Felder (Takt, Bis)', EINST_SCHEMA.engine43.kanalwaechterTaktMin.p==='engine43.kanalwaechter.taktMin' && EINST_SCHEMA.engine43.kanalwaechterBis.t==='uhrzeit');
 
-// ── §5.1 (a) Kanal Marketing-Agent ──
+// ── §5.1 (a) Kanal Marketing-Leitung ──
 ohneRoute();
 var basis=f12KanalZeileHtml(KAN, 'Marketing');
 pruef('nicht bereit (Route fehlt, Betriebsdienst): Kanal-Zeile unverändert', basis.indexOf('pm-kanal')<0 && basis.indexOf('data-f12kanal="kan-mkt"')>=0);
@@ -48,6 +48,8 @@ var zoff=f12KanalZeileHtml(KAN, 'Marketing');
 pruef('offline: Kanal grau mit Hinweis, Tipp öffnet den App-Chat', zoff.indexOf('pm-kanal aus')>=0 && zoff.indexOf('Sitzung offline – Chat in der App')>=0 && zoff.indexOf('data-pmsitzung')<0);
 var ANDERER={ id:'kan-x', Kanal:'Pipeline-Agent', Agent:'Pipeline-Agent', Abteilung:[{ id:'abt-s', anzeige:'Sales' }] };
 pruef('anderer Kanal bleibt unverändert', f12KanalZeileHtml(ANDERER, 'Sales').indexOf('pm-kanal')<0);
+// Auftrag Marketing-Leitung §3.6: der alte Name gilt weiter, bis der Betrieb umgeschaltet ist
+pruef('Kanal mit altem Namen Marketing-Agent ist ebenfalls der Sitzungs-Kanal', pmIstSitzungsKanal({ Agent:'Marketing-Agent' })===true && pmIstSitzungsKanal({ Agent:'Marketing-Leitung' })===true && pmIstSitzungsKanal(ANDERER)===false);
 
 // ── §5.1 (b) 💬 an einer Karte der Abteilung Marketing ──
 var mk=neueKarte({ titel:'TEST Marketing-Karte', domain:'dfm', faelligkeit:heuteApp() }); mk.id='k-pm-1'; mk.abteilung='Marketing'; mk.airtableId='b0000000-0000-4000-8000-0000000000k1'.replace('k1','01'); S.karten.push(mk);
