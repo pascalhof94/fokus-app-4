@@ -3384,6 +3384,8 @@ body.hf27-tastatur #nav{visibility:hidden}
 .f15-knoepfe.pm-kn{flex-wrap:wrap}.pm-kn .pm-sb{flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:2px;background:#1e293b;color:#93c5fd}.pm-kn .pm-sb.grau{color:#9a9ca2;background:#1a1d22}.pm-kn .pm-sb small{font-size:11px;font-weight:500}
 .pm-gruende{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.pm-gr{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#1a1d22;color:#e8e9ec;font:inherit;font-size:14px;cursor:pointer}.pm-gr.an{background:rgba(59,130,246,.22);border:2px solid #3b82f6;font-weight:700}
 .pm-regel{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px}
+.pm-filter{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}.pm-chip{flex:none;border:1px solid rgba(255,255,255,.08);background:#1a1d22;color:#e8e9ec;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;min-height:34px;white-space:nowrap;cursor:pointer}.pm-chip .n{color:#9a9ca2;font-size:11px}.pm-chip.an{background:rgba(59,130,246,.22);border:2px solid #3b82f6;font-weight:700}
+.pm-durch{display:block;width:100%;margin:0 0 10px;min-height:44px;border-radius:12px;border:0;background:#3b82f6;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}.pm-durch[disabled]{opacity:.45}
 </style>
 </head>
 <body>
@@ -7622,7 +7624,7 @@ function f7Mikro(feldId){
   try{ const r=new SR(); r.lang='de-DE'; r.interimResults=false; r.onresult=ev=>{ const t=ev.results[0][0].transcript, f=el(feldId); if(f){ f.value=(f.value ? f.value+' ' : '')+t; } }; r.onerror=()=>toast('Spracheingabe abgebrochen'); r.start(); toast('🎙️ spricht …'); }catch(e){ toast('Spracheingabe nicht möglich'); }
 }
 /* ── 7.5 · Postfach ── */
-function f7Postfach(){ return f7Lager('postfach', 60000, ()=>f7Alle({ tabelle:'Postfach', felder:['Titel','Agent','Art','Output/Entwurf','Quelle','Projekt','Person','Organisation','Begründung','Sicherheit %','Dringlichkeit','Push','Folge nach Freigabe','Status','Entscheidung','Runde','Vorgänger','Pascals Anpassung','Prüfung'], filter:[{ feld:'Status', operator:'gleich', wert:'offen' }], sortierung:[{ feld:'Dringlichkeit', richtung:'ab' }] })); }   // Hotfix 15 §3/§4: Runde, Vorgänger, Pascals Anpassung
+function f7Postfach(){ return f7Lager('postfach', 60000, ()=>f7Alle({ tabelle:'Postfach', felder:['Titel','Agent','Art','Output/Entwurf','Quelle','Projekt','Person','Organisation','Begründung','Sicherheit %','Dringlichkeit','Geld-Score','Push','Folge nach Freigabe','Status','Entscheidung','Runde','Vorgänger','Pascals Anpassung','Prüfung'], filter:[{ feld:'Status', operator:'gleich', wert:'offen' }], sortierung:[{ feld:'Dringlichkeit', richtung:'ab' }] })); }   // Hotfix 15 §3/§4: Runde, Vorgänger, Pascals Anpassung · Pilot Marketing §5.3: Geld-Score (Sortierung)
 function f7PfHeute(){ const h=S.meta.postfachHeute; if(!h || h.datum!==heuteApp()){ S.meta.postfachHeute={ datum:heuteApp(), n:0, leerBonus:false }; } return S.meta.postfachHeute; }
 function f7PfKat(r){ const a=String(r.Art||''); if(a==='Dringend' || num(r.Dringlichkeit)>=80) return 'dringend'; if(a==='Klärung') return 'klaerung'; if(/^(Plan|Kurs|Ziel)$/.test(a)) return 'plan'; return 'entwurf'; }
 /* ── Hotfix 7 · Abschnitt 2: Karte aus dem Postfach. Vertrag für den Entwurfstext: erste Zeile „Aufgabe: <Titel>" (auch „Karte:"),
@@ -31357,6 +31359,41 @@ function pmKlickEingang(e){ const t=e.target; if(!t || !t.closest) return false;
   if(d('data-pmegalgo')){ pmEgalGo(); return true; }
   return false; }
 { const _alt=f7Klick; f7Klick=function(e){ try{ if(pmKlickEingang(e)) return true; }catch(x){ console.warn('Pilot Marketing Klick Eingang', x); } return _alt(e); }; }
+/* ── §5.3 · Sortierung, Filter, Durcharbeiten ── */
+function pmRang(a, b){ const dr=x=>String(x.Art||'')==='Dringend' ? 1 : 0, gs=x=>num(x['Geld-Score']), dz=x=>num(x.Dringlichkeit), ea=String(a.erstellt_am||''), eb=String(b.erstellt_am||'');
+  return (dr(b)-dr(a)) || (gs(b)-gs(a)) || (dz(b)-dz(a)) || (ea<eb ? -1 : ea>eb ? 1 : 0); }
+{ const _alt=f15KetteKarten; f15KetteKarten=function(){ return _alt().slice().sort(pmRang); }; }
+{ const _alt=f15KetteZeilenHtml; f15KetteZeilenHtml=function(){ return String(_alt()).replace('Sortiert nach Dringlichkeit', 'Sortiert: Dringend · Geld-Score · Dringlichkeit'); }; }
+function pmPasst(r){ if(PM.filter==='alle') return true; if(pmAbteilungVon(r.Agent)!==PM.filter) return false; return !PM.kanal || String(r.Agent||'')===PM.kanal; }
+function pmListe(){ return f15KetteKarten().filter(pmPasst); }
+function pmChip(attr, wert, name, n, an){ return '<button type="button" class="pm-chip'+(an?' an':'')+'" '+attr+'="'+esc(wert)+'">'+esc(name)+' <span class="n">'+n+'</span></button>'; }
+function pmFilterHtml(){ const alle=f15KetteKarten(); if(!alle.length) return '';
+  const abt={}; alle.forEach(r=>{ const a=pmAbteilungVon(r.Agent); abt[a]=(abt[a]||0)+1; });
+  if(PM.filter!=='alle' && !abt[PM.filter]){ PM.filter='alle'; PM.kanal=null; }
+  let h='<div class="pm-filter">'+pmChip('data-pmfilter', 'alle', 'Alle', alle.length, PM.filter==='alle')+Object.keys(abt).sort().map(a=>pmChip('data-pmfilter', a, a, abt[a], PM.filter===a)).join('')+'</div>';
+  if(PM.filter!=='alle'){ const kan={}; alle.filter(r=>pmAbteilungVon(r.Agent)===PM.filter).forEach(r=>{ const a=String(r.Agent||''); kan[a]=(kan[a]||0)+1; }); const ks=Object.keys(kan).sort();
+    if(PM.kanal && !kan[PM.kanal]) PM.kanal=null;
+    if(ks.length>1) h+='<div class="pm-filter klein">'+pmChip('data-pmkanal', '', 'alle Kanäle', ks.reduce((s,a)=>s+kan[a],0), !PM.kanal)+ks.map(a=>pmChip('data-pmkanal', a, f12Name(f12KanalVon(a))||a, kan[a], PM.kanal===a)).join('')+'</div>'; }
+  const n=pmListe().length;
+  return h+'<button type="button" class="pm-durch" data-pmdurch="1"'+(n ? '' : ' disabled')+'>▶ Durcharbeiten · '+n+' Karte'+(n===1?'':'n')+'</button>'; }
+{ const _alt=f16FreigabenHtml; f16FreigabenHtml=function(Z){ try{ if(!Z || !Z.offen || !Z.freigaben.gruppen.length) return _alt(Z);
+      const kopf=pmFilterHtml(), gr=Z.freigaben.gruppen.map(g=>Object.assign({}, g, { karten:g.karten.filter(pmPasst) })).filter(g=>g.karten.length);
+      if(!gr.length) return kopf+'<div class="leer">Keine offene Karte in diesem Filter.</div>';
+      return kopf+_alt(Object.assign({}, Z, { freigaben:Object.assign({}, Z.freigaben, { gruppen:gr }) })); }catch(e){ console.warn('Pilot Marketing Filter', e); return _alt(Z); } }; }
+function pmDurchStarten(){ const l=pmListe().filter(r=>!f15Laeuft(r.id)); if(!l.length){ toast('Keine offene Karte'); return; } PM.durch=true; haptik(8); f15KarteOeffnen(l[0].id, { ausKette:true }); }
+{ const _alt=f15NachEntscheidung; f15NachEntscheidung=function(id){ const K=F15.karte;
+    if(PM.durch && K && K.ausKette && K.id===String(id) && e1Art()==='agentenkarte'){ try{ closeSheet(); }catch(e){}
+      const n=pmListe().find(x=>x.id!==String(id) && !f15Laeuft(x.id)); if(n){ f15KarteOeffnen(n.id, { ausKette:true }); return; }
+      PM.durch=false; F15.karte=null; e1Schliessen(); toast('✓ Alles durchgearbeitet', 1500); return; }
+    return _alt(id); }; }
+/* §5.3 Klicks der Postfach-Liste: Filter, Kanal, Durcharbeiten */
+function pmKlickListe(e){ const t=e.target; if(!t || !t.closest) return false; const d=x=>t.closest('['+x+']'); let z;
+  if((z=d('data-pmfilter'))){ PM.filter=z.dataset.pmfilter||'alle'; PM.kanal=null; haptik(6); renderPostfach(); return true; }
+  if((z=d('data-pmkanal'))){ PM.kanal=z.dataset.pmkanal||null; haptik(6); renderPostfach(); return true; }
+  if(d('data-pmdurch')){ pmDurchStarten(); return true; }
+  if(d('data-f15karte')) PM.durch=false;   // eine Karte aus der Liste geöffnet: kein Durcharbeiten
+  return false; }
+{ const _alt=f7Klick; f7Klick=function(e){ try{ if(pmKlickListe(e)) return true; }catch(x){ console.warn('Pilot Marketing Klick Liste', x); } return _alt(e); }; }
 /* ══ Ende Pilot Marketing · Etappe 5 ══ */
 /* ══════════════════════════════════════════════════════════════════════
    ARCHIV · abgelöst durch F6, 4.6.0 (Etappe 4 §9, Basiswerte §0): das alte Statistik-Gerüst — STAT_MODULE, STAT_GRUPPE, alle stm* und
