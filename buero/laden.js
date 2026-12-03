@@ -3,7 +3,7 @@
    2. Körper der Fokus App unsichtbar in #fokusHuelle (die Bausteine finden ihre Elemente); Blatt, Hintergrund und Toast liegen sichtbar im Körper.
    3. Das Skript der Fokus App (erstes <script>, wie die Suiten es laden) im Einstieg „buero“ (window.FOKUS_EINSTIEG): eigener Speicher buero1_,
       kein Start der Fokus App, kein Worker und kein Auto-Update der Fokus App.
-   4. Danach bausteine/gemeinsam.js und buero/buero.js, dann bueroStart(). */
+   4. Danach bausteine/gemeinsam.js, buero/buero.js und buero/mittelteile.js (Etappe 6), dann bueroStart(). */
 (function(){
   'use strict';
   const fehler=[];
@@ -28,6 +28,7 @@
     if(typeof EINSTIEG==='undefined' || EINSTIEG!=='buero') throw new Error('Einstieg nicht „buero“');
     await skript('bausteine/gemeinsam.js');
     await skript('buero/buero.js');
+    await skript('buero/mittelteile.js');
     bueroStart();
   }
   laden().catch(e=>zeigeFehler((e && e.message) || e));

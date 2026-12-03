@@ -4,10 +4,10 @@
    Network-first wie die Fokus App: online immer frisch, offline aus dem Cache. Anfragen an den Dienst gehen am Worker vorbei. */
 'use strict';
 
-const CACHE = 'buero1-stufe1-1';
+const CACHE = 'buero1-stufe1-2';
 const ASSETS = [
   './buero.html', './index.html',
-  './buero/laden.js', './buero/buero.js', './buero/buero.css', './buero/manifest.json',
+  './buero/laden.js', './buero/buero.js', './buero/mittelteile.js', './buero/huelle.css', './buero/buero.css', './buero/manifest.json',
   './buero/icon-192.png', './buero/icon-512.png', './buero/icon.svg', './buero/apple-touch-icon.png', './buero/favicon-32.png',
   './bausteine/gemeinsam.js', './bausteine/gemeinsam.css'
 ];
