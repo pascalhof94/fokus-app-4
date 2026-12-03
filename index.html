@@ -4006,9 +4006,13 @@ const UI_VERSION = 'v'+APP_VERSION+(APP_MARKE ? ' · '+APP_MARKE : '');   // Ali
 const DATENVERTRAG = '2.1.0';                 // Import-Gate: Pakete ab dieser appVersion (§9 v3.5.0: Datenvertrag 2.1)
 const APP_BUILD = '2026-12-02-74';           // 4.6.2 Logbuch (02.12.2026) · 4.6.1 Pilot Marketing (02.12.2026) · 4.6.0 Wechsel (01.12.2026) · Deploy-Kennung — bei JEDEM Deploy hochzählen (Auto-Update-Check) · Hotfix 32.1 Farbe, Spalte, Suche (01.12.2026) · Hotfix 32 Farbtöpfe, Infokarten, Suche (01.12.2026) · Hotfix 31.4 Statistik, Nachzug-Toast (26.11.2026) · Hotfix 31.3 Erledigt zählt (26.11.2026) · Hotfix 31.2 Erledigt am …: Block wählen, Überschneidung erlaubt, Datumswahl bleibt offen (26.11.2026) · Hotfix 31.1 Erledigt am … in Von gestern (19.11.2026) · Hotfix 31 Tagesplanung ohne Autostart, ein Trainer-Tageschat, Chats gelesen und vollständig, Farbe auf allen Geräten, Karten in der Planung (19.11.2026) · Hotfix 30.3 gebuchte Nacht = Differenz (15.11.2026) · Hotfix 30.2 Nächte vergangener Tage (15.11.2026) · Hotfix 30 Korrektur übersprungene Tage (15.11.2026)
 try{ document.title='Fokus '+UI_VERSION; }catch(e){}
-const PREFIX  = 'fokus4_';                 // 4.0 · Paket 0: eigener Speicher. fokus2_ (App 3.8.1) wird nie gelesen, geschrieben oder gelöscht
-const IDB_NAME = 'fokus4';                 // 4.0 · Paket 0: eigener Name für IndexedDB (App 3.8.1 nutzt keine)
-const CACHE_NAME_PREFIX = 'fokus4-';       // 4.0 · Paket 0: eigener Cache-Name des Service-Workers (sw.js)
+/* Büro-App Stufe 1 (03.12.2026) · Einstieg: buero.html setzt window.FOKUS_EINSTIEG='buero' und lädt dieses Skript als gemeinsame Quelle der Bausteine
+   (eine Ansicht je Funktion über zwei Apps). Dann gelten eigener Speicher (buero1_, IndexedDB buero1), kein Start der Fokus App, kein Service Worker
+   und kein Auto-Update der Fokus App. Ohne den Schalter (Fokus App, Suiten, UI-Harness) ist EINSTIEG 'fokus' und alles wie bisher. */
+const EINSTIEG = (typeof window!=='undefined' && window && window.FOKUS_EINSTIEG==='buero') ? 'buero' : 'fokus';
+const PREFIX  = EINSTIEG==='buero' ? 'buero1_' : 'fokus4_';   // 4.0 · Paket 0: eigener Speicher. fokus2_ (App 3.8.1) wird nie gelesen, geschrieben oder gelöscht
+const IDB_NAME = EINSTIEG==='buero' ? 'buero1' : 'fokus4';     // 4.0 · Paket 0: eigener Name für IndexedDB (App 3.8.1 nutzt keine)
+const CACHE_NAME_PREFIX = EINSTIEG==='buero' ? 'buero1-' : 'fokus4-';   // 4.0 · Paket 0: eigener Cache-Name des Service-Workers (sw.js)
 
 /* ══════════════════════════════════════════════════════════════════════
    1 · Speicher-Wrapper (§1: dünner get/set/list, DB später austauschbar)
@@ -29514,7 +29518,7 @@ ketteToggle=function(id){ hf29Meldung('Nicht in die Kette gelegt: Karten gehen �
 ketteSetzen=function(){ hf29Meldung('kette aus Paket ignoriert (Hotfix 29)'); };
 aktiveKetteName=(function(_alt){ return function(){ const n=_alt(); return n==='Aktuelle Kette' ? 'Blöcke heute' : n; }; })(aktiveKetteName);
 /* ── §7 · meta.kettenLog: jede Änderung an S.tagesketten (ts, Gerät, Quelle, Kette, Kartenzahl vorher → nachher), höchstens 300 ── */
-function hf29Geraet(){ try{ if(S.meta && S.meta.geraetId) return String(S.meta.geraetId).slice(0,8); }catch(e){} try{ const g=localStorage.getItem('fokus4_geraet')||localStorage.getItem('fokus4_fslive_geraet'); if(g) return String(g).replace(/"/g,'').slice(0,8); }catch(e){} return null; }
+function hf29Geraet(){ try{ if(S.meta && S.meta.geraetId) return String(S.meta.geraetId).slice(0,8); }catch(e){} try{ const g=localStorage.getItem(PREFIX+'geraet')||localStorage.getItem(PREFIX+'fslive_geraet'); /* Büro-App Stufe 1: Präfix statt fokus4_ (in der Fokus App gleich) */ if(g) return String(g).replace(/"/g,'').slice(0,8); }catch(e){} return null; }
 function hf29KettenStand(liste){ const m={}; (liste||S.tagesketten||[]).forEach(c=>{ if(c && c.id) m[c.id]=Array.isArray(c.karten) ? c.karten.length : 0; }); return m; }
 function hf29KettenLog(quelle, liste){ const nach=hf29KettenStand(liste); if(!HF29.stand){ HF29.stand=nach; return 0; } const vor=HF29.stand, ids=Object.keys(Object.assign({}, vor, nach)), ts=jetztIso(), ger=hf29Geraet(); let n=0;
   ids.forEach(id=>{ const a=vor[id], b=nach[id]; if(a===b) return; if(!Array.isArray(S.meta.kettenLog)) S.meta.kettenLog=[]; S.meta.kettenLog.push({ ts, geraet:ger, quelle:quelle||'normieren', kette:id, vorher:a==null ? null : a, nachher:b==null ? null : b }); n++; });
@@ -31209,14 +31213,14 @@ renderStatistikBody=function(){ const host=el('statistikBody'); if(!host) return
 document.addEventListener('click', e=>{ const t=e.target && e.target.closest ? e.target.closest('#statistikBody [data-kz6auf]') : null; if(!t) return; e.stopPropagation(); const id=t.dataset.kz6auf;
   S.ui.kz6Auf=Object.assign({}, S.ui.kz6Auf); S.ui.kz6Auf[id]=!kz6Auf(id); saveUi(); haptik(6); renderStatistik(); }, true);
 // Hotfix 20 §2.3 · erst die Browser-Datenbank öffnen und umziehen, dann FSLive und die App starten
-DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });
+if(EINSTIEG==='fokus') DB.laden().catch(()=>{}).then(()=>{ try{ FSLive.start(); }catch(e){} init(); });   // Büro-App Stufe 1: im Einstieg „buero“ startet buero.html selbst (bueroStart)
 
 /* ── Offline-PWA (§12) ────────────────────────────────────────────────
    4.0 · Paket 0: eigener network-first Service Worker (sw.js) mit eigenem
    Cache-Namen (fokus4-…) und Scope nur auf den Ordner dieses Repos. Online
    lädt der SW immer frisch, offline aus dem Cache. Nach dem ersten
    Online-Öffnen sind index.html, manifest.json und die Icons gecacht. */
-if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+if(EINSTIEG==='fokus' && 'serviceWorker' in navigator && location.protocol.indexOf('http')===0){   // Büro-App Stufe 1: die Büro-App hat ihren eigenen Worker (sw-buero.js)
   addEventListener('load', ()=>{
     navigator.serviceWorker.register('./sw.js', {scope:'./'}).catch(()=>{});
     // Beim ersten Besuch kontrolliert der SW die Erst-Anfrage noch nicht →
@@ -31253,8 +31257,10 @@ async function updateCheck(){
     }
   }catch(e){/* offline → ignorieren, Cache genügt */}
 }
+if(EINSTIEG==='fokus'){   // Büro-App Stufe 1: das Auto-Update gilt nur der Fokus App
 addEventListener('load', ()=>{ setTimeout(updateCheck, 1500); });
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') updateCheck(); });
+}
 /* ══════════════════════════════════════════════════════════════════════
    Pilot Marketing · Etappe 5 (4.6.1, 02.12.2026) · Knopf zur Abteilungs-Sitzung, Entscheidungskarte Art „Eingang“, Postfach-Filter und Durcharbeiten.
    Keine neue Ansicht, kein zweiter Chat, kein zweites Postfach: nur Hüllen um bestehende Funktionen —

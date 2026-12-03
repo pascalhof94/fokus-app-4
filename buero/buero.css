@@ -1,0 +1,15 @@
+/* Büro-App Stufe 1 · eigene Darstellung (die Styles der Fokus App liegen davor, siehe buero/laden.js) */
+html,body.bu-body{height:100%;background:#0d1420;color:#e8eef7}
+body.bu-body{overflow:hidden;padding:0}
+#fokusHuelle{display:none!important}
+.bu-laden{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#8fa1b8;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.bu-fehler{max-width:420px;padding:14px 16px;border:1px solid #f66d6d;border-radius:12px;color:#f6c2c2;background:#2a1418;text-align:left}
+#bueroApp{position:fixed;inset:0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.bu-start{padding:calc(env(safe-area-inset-top) + 16px) 16px 16px}
+.bu-kopf{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bu-kopf b{display:block;font-size:20px}
+.bu-kopf small{color:#8fa1b8}
+.bu-ein{margin-left:auto;background:#141e2e;border:1px solid #243349;color:#e8eef7;border-radius:10px;width:40px;height:40px;font-size:18px}
+.bu-zeile{color:#8fa1b8;margin:6px 0}
+.bu-punkt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#9ca3af}
+.bu-punkt.gruen{background:#4ade80}.bu-punkt.gelb{background:#facc15}.bu-punkt.rot{background:#f87171}

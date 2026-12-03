@@ -1,0 +1,18 @@
+{
+  "id": "../buero.html",
+  "name": "Büro",
+  "short_name": "Büro",
+  "description": "Büro-App (Stufe 1, Entwurfsstand) — Posteingang und Arbeitsansichten der Abteilungen, live mit FocusSystem über den Dienst.",
+  "lang": "de",
+  "start_url": "../buero.html",
+  "scope": "../buero",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1420",
+  "theme_color": "#0d1420",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

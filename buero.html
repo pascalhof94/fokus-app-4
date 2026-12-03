@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Büro">
+<meta name="theme-color" content="#0d1420">
+<title>Büro</title>
+<!-- Büro-App Stufe 1 (03.12.2026) · Entwurfsstand auf dem Zweig buero-app-stufe1.
+     Eigener Einstieg neben der Fokus App: eigenes Manifest (buero/manifest.json, Name „Büro“, eigenes Symbol), eigener Service Worker
+     (sw-buero.js, scope ./buero), eigener Speicher (Präfix buero1_). Die Bausteine kommen aus index.html (eine Quelle, Einstieg „buero“),
+     die neuen gemeinsamen Bausteine aus bausteine/gemeinsam.js. Kein Tracking, keine Führung in Stufe 1. -->
+<link rel="manifest" href="buero/manifest.json">
+<link rel="apple-touch-icon" href="buero/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="buero/favicon-32.png">
+<link rel="stylesheet" href="bausteine/gemeinsam.css">
+<link rel="stylesheet" href="buero/buero.css">
+</head>
+<body class="bu-body">
+<div id="bueroLaden" class="bu-laden"><img src="buero/icon.svg" alt="" width="72" height="72"><div>Büro lädt …</div></div>
+<div id="bueroApp" hidden></div>
+<script>window.FOKUS_EINSTIEG='buero';</script>
+<script src="buero/laden.js"></script>
+</body>
+</html>
