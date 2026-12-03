@@ -70,7 +70,7 @@ function bueroStart(){
   const senden0=FSLive.senden;
   FSLive.senden=function(werkzeug, args, opt){ return senden0(werkzeug, args, Object.assign({}, opt||{}, { sofort:true })); };
   try{ if(!localStorage.getItem(PREFIX+'fslive_adresse')) FSLive.adresseSetzen(BUERO_ZIEL_STANDARD); }catch(e){}
-  try{ BU.nurTest=/[?&]test=1\b/.test(location.search); }catch(e){}
+  try{ BU.nurTest=/[?&]test=1\b/.test(location.search); BU.nur=new URLSearchParams(location.search).get('nur') || ''; }catch(e){}   // Abnahme: nur TEST-Einträge (?test=1), nur ein Satz (?nur=…)
   // Eigener Service Worker (sw-buero.js, scope ./buero, Caches buero1-…); der Worker der Fokus App bleibt unberührt
   try{ if('serviceWorker' in navigator && location.protocol.indexOf('http')===0) navigator.serviceWorker.register('./sw-buero.js', { scope:'./buero' }).catch(()=>{}); }catch(e){}
   BU.f=Object.assign(BU.f, buLies('filter', {}), { agent:null });
@@ -109,6 +109,7 @@ async function buLaden(){
     // Karten-Vorschläge „Neu: …“ (Art Plan) und Tagespläne gibt Pascal in der Fokus App frei (ein Freigabeweg); die Büro-App zeigt Eingänge und Hinweise.
     let l=((d && d.datensaetze) || []).filter(r=>r.Art!=='Plan' && r.Art!=='Tagesplan');
     if(BU.nurTest) l=l.filter(r=>/\bTEST\b/.test(String(r.Titel||'')));
+    if(BU.nur) l=l.filter(r=>String(r.Titel||'').indexOf(BU.nur)>=0);
     Object.keys(BU.fertig).forEach(id=>{ if(!l.some(x=>x.id===id)) l.push(BU.fertig[id]); });
     BU.liste=l; BU.fehler='';
   }catch(e){ BU.fehler=(e && e.message) || 'Fehler'; }
@@ -471,7 +472,9 @@ function buMnav(){
 }
 
 /* ── Schreiben (nur focussystem_buero über den Dienst der Adresse; nichts wird gesendet) ── */
-function buSchreibe(werkzeug, args){ return FSLive.senden(werkzeug, args).then(r=>(r && r.antwort!==undefined) ? r.antwort : r); }
+// FSLive.senden liefert {sofort:true, antwort} nur bei Erfolg; eine Ablehnung (4xx) oder fehlende Verbindung kommt als {wartend:true} zurück.
+function buSchreibe(werkzeug, args){ return FSLive.senden(werkzeug, args).then(r=>{ if(r && r.sofort) return r.antwort || {};
+  throw new Error(FSLive.zustand()==='rot' ? 'Dienst nicht erreichbar – wird nachgeschickt' : 'vom Dienst abgelehnt'); }); }
 function buAnpassungText(e, extra){
   const z=[];
   buAlleFelder(e).forEach(f=>{
