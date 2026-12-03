@@ -1,1 +1,90 @@
-/* Gemeinsame Bausteine Fokus App und Büro-App (Büro-App Stufe 1, Etappe 2) — Darstellung. */
+/* Gemeinsame Bausteine Fokus App und Büro-App (Büro-App Stufe 1, Etappe 2 · 03.12.2026) — Darstellung.
+   Nach Mockup Felder v4, Arbeitsansicht v11-1 (Termin, Kommentar, Kartenzeile-Vorschlag). Präfix gb-; Farben über --gb-…, Standardwerte wie im Mockup. */
+:root{--gb-bg:#0f141c;--gb-panel:#161d28;--gb-panel2:#1c2533;--gb-line:#273246;--gb-line2:#33405a;--gb-tx:#e8edf5;--gb-tx2:#a9b4c6;--gb-tx3:#7a869b;
+  --gb-acc:#e8915a;--gb-acc2:#f3b285;--gb-ok:#5cc28a;--gb-bad:#e06c6c;--gb-info:#6aa6e8;--gb-gelb:#e6b450;--gb-lila:#b07de0}
+.gb-sp{flex:1;min-width:0}
+.gb-hinw{font-size:11.5px;color:var(--gb-tx3);margin-top:6px}
+.gb-leise{color:var(--gb-tx3)}.gb-rot{color:#f3a5a5!important}.gb-gruen{color:var(--gb-ok)!important}
+textarea.gb-auto{resize:none;overflow:hidden;line-height:1.45;width:100%;font:inherit;color:var(--gb-tx);background:var(--gb-panel2);border:1px solid var(--gb-line2);border-radius:8px;padding:8px 10px;box-sizing:border-box}
+textarea.gb-auto:disabled{opacity:.75}
+textarea.gb-lang{min-height:90px}
+/* Texte nie abschneiden */
+.gb-kurz{color:var(--gb-tx2);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gb-kurz.gb-zu{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gb-mehr{background:none;border:none;color:var(--gb-info);font-size:12px;padding:2px 0;cursor:pointer}
+/* Feld-Baustein */
+.gb-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.gb-fb{background:var(--gb-panel);border:1.5px solid var(--gb-line);border-radius:11px;padding:10px 12px;position:relative;transition:box-shadow .3s;min-width:0}
+.gb-fb.gb-breit{grid-column:1/-1}
+.gb-fb.gb-du{border-color:var(--gb-gelb);box-shadow:0 0 0 1px #e6b45033 inset}
+.gb-fb.gb-neu{border-color:var(--gb-info);box-shadow:0 0 0 1px #6aa6e833 inset}
+.gb-fb.gb-fehlt{border:1.5px dashed var(--gb-bad);background:#24171a}
+.gb-fb.gb-komm{border-color:var(--gb-lila)}
+.gb-fb.gb-blink{box-shadow:0 0 0 3px var(--gb-acc)}
+.gb-fk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gb-tx3);margin-bottom:6px}
+.gb-fk b{color:var(--gb-tx2);font-weight:600}
+.gb-tag{font-size:10px;font-weight:700;border-radius:4px;padding:0 5px}
+.gb-t-muss{background:#3a2222;color:#f09a9a}.gb-t-kann{background:#232d3d;color:#93a3bb}
+.gb-stand{font-size:10.5px;border-radius:4px;padding:0 5px}
+.gb-st-du{background:#3a2f1a;color:#f1c56b}.gb-st-neu{background:#1d3150;color:#9cc7f2}
+.gb-st-neu2{color:#9cc7f2;font-weight:700}
+.gb-ki{background:none;border:1px solid var(--gb-line2);border-radius:6px;width:24px;height:22px;font-size:12px;color:var(--gb-tx3);display:grid;place-items:center;padding:0;cursor:pointer}
+.gb-ki:hover{color:var(--gb-tx);border-color:var(--gb-tx3)}
+.gb-ki.gb-kilila{border-color:#5b3f7a}
+.gb-fw{font-size:14px;color:var(--gb-tx)}
+.gb-wahl{font-size:13px;color:var(--gb-tx2)}
+.gb-anzeige{font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.gb-beleg{font-size:11px;color:var(--gb-info);margin-top:3px}
+.gb-opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.gb-opt{font-size:12px;border:1px solid var(--gb-line2);background:var(--gb-panel2);color:var(--gb-tx2);border-radius:999px;padding:2px 9px;cursor:pointer;font-family:inherit}
+.gb-opt.gb-on{background:#2b2218;border-color:var(--gb-acc);color:var(--gb-acc2);font-weight:600}
+.gb-opt.gb-plus{border-style:dashed;color:var(--gb-tx3)}
+.gb-opt input{width:140px;padding:1px 6px;font-size:12px;border-radius:999px;border:1px solid var(--gb-line2);background:var(--gb-panel);color:var(--gb-tx)}
+.gb-kommbox{margin-top:8px;background:#221a2c;border:1px solid #5b3f7a;border-radius:9px;padding:8px}
+.gb-kommbox textarea{min-height:60px;font-size:13px;background:#1a1422;border-color:#5b3f7a}
+.gb-modi{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.gb-modi button{font-size:11.5px;border:1px solid #5b3f7a;background:none;border-radius:999px;padding:3px 9px;color:#cdb5ea;cursor:pointer;font-family:inherit}
+.gb-modi button.gb-on{background:var(--gb-lila);color:#1a0f24;font-weight:700;border-color:var(--gb-lila)}
+.gb-modi .gb-speichern{border-color:var(--gb-lila);color:#e9dcfa}
+.gb-kommzeile{margin-top:7px;font-size:12px;color:#d6c0f2;background:#221a2c;border-radius:7px;padding:5px 8px;display:flex;gap:6px;align-items:flex-start}
+.gb-kommzeile .gb-m{font-size:10.5px;border-radius:4px;padding:0 5px;background:#3b2a52;white-space:nowrap}
+/* Basiert auf */
+.gb-bezf{border-color:#3b4a63}
+.gb-bz{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--gb-line)}
+.gb-bzk{font-size:12px;color:var(--gb-tx3)}.gb-bzt{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.gb-bzd{font-size:11px;color:var(--gb-tx3);white-space:nowrap}
+.gb-sym{width:20px;height:20px;border-radius:5px;display:inline-grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex:none;background:#5b6b86}
+/* Kommentarfeld am Vorschlag */
+.gb-vkomm{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
+.gb-vkomm textarea{min-height:34px;padding:6px 10px;font-size:13px;background:#141a24;border-color:#3a2f55}
+.gb-modi-senkrecht{flex-direction:column;gap:4px;flex:none;margin-top:0;align-items:stretch}
+.gb-modi-senkrecht button{font-size:11px;padding:3px 8px;border-radius:7px;border:1px solid var(--gb-line2);background:var(--gb-panel2);color:var(--gb-tx2);white-space:nowrap}
+.gb-modi-senkrecht button.gb-on{border-color:var(--gb-lila);color:#e9dcfa;background:#2a1f3d}
+/* Termin-Baustein und Kartenzeile-Vorschlag */
+.gb-ak{display:flex;align-items:center;gap:12px;background:#1e2b45;border:1.5px solid #2e4166;border-left:6px solid #4a8af4;border-radius:14px;padding:12px 14px}
+.gb-ak-kal{border-left-color:#3aa776;background:#18291f;border-color:#264a35;align-items:flex-start}
+.gb-ak-play{width:42px;height:42px;border-radius:11px;background:#151d2c;display:grid;place-items:center;color:#cfd8e6;font-size:16px;flex:none}
+.gb-ak-m{flex:1;min-width:0}
+.gb-ak-tag{font-size:11px;color:#9fb3d1;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.gb-ak-t{font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.gb-ak-s{font-size:13px;color:#a9b4c6;margin-top:3px}
+.gb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gb-chips span{font-size:11.5px;background:var(--gb-panel2);border:1px solid var(--gb-line2);border-radius:999px;padding:1px 8px;color:var(--gb-tx2)}
+.gb-chips .gb-konf{border-color:var(--gb-bad);color:#f3a5a5;background:#2a1519}
+.gb-chips .gb-okchip{border-color:#2f6b4b;color:var(--gb-ok)}
+.gb-kal{display:flex;gap:8px;position:relative;margin-top:4px}
+.gb-kals{position:relative;width:46px}.gb-kals div{position:absolute;font-size:11px;color:var(--gb-tx3);transform:translateY(-6px)}
+.gb-kalf{position:relative;flex:1;border-left:1px solid var(--gb-line2);background:repeating-linear-gradient(#0000 0 33px,#273246 33px 34px)}
+.gb-kb{position:absolute;left:8px;right:40%;border-radius:8px;padding:4px 8px;font-size:12px;box-sizing:border-box;overflow:hidden}
+.gb-kb-b{background:#1e2b45;border:1px solid #2e4166}.gb-kb-e{background:#1a2e23;border:1px solid #2f5a42;color:#9be3b9}
+.gb-kb-ev{left:45%;right:8px;background:#2a2040;border:1.5px solid #8a6ad8;color:#e2d6ff;font-weight:700}
+.gb-kb-ue{left:8px;right:8px;background:repeating-linear-gradient(45deg,#e06c6c33 0 6px,#0000 6px 12px);border:1px dashed var(--gb-bad);pointer-events:none}
+/* Texteingabe ohne Grenze */
+.gb-eing{display:flex;gap:6px;align-items:flex-end}
+.gb-chatauto{min-height:58px;max-height:45vh;overflow-y:auto!important;font-size:14px}
+.gb-senden{height:38px;min-width:38px;background:var(--gb-panel2);border:1px solid var(--gb-line2);border-radius:8px;color:var(--gb-tx);cursor:pointer}
+.gb-zeichen{font-size:11px;color:var(--gb-tx3);margin-top:3px}
+/* Ziehbare Spaltenbreiten */
+.gb-trenner{cursor:col-resize;background:var(--gb-line);position:relative;touch-action:none}
+.gb-trenner:hover,.gb-trenner.gb-zieht{background:var(--gb-acc)}
+.gb-trenner::after{content:'';position:absolute;left:2px;top:50%;width:3px;height:36px;margin-top:-18px;border-radius:2px;background:#ffffff40}
+body.gb-zieht{cursor:col-resize;user-select:none}
